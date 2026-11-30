@@ -109,6 +109,18 @@ app_launch names com.android.settings, and this Mobium may act only on dev.mobiu
 next: work in one of the allowed apps; the list is set where Mobium is started (MOBIUM_APPS, or mobium mcp --apps)
 ```
 
+A link is held to it too. Android is asked which app would open it, before
+it opens:
+
+```
+https://example.com would open in com.android.chrome, and this Mobium may act only on dev.mobium.shop
+next: open a link an allowed app handles, or open the app with app_launch
+```
+
+The store's own links, such as `mobiumshop://reset`, still open. Writing
+this demo is how that gap was found and closed. Before the fix, the web link
+opened in Chrome.
+
 The agent cannot lift the limit. Only whoever starts Mobium can change it.
 A tap is held to the same rule: if another app comes to the front, Mobium
 refuses to act on it rather than tapping whatever is there. `--read-only`
