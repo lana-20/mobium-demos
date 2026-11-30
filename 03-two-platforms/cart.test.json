@@ -1,0 +1,92 @@
+{
+  "description": "One file, both platforms: Morpho Market is native twice, Compose and SwiftUI, with the same ids.",
+  "app": "dev.mobium.shop",
+  "beforeEach": [
+    {
+      "dialogs": {
+        "when": "Morpho Market",
+        "press": "Open"
+      },
+      "description": "iOS asks before a link opens the app, until Open is pressed once; Android never asks"
+    },
+    {
+      "open_url": "mobiumshop://reset"
+    },
+    {
+      "wait_for": {
+        "target": "testid=catalogList",
+        "timeout_ms": 3000
+      },
+      "description": "the catalog is there at once: slow-catalog takes 8 seconds"
+    }
+  ],
+  "tests": [
+    {
+      "name": "the cart's plus buttons, found the same way on both",
+      "steps": [
+        {
+          "tap": "testid=product_tee"
+        },
+        {
+          "tap": "testid=size_M"
+        },
+        {
+          "tap": "testid=addToCart"
+        },
+        {
+          "tap": "testid=backBtn"
+        },
+        {
+          "tap": "testid=product_mug"
+        },
+        {
+          "tap": "testid=addToCart"
+        },
+        {
+          "tap": "testid=viewCart"
+        },
+        {
+          "wait_for": "label=\"Cart, 2 items\""
+        },
+        {
+          "tap": "text=\"+\" within text=\"Wait For It Mug\"",
+          "description": "two rows have a +: within names the row"
+        },
+        {
+          "wait_for": {
+            "target": "testid=lineQty_mug",
+            "condition": "text",
+            "text": "2",
+            "exact": true
+          }
+        },
+        {
+          "tap": "text=\"+\",nth=1",
+          "description": "nth counts as a person reads: the first + is the tee's"
+        },
+        {
+          "wait_for": {
+            "target": "testid=lineQty_tee_M",
+            "condition": "text",
+            "text": "2",
+            "exact": true
+          }
+        },
+        {
+          "wait_for": {
+            "target": "testid=sumMerch",
+            "condition": "text",
+            "text": "$80.00",
+            "exact": true
+          }
+        },
+        {
+          "tap": "text=\"Checkout\",role=button"
+        },
+        {
+          "wait_for": "testid=ship_standard"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "testDir": ".",
+  "projects": [
+    {"name": "android", "device": "${MOBIUM_ANDROID_DEVICE}"},
+    {"name": "ios", "device": "${MOBIUM_IOS_DEVICE}", "driver": "wda"}
+  ]
+}
