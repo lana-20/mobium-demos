@@ -13,6 +13,7 @@ Every command and output here was run as shown, on the devices named.
 | 2 | [When the screen lies to your agent](02-screen-lies/) | Words in an app addressed to the agent: what reaches it, whether it obeys, how Mobium marks the app's words, and why an app cannot speak in Mobium's voice |
 | 3 | [One test, two platforms](03-two-platforms/) | One test file drives a Compose app and a SwiftUI app at once: one locator vocabulary, where the platforms still differ, and an ambiguous locator refused |
 | 4 | [Turn off animations, and your taps stop waiting](04-reduce-motion/) | Every tap waits for its target to hold still, so animation is test time: one switch on both platforms, timed by the app, and what never holds still refused |
+| 5 | [Skip the setup with a deep link](05-deep-link-setup/) | Test setup by link instead of taps, timed on both platforms; the wait that made a link slower than tapping, fixed; and a dead link refused in one sentence |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app).
