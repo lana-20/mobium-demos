@@ -15,6 +15,7 @@ Every command and output here was run as shown, on the devices named.
 | 4 | [Turn off animations, and your taps stop waiting](04-reduce-motion/) | Every tap waits for its target to hold still, so animation is test time: one switch on both platforms, timed by the app, and what never holds still refused |
 | 5 | [Skip the setup with a deep link](05-deep-link-setup/) | Test setup by link instead of taps, timed on both platforms; the wait that made a link slower than tapping, fixed; and a dead link refused in one sentence |
 | 6 | [Hybrid apps without a driver binary](06-hybrid-apps/) | A page inside an app, driven by its own ids, CSS and JavaScript, its console read, on both platforms with nothing version-matched; two traps where the platforms differ |
+| 7 | [Interrupt your app](07-interruptions/) | A call, a text, a notification, the background, a rotation and dark mode mid-checkout; a real bug found by turning the phone, fixed, and kept as a switch; what cannot be caused, refused |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app).
