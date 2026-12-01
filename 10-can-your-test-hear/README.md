@@ -1,0 +1,95 @@
+# 10. Can your test hear?
+
+Ask a test whether an app is playing sound, and it usually asks the app,
+which says yes. MobiumApp's Audio Demo has a button for exactly that case. It
+starts a player that plays two seconds of nothing:
+
+```
+$ mobium tap testid=audioSilent
+$ mobium text testid=audioState
+playing: silence for 2 s (media)
+```
+
+The app says it is playing, and Android's audio service agrees that a player
+has started. Both are right, and nobody hears a thing. A broken audio
+pipeline looks exactly like this from inside: everything started, nothing
+audible.
+
+[Mobium](https://github.com/mobiumdev/mobium) listens instead. On an Android
+emulator it captures what the device played, all of it, and says when there
+was sound and when silence, with each sound's pitch and level. A capture
+can also be an assertion.
+
+## Heard, then asserted
+
+From [`run.sh`](run.sh)'s transcript on the Android 17 emulator:
+
+```
+$ mobium audio start
+$ mobium tap testid=audioSilent
+$ mobium audio stop -o android-silent.wav --expect silence
+saved android-silent.wav: 3.272s of audio: 0.0–0.3s silence, 0.3–0.4s sound, no one pitch (-47 dBFS), 0.4–3.3s silence — at media volume 5 of 15
+```
+
+The tenth of a second of sound is the tap itself: with touch sounds on, a
+tap is a short click. `--expect silence` ignores sounds of 200 ms or less,
+so it passes. The "playing" player played nothing.
+
+The Audio Demo's Sequence plays 440 Hz for two seconds, a second of
+silence, then 880 Hz for two seconds. Pitch and length are what a test
+asserts. Level follows the device's volume, so it isn't asserted:
+
+```
+$ mobium audio stop -o android-sequence.wav --expect 440:1.8-2.3,880:1.8-2.3
+saved android-sequence.wav: 6.255s of audio: 0.0–0.3s silence, 0.3–2.4s 440 Hz (-42 dBFS), 2.4–3.3s silence, 3.3–5.4s 880 Hz (-42 dBFS), 5.4–6.3s silence — at media volume 5 of 15
+```
+
+Expect the wrong order and the stop fails, says what it heard and when,
+and keeps the WAV to listen to:
+
+```
+$ mobium audio stop -o android-wrong.wav --expect 880,440
+error: expected 880 Hz, then 440 Hz; heard 440 Hz for 2.1s (0.3–2.4s), then 880 Hz for 2.1s (3.3–5.4s) — at media volume 5 of 15 — the capture is saved at android-wrong.wav
+```
+
+## A call over the sound
+
+A capture also says what interrupted the app. Ring a call one second into
+the sequence:
+
+```
+$ mobium audio start --app dev.mobium.mobiumapp
+$ mobium tap testid=audioSequence
+$ mobium call
+$ mobium call hang
+$ mobium audio stop -o android-call.wav
+saved android-call.wav: 7.422s of audio: 0.0–0.3s silence, 0.3–1.7s 440 Hz (-42 dBFS), 1.7–1.9s silence, 1.9–2.0s 1046 Hz …, 3.8–5.4s 880 Hz (-42 dBFS), 5.4–7.4s silence — at media volume 5 of 15; interrupted: muted for a call 1.6–3.7s, a ringtone played 1.8–3.5s
+```
+
+The 440 Hz tone stopped at 1.7 s, not 2.3 s. The ringtone's two pitches fill
+the gap, and the 880 Hz tone came back short. The last line gives the cause:
+the app was muted for the call, and a ringtone played over it. A test can
+assert that a podcast app pauses for a call and resumes after it, from the
+sound itself.
+
+The [audio demo](https://github.com/mobiumdev/mobium-audio-demo) goes
+further: a tutorial, Python, volume, alarms, and a deck.
+
+### What Mobium refuses, and why
+
+A real Android phone's sound cannot be captured from outside, so Mobium
+doesn't pretend. There it records only the interruptions: a call, an
+alarm, a notification over the app.
+
+## Run it yourself
+
+You need Mobium and MobiumApp
+([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
+Android emulator booted with `mobium boot`. It starts the emulator without
+host audio, which would otherwise break up a captured tone.
+
+```sh
+./run.sh emulator-5554
+```
+
+[`evidence/`](evidence/) holds the transcript and every WAV.
