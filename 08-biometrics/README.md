@@ -70,26 +70,29 @@ know how.
   error: the prompt is showing Not Recognized, and on a simulator looks at no further face that does not match — Try Again leaves it up; present a match, or tap Cancel and start the sign-in again
   ```
 
-- **Android** said "not recognized" four times, the first time today's
-  emulator met a stranger, and "locked out" on the fifth. Then it offered the device's PIN, which is
-  the way back. Entering it brought the prompt back, and the right finger
-  signed in: `outcome: #2: success`.
+- **Android** said "not recognized" four times, and "locked out" on the
+  fifth. Then it offered the device's PIN, which is the way back. Entering
+  it brought the prompt back, and the right finger signed in:
+  `outcome: #2: success`.
 
-Android's count of failures is the trap. It carries over: across prompts,
-across runs of the test, and on this emulator across reboots, re-enrolling,
-and unlocking with the PIN. After a day of strangers, one stranger was
-enough to lock it out, and even a matching finger came back refused. Mobium
-tells the two apart:
+Android's trap is a cooldown. The emulator's fingerprint driver, read in
+its source, locks the sensor out after every failure: for half a second,
+for 3 s from the third failure, and for 10 s from the fifth. The count of
+failures behind those tiers is reset only when the driver restarts. A
+finger touched during the cooldown is answered "locked out", whatever
+finger it is. A stranger, then the right finger 11 s later, signed in. And
+after a failure the prompt can give up the fingerprint and switch to the
+PIN, where no finger counts at all.
 
-```
-$ mobium biometric match
-presented a fingerprint: locked out; failed touches carry over from earlier prompts, and the sensor was at its limit
-```
-
-A test that expects "four strangers, then locked out" will pass on a fresh
-emulator and fail on a used one. [`evidence/android.txt`](evidence/android.txt)
-is such a used one. It reads Mobium's answer for each touch instead of
-counting.
+This demo first said something else. Mobium had read that cooldown as
+failures carried over from earlier prompts, and
+[`evidence/android.txt`](evidence/android.txt), recorded then, still shows
+its old answer. Mobium now waits out a cooldown, presents the finger again,
+and says that it waited
+([CHALLENGES 445](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+A test of the second path should read Mobium's answer for each touch
+instead of counting, since how many strangers lock the sensor out depends
+on what it has already seen.
 
 ### What Mobium refuses, and why
 
