@@ -102,7 +102,7 @@ A real phone can't be made to ring from outside either, so calls and texts
 belong to the emulator. That last message is new. Before today, iOS's
 refusal came through as simctl's "UNErrorDomain, code=2003" and the path of
 a temporary file
-([CHALLENGES 438](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+([CHALLENGES 439](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 Its remedy was checked: MobiumApp, which does ask, was refused, asked,
 was allowed, and then posted. A test that reports "notification
 interrupted the checkout, all good" when no notification ever arrived would
