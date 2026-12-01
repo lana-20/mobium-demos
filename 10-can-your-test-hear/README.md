@@ -81,6 +81,22 @@ A real Android phone's sound cannot be captured from outside, so Mobium
 doesn't pretend. There it records only the interruptions: a call, an
 alarm, a notification over the app.
 
+An iOS simulator is captured on the Mac, through a CoreAudio tap on the
+app's own process. It worked in October. Since macOS 26.7.3, every tap on
+this Mac has received only zeros, even a tap on everything while `afplay`
+played a tone, with the permission it needs granted. A capture then
+reported "silence" of an app playing 440 Hz, so `--expect silence` would
+have passed on a broken capture. Mobium now plays itself a faint tone before
+every simulator capture, and if its own tap can't hear it, it refuses:
+
+```
+$ mobium audio start                  # an iOS simulator, this Mac
+error: a tap on this Mac hears nothing: a faint tone the capture played to itself and tapped came back as zeros, so every capture here would say silence, whatever the app played
+```
+
+A silence is a result only once the same instrument has been seen to hear
+something. ([CHALLENGES 442](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md).)
+
 ## Run it yourself
 
 You need Mobium and MobiumApp
