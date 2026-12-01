@@ -119,6 +119,19 @@ heard its tone and the captures above ran. A silence is a result only
 once the same instrument has been seen to hear something
 ([CHALLENGES 442](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 
+## On real phones
+
+On a Pixel 8 Pro, `audio start` recorded only what interrupted the app,
+and said so:
+
+```
+$ mobium audio start
+recording what interrupts the app's audio — a phone's sound is not captured; stop it with action "stop"
+```
+
+On an iPhone 15 Plus it was refused: the phone's only audio route out is
+USB audio, which silences the phone while it runs.
+
 ## Run it yourself
 
 You need Mobium and MobiumApp

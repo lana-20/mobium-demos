@@ -96,6 +96,14 @@ traffic too, so a timeout could come from the test runner rather than the
 app. Shaping also needs root, so it is an emulator's alone. On an Android
 phone, Mobium can still turn airplane mode on and off.
 
+## On real phones
+
+On a Pixel 8 Pro, `mobium network` read the network back: `online; no
+shaping`. Shaping needs root, so a phone can't be slowed from outside.
+Airplane mode wasn't measured here: on somebody's phone it cuts their
+connection. On an iPhone 15 Plus every `network` command was refused, as on
+the simulator.
+
 ## Run it yourself
 
 You need Mobium, an Android emulator with MobiumApp

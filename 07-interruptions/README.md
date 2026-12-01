@@ -108,6 +108,22 @@ was allowed, and then posted. A test that reports "notification
 interrupted the checkout, all good" when no notification ever arrived would
 be passing on nothing.
 
+## On real phones
+
+The bug reproduced on a Pixel 8 Pro. With `config-reset` on, turning the
+phone or switching dark mode lost the form; with it off, the form kept
+both. The background kept it either way. A call and a text were refused:
+a real phone can't be made to ring or sent a simulated message from
+outside. No notification was posted, since a phone's notifications are its
+owner's. The script put rotation and dark mode back, and the phone's
+settings, compared before and after, were unchanged.
+
+On an iPhone 15 Plus only the background can be caused, and the form kept
+it. The other five were refused, each with its reason: no telephony from
+outside, notifications and dark mode only on a simulator, and portrait-only
+Morpho Market. See [`evidence/iphone.md`](evidence/iphone.md) and
+[`evidence/android-phone.md`](evidence/android-phone.md).
+
 ## Run it yourself
 
 You need Mobium and Morpho Market with the `config-reset` bug (built from

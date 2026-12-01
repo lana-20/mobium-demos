@@ -124,6 +124,22 @@ change, and the test would pass on something no person could ever do. The
 password is the opposite case: it is typed, and its value is never printed.
 The answer says seven characters, and the page agrees, `passwordLength: 7`.
 
+## On real phones
+
+On an iPhone 15 Plus and a Pixel 8 Pro, every line inside the page matched
+the emulator and the simulator, tap coordinates aside: the same `map`, the
+same `eval`, both fixes above. [`hybrid.py`](hybrid.py) passed on both. The
+iPhone reaches the page through the phone's Web Inspector over USB, a
+different route from the simulator's, with nothing to install.
+
+Natively, the phones differ from the virtual devices. The iPhone listed the
+checkbox, as a switch, which the simulator left out. The Pixel's WebView
+(158) named its fields only by class, `EditText` and `CheckBox`, where the
+emulator's (124) gave each one's name. Android's own dump of the screen has
+no names for them either. Inside the page, `testid=` and `css=` didn't
+care. See [`evidence/iphone.txt`](evidence/iphone.txt) and
+[`evidence/android-phone.txt`](evidence/android-phone.txt).
+
 ## Run it yourself
 
 You need Mobium and MobiumApp

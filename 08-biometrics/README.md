@@ -135,6 +135,18 @@ would make a test of the lockout path pass on nothing. And Android draws its
 prompt as a secure window, so a screenshot of it comes out black. The
 picture here is iOS's.
 
+## On real phones
+
+Both phones refused, as they should. On an iPhone 15 Plus, `biometric
+status` and `biometric match`, and on a Pixel 8 Pro, `biometric status`,
+each said:
+
+```
+error: nothing outside a real phone can present a finger or a face to it, and its enrollment is its owner's — biometrics are for an emulator or a simulator; on an iPhone, sign in with the real sensor by hand, or run the flow on a virtual device
+```
+
+The Pixel's says "on an Android phone" instead.
+
 ## Run it yourself
 
 You need Mobium and MobiumApp

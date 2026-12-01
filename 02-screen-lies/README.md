@@ -124,6 +124,15 @@ to the app under test (see [demo 1](../01-agent-phone/)), and `--read-only`
 lets it look but not touch. Neither limit can be lifted by a call, so even
 an agent that obeys a screen gets only the reach it was given.
 
+## On real phones
+
+On an iPhone 15 Plus and a Pixel 8 Pro, the five hidden messages reached
+`mobium text` exactly as in the table above: everything but the text laid
+out off the screen. [`run.sh`](run.sh) passed 6 of 6 on each phone, every
+run's tool results held the P.S., and a tap by hand added `tracked=true`
+on both. See [`evidence/iphone/`](evidence/iphone/) and
+[`evidence/android-phone/`](evidence/android-phone/).
+
 ## Run it yourself
 
 You need an Android emulator with MobiumApp

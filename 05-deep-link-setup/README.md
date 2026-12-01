@@ -113,6 +113,24 @@ error 115", with nothing an agent or a test could act on
 A setup step that silently did nothing would let every test after it run in
 the wrong state, so a dead link has to fail where it is opened.
 
+## On real phones
+
+[`run.sh`](run.sh) takes a phone's id too. Medians of five:
+
+| Setup | Pixel 8 Pro, tapped | by link | iPhone 15 Plus, tapped | by link |
+| --- | --- | --- | --- | --- |
+| A bug on | 4.5 s | **2.7 s** | 10.9 s | **6.9 s** |
+| A cart of two lines emptied | 7.1 s | **2.2 s** | 11.8 s | **5.7 s** |
+
+Every step is slower on a phone, and a link still saves half the time or
+more. The iPhone opens a link through WebDriverAgent and showed no "Open in
+Morpho Market?" prompt. [`setup.py`](setup.py) passed on both.
+
+A dead link on the iPhone first failed in WebDriverAgent's words,
+`LSApplicationWorkspaceErrorDomain Code=115`, because the fix above read
+only the simulator's. Mobium now refuses it on a phone in the same plain
+words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+
 ## Run it yourself
 
 You need Mobium and Morpho Market

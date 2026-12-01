@@ -128,6 +128,32 @@ goes further and lets the agent look but not touch. A phone holds someone's
 messages, photos and accounts, so an agent driving it gets exactly the reach
 it was given.
 
+## On real phones
+
+The same sentence, on an iPhone 15 Plus (iOS 27.0.1) and a Pixel 8 Pro
+(Android 17), each from a reset store. Both placed **Order MS-000001,
+$69.23**, checked on the phone's screen:
+
+| Device | Mobium calls | Time |
+| --- | --- | --- |
+| Android 17 emulator | 22 | 65 s |
+| Pixel 8 Pro | 34 | 111 s |
+| iPhone 15 Plus | 24 | 175 s |
+
+Each phone's transcript is in [`evidence/`](evidence/), with the device
+written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
+
+The limit held on both. The Pixel refused the web link by name, as the
+emulator did, and opened the store's own. An iPhone can't say which app a
+link opens before it opens, so under `--apps` it refuses every link, the
+store's `mobiumshop://reset` included. An agent held to one app on an
+iPhone gets there with `app_launch` and taps.
+
+The iPhone run has no recording. A phone's screen is read through the
+same WebDriverAgent session the agent uses, and a second session would
+take it from the agent. Before running on your own phone, turn on Do Not
+Disturb: the agent's screenshots are of the whole screen, banners included.
+
 ## Run it yourself
 
 You need an Android emulator with Morpho Market installed, Mobium, Claude

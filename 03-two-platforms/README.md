@@ -25,7 +25,7 @@ which platform it is on:
 ```
 
 The store's own suite works the same way: 26 tests in two files, all 26
-passing on each platform in one run.
+passing on each platform in one run. (It has 27 now; see the phones below.)
 
 ## One vocabulary
 
@@ -102,6 +102,25 @@ error: text=+ matches 2 elements — use a ref from app_map; in a script, text=+
 Tapping the first match would pass today and tap the wrong row tomorrow,
 when the list is sorted differently. A test that cannot say which element
 it means should fail where it was written, not later, somewhere else.
+
+## On real phones
+
+`cart.test.json` passed on an iPhone 15 Plus in 26.3 s and on a Pixel 8
+Pro in 15.6 s, with no change to the test. Morpho Market's own suite, now
+27 tests, passed 27 of 27 on the Pixel. On the iPhone 26 passed. The 27th,
+"the address survives a change to dark mode", switches dark mode, which
+nothing outside a real iPhone can do, and Mobium refused that step:
+
+```
+a real iPhone cannot switch light and dark (simctl ui) here — that needs a simulator
+```
+
+A phone runs the same config with its id:
+
+```sh
+MOBIUM_IOS_DEVICE=<iphone-udid> mobium test --config mobium.config.json --project ios
+MOBIUM_ANDROID_DEVICE=<phone-serial> mobium test --config mobium.config.json --project android
+```
 
 ## Run it yourself
 
