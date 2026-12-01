@@ -1,0 +1,34 @@
+# Enrolled, and the app sees it
+$ mobium biometric
+no face enrolled
+$ mobium biometric enroll
+a face enrolled
+$ mobium text testid=bioHardware
+hardware: yes (face)
+$ mobium text testid=bioEnrolled
+enrolled: yes
+
+# A stranger, then the right one
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (603, 1228)
+$ mobium biometric nomatch
+presented a face: not recognized
+$ mobium biometric match
+presented a face: accepted
+$ mobium text testid=bioOutcome
+outcome: #1: success
+
+# Strangers until it gives up, then the way back
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (603, 1228)
+$ mobium biometric nomatch
+presented a face: not recognized
+$ mobium biometric nomatch
+error: the prompt is showing Not Recognized, and on a simulator looks at no further face that does not match — Try Again leaves it up; present a match, or tap Cancel and start the sign-in again
+next: app_biometric with action "match", or tap the prompt's Cancel
+$ mobium biometric match
+presented a face: accepted
+$ mobium text testid=bioOutcome
+outcome: #2: success
+$ mobium text testid=bioAttempts
+attempts: 2
