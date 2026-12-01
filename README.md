@@ -18,7 +18,7 @@ Every command and output here was run as shown, on the devices named.
 | 7 | [Interrupt your app](07-interruptions/) | A call, a text, a notification, the background, a rotation and dark mode mid-checkout; a real bug found by turning the phone, fixed, and kept as a switch; what cannot be caused, refused |
 | 8 | [Face ID and fingerprint, without a face or a finger](08-biometrics/) | The right face and a stranger's on both platforms, read back from the device and the app; how each gives up, and the Android failure count that carries over |
 | 9 | [Test the bad network, not just the good one](09-bad-network/) | Latency, a slow 3G and airplane mode on an emulator, timed by the app; the cache and adb reverse that hide them; checks only a bad network can make |
-| 10 | [Can your test hear?](10-can-your-test-hear/) | What an app played, heard and asserted on an emulator: a player that plays nothing, pitch and order, a call over the sound; and a capture that checks it can hear before it says silence |
+| 10 | [Can your test hear?](10-can-your-test-hear/) | What an app played, heard and asserted on an emulator and a simulator: a player that plays nothing, pitch and order, a call over the sound; and a capture that checks it can hear before it says silence |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app).

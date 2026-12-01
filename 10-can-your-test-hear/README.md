@@ -72,6 +72,25 @@ the app was muted for the call, and a ringtone played over it. A test can
 assert that a podcast app pauses for a call and resumes after it, from the
 sound itself.
 
+## The same on an iOS simulator
+
+On an iOS simulator Mobium hears the app alone, through a CoreAudio tap
+on its process on the Mac, and the same commands give the same answers.
+From the transcript on the iPhone 17 Pro simulator:
+
+```
+$ mobium audio stop -o ios-silent.wav --expect silence
+saved ios-silent.wav: 4.258s of audio, silence throughout — nothing reached -70 dBFS
+$ mobium audio stop -o ios-sequence.wav --expect 440:1.8-2.3,880:1.8-2.3
+saved ios-sequence.wav: 7.265s of audio: 0.0–1.0s silence, 1.0–3.1s 440 Hz (-15 dBFS), 3.1–4.0s silence, 4.0–6.1s 880 Hz (-15 dBFS), 6.1–7.3s silence
+$ mobium audio stop -o ios-wrong.wav --expect 880,440
+error: expected 880 Hz, then 440 Hz; heard 440 Hz for 2.1s (1.0–3.1s), then 880 Hz for 2.1s (4.0–6.1s) — the capture is saved at ios-wrong.wav
+```
+
+The tap hears only the app, so there is no tap click in the silent run.
+The level is what the app wrote, not what the speakers played. A
+simulator has no telephony, so there is no call to ring over it.
+
 The [audio demo](https://github.com/mobiumdev/mobium-audio-demo) goes
 further: a tutorial, Python, volume, alarms, and a deck.
 
@@ -81,31 +100,36 @@ A real Android phone's sound cannot be captured from outside, so Mobium
 doesn't pretend. There it records only the interruptions: a call, an
 alarm, a notification over the app.
 
-An iOS simulator is captured on the Mac, through a CoreAudio tap on the
-app's own process. It worked in October. Since macOS 26.7.3, every tap on
-this Mac has received only zeros, even a tap on everything while `afplay`
-played a tone, with the permission it needs granted. A capture then
-reported "silence" of an app playing 440 Hz, so `--expect silence` would
-have passed on a broken capture. Mobium now plays itself a faint tone before
-every simulator capture, and if its own tap can't hear it, it refuses:
+A simulator's tap needs macOS's System Audio Recording permission for
+the terminal that runs Mobium. Writing this demo, that permission looked
+on in System Settings but wasn't on record. macOS's log showed it deciding
+to ask, then refusing without a dialog, and every tap, of any process,
+received only zeros. A capture then reported "silence" of an app playing
+440 Hz, so `--expect silence` would have passed on nothing. Mobium now
+plays itself a faint tone before every simulator capture, and if its own
+tap can't hear it, it refuses instead:
 
 ```
-$ mobium audio start                  # an iOS simulator, this Mac
+$ mobium audio start                  # an iOS simulator, permission not on record
 error: a tap on this Mac hears nothing: a faint tone the capture played to itself and tapped came back as zeros, so every capture here would say silence, whatever the app played
 ```
 
-A silence is a result only once the same instrument has been seen to hear
-something. ([CHALLENGES 442](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md).)
+With iTerm2 added under **System Audio Recording Only**, the self-check
+heard its tone and the captures above ran. A silence is a result only
+once the same instrument has been seen to hear something
+([CHALLENGES 442](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 
 ## Run it yourself
 
 You need Mobium and MobiumApp
 ([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
-Android emulator booted with `mobium boot`. It starts the emulator without
-host audio, which would otherwise break up a captured tone.
+Android emulator booted with `mobium boot`, which starts it without host
+audio that would otherwise break up a captured tone, or on an iOS
+simulator, with System Audio Recording allowed for your terminal.
 
 ```sh
 ./run.sh emulator-5554
+./run.sh <simulator-udid>
 ```
 
 [`evidence/`](evidence/) holds the transcript and every WAV.
