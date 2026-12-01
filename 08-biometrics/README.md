@@ -80,9 +80,33 @@ its source, locks the sensor out after every failure: for half a second,
 for 3 s from the third failure, and for 10 s from the fifth. The count of
 failures behind those tiers is reset only when the driver restarts. A
 finger touched during the cooldown is answered "locked out", whatever
-finger it is. A stranger, then the right finger 11 s later, signed in. And
-after a failure the prompt can give up the fingerprint and switch to the
-PIN, where no finger counts at all.
+finger it is. A stranger, then the right finger 11 s later, signed in.
+
+Where the finger goes decides what a cooldown does:
+
+- **The lock screen** keeps listening through it. Mobium waits the cooldown
+  out and presents the finger again. On the emulator, three strangers and
+  then the right finger read:
+
+  ```
+  stranger 2: presented a fingerprint: not recognized; the sensor was cooling down after a failure; waited 0.4 s and presented the finger again
+  match: presented a fingerprint: accepted; the sensor was cooling down after a failure; waited 2.9 s and presented the finger again
+  ```
+
+  and the device unlocked.
+- **An app's sign-in prompt** does not. A finger inside the cooldown locks
+  the sensor out, and Android's prompt goes over to the device's PIN, where
+  no finger counts. Mobium says so, rather than that nothing was asking:
+
+  ```
+  $ mobium biometric nomatch
+  error: the finger was presented to the device's PIN pad, which a biometric prompt went over to: a touch inside the cooldown after a failure locks the sensor out, and Android's prompt then goes over to the device's PIN, where no finger counts
+  next: enter the PIN, or cancel and start the sign-in again; leave the cooldown after a failure — up to 10 s on an emulator — before the next finger
+  ```
+
+  ([CHALLENGES 446](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+  A test of a wrong finger followed by the right one in an app should
+  leave the cooldown between them.
 
 This demo first said something else. Mobium had read that cooldown as
 failures carried over from earlier prompts, and
