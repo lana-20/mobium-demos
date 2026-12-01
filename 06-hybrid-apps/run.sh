@@ -1,17 +1,19 @@
 #!/bin/sh
 # A page inside an app, driven like the app: MobiumApp's Web form, then its
 # Web storage page. Prints a transcript, each command and what it printed,
-# and keeps it in evidence/<android|ios>.txt.
+# and keeps it in evidence/<android|ios|iphone|android-phone>.txt.
 #
-#   ./run.sh <android-emulator-serial | ios-simulator-udid>
+#   ./run.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
 # Needs mobium on PATH (or MOBIUM=<path>) and MobiumApp on the device.
 set -e
 DEV="$1"
 case "$DEV" in
   *-*-*-*-*) KIND=ios ;;
+  ????????-????????????????) KIND=iphone ;;
   emulator-*) KIND=android ;;
-  *) echo "usage: $0 <android-emulator-serial | ios-simulator-udid>" >&2; exit 2 ;;
+  ?*) KIND=android-phone ;;
+  *) echo "usage: $0 <android-serial | ios-udid>" >&2; exit 2 ;;
 esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"

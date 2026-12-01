@@ -1,7 +1,7 @@
 #!/bin/sh
 # Two pieces of test setup in Morpho Market, by tapping and by a link, timed.
 #
-#   ./run.sh <android-emulator-serial | ios-simulator-udid> [rounds]
+#   ./run.sh <android-serial | ios-udid> [rounds]     # an emulator, a simulator or a phone
 #
 # - a bug on: the hidden Bugs screen (a long press on the title, a switch,
 #   back), or mobiumshop://bugs?on=tax-before-discount;
@@ -14,8 +14,10 @@ set -e
 DEV="$1"; ROUNDS="${2:-5}"
 case "$DEV" in
   *-*-*-*-*) KIND=ios ;;
+  ????????-????????????????) KIND=iphone ;;
   emulator-*) KIND=android ;;
-  *) echo "usage: $0 <android-emulator-serial | ios-simulator-udid> [rounds]" >&2; exit 2 ;;
+  ?*) KIND=android-phone ;;
+  *) echo "usage: $0 <android-serial | ios-udid> [rounds]" >&2; exit 2 ;;
 esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"

@@ -1,0 +1,61 @@
+# The Web form, natively and inside
+$ mobium map
+@e1 Back (button)
+@e2 text input (input)
+@e3 email input (input)
+@e4 notes (button)
+@e5 fixed (input)
+@e6 aria-readonly (input)
+@e7 disabled (input, disabled)
+@e8 password field (password)
+@e9 A checkbox (switch, unchecked)
+$ mobium contexts
+NATIVE_APP  (current)
+WEBVIEW_dev.mobium.mobiumapp  — about:blank
+$ mobium context WEBVIEW_dev.mobium.mobiumapp
+switched to WEBVIEW_dev.mobium.mobiumapp
+$ mobium map
+@e1 text input (input)
+@e2 email input (input)
+@e3 notes (input)
+@e4 fixed (input)
+@e5 aria-readonly (input)
+@e6 disabled (input)
+@e7 password (input)
+@e8 A checkbox (checkbox, unchecked)
+$ mobium fill testid=fText 'hello from Mobium'
+typed "hello from Mobium" into testid=fText in WEBVIEW_dev.mobium.mobiumapp
+$ mobium fill 'css=[data-testid=fPassword]' 's3cret!'
+typed 7 characters into css=[data-testid=fPassword] in WEBVIEW_dev.mobium.mobiumapp, a password field — not echoed
+$ mobium tap testid=fCheck
+tapped testid=fCheck at (651, 2514) in WEBVIEW_dev.mobium.mobiumapp
+$ mobium eval 'JSON.stringify(formState())'
+{"text":"hello from Mobium","email":"","area":"","readonly":"fixed","ariaReadonly":"","disabled":"","passwordLength":7,"checked":true,"mirror":"mirror: hello from Mobium","inputs":3,"changes":3}
+$ mobium fill testid=fReadonly x
+error: testid=fReadonly failed check editable: readonly attribute — app_type types into a text field; to press anything else, use app_tap
+next: app_tap to press it; app_type for a text field
+$ mobium fill testid=fDisabled x
+error: testid=fDisabled failed check enabled: disabled attribute — still so after 2s
+next: do what enables it first
+
+# The page's console
+$ mobium eval 'console.error("payment failed: 402"); "logged"'
+logged
+$ mobium tap testid=pay
+tapped testid=pay at (112, 843) in WEBVIEW_dev.mobium.mobiumapp
+$ mobium logs
+[error] payment failed: 402
+[error] ReferenceError: Can't find variable: checkout (about:blank:1)
+
+# A page with an origin: Web storage
+$ mobium contexts
+NATIVE_APP  (current)
+WEBVIEW_dev.mobium.mobiumapp  — https://mobiumapp.test/
+$ mobium context WEBVIEW_dev.mobium.mobiumapp
+switched to WEBVIEW_dev.mobium.mobiumapp
+$ mobium eval location.href
+https://mobiumapp.test/
+$ mobium tap testid=pay
+tapped testid=pay at (112, 969) in WEBVIEW_dev.mobium.mobiumapp
+$ mobium logs
+[error] ReferenceError: Can't find variable: checkout (https://mobiumapp.test/:1)

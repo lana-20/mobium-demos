@@ -2,25 +2,32 @@
 # Give an agent a phone: Claude Code buys from Morpho Market on an Android
 # emulator from one sentence, with Mobium's MCP server as its only tools.
 #
-#   ./run.sh <android-emulator-serial>
+#   ./run.sh <android-serial | iphone-udid>
 #
 # Needs mobium on PATH (or MOBIUM=<path>), Claude Code (`claude`), ffmpeg, and
-# Morpho Market (dev.mobium.shop) installed on the emulator. The store is
+# Morpho Market (dev.mobium.shop) installed on the device. On a real iPhone
+# the store is reset by its own link, nothing is recorded (a second
+# WebDriverAgent session would take the screen from the agent's), and the
+# evidence goes to evidence/iphone/. The store is
 # reset first, the screen is recorded, and what the agent did is kept in
 # evidence/. The verdict is the app's own screen, never the agent's word.
 set -e
 DEV="$1"
 case "$DEV" in
-  emulator-*) ;;
-  *) echo "usage: $0 <android-emulator-serial>" >&2; exit 2 ;;
+  emulator-*) KIND=android ;;
+  ????????-????????????????) KIND=iphone ;;
+  ?*) KIND=android-phone ;;
+  *) echo "usage: $0 <android-serial | iphone-udid>" >&2; exit 2 ;;
 esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 EV="$HERE/evidence"
+case "$KIND" in iphone|android-phone) EV="$EV/$KIND" ;; esac
 mkdir -p "$EV"
 # The recording and the checks go through the dump driver, which starts no
 # server on the device, so they never take the agent's session from it.
 M="$MOBIUM --device $DEV --driver uiautomator"
+[ "$KIND" = iphone ] && M="$MOBIUM --device $DEV"
 export MOBIUM_SESSION=demo1
 
 PROMPT="In Morpho Market, buy two Logo Tees in size M and one Wait For It Mug. \
@@ -37,9 +44,15 @@ cat > "$WORK/mcp.json" <<EOF
 EOF
 
 echo "resetting the store"
-$M clear-data dev.mobium.shop >/dev/null
-$M launch dev.mobium.shop >/dev/null
-$M record start >/dev/null
+if [ "$KIND" = iphone ]; then
+  $M launch dev.mobium.shop >/dev/null
+  $M open mobiumshop://reset >/dev/null
+  $M daemon stop >/dev/null
+else
+  $M clear-data dev.mobium.shop >/dev/null
+  $M launch dev.mobium.shop >/dev/null
+  $M record start >/dev/null
+fi
 
 echo "asking the agent: $PROMPT"
 start=$(date +%s)
@@ -50,8 +63,9 @@ start=$(date +%s)
   --allowedTools "mcp__mobium" --output-format stream-json --verbose < /dev/null) > "$WORK/agent.jsonl"
 took=$(( $(date +%s) - start ))
 
-$M record stop -o "$EV/run.mp4" >/dev/null
-python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" > "$EV/transcript.md"
+[ "$KIND" = iphone ] || $M record stop -o "$EV/run.mp4" >/dev/null
+# A phone's UDID is its owner's: the transcript names the device by kind.
+python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
 
 # The verdict, from the app: the confirmation on screen names the order.
 # Read with the default driver, on a daemon of its own: the recording's
@@ -61,8 +75,9 @@ MOBIUM_SESSION=demo1-check $MOBIUM --device "$DEV" text 2>/dev/null > "$EV/final
 MOBIUM_SESSION=demo1-check $MOBIUM --device "$DEV" screenshot -o "$WORK/placed.png" >/dev/null
 sips -Z 800 "$WORK/placed.png" --out "$EV/placed.png" >/dev/null
 MOBIUM_SESSION=demo1-check $MOBIUM daemon stop >/dev/null
-$MOBIUM daemon stop >/dev/null
+$MOBIUM daemon stop >/dev/null 2>&1 || true
 grep -q "MS-000001" "$EV/final-screen.txt" || { echo "FAIL: no order on screen" >&2; exit 1; }
+[ "$KIND" = iphone ] && { echo "placed: MS-000001, in ${took}s"; exit 0; }
 # The README's GIF: twice the speed, 300 px wide.
 ffmpeg -v error -y -i "$EV/run.mp4" -vf "setpts=0.5*PTS,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" "$EV/run.gif"
 echo "placed: $(grep -o 'MS-[0-9]*' "$EV/final-screen.txt" | head -1), in ${took}s"

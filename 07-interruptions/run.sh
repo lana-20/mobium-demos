@@ -1,7 +1,7 @@
 #!/bin/sh
 # Interrupt a checkout mid-form, and ask the form what it kept.
 #
-#   ./run.sh <android-emulator-serial | ios-simulator-udid>
+#   ./run.sh <android-emulator-serial | ios-udid>     # a simulator or an iPhone
 #
 # For each interruption, from a reset store: the address form, three fields
 # typed, the interruption, then the three fields read back. Twice: with
@@ -16,13 +16,15 @@ DEV="$1"
 case "$DEV" in
   *-*-*-*-*) KIND=ios ;;
   emulator-*) KIND=android ;;
-  *) echo "usage: $0 <android-emulator-serial | ios-simulator-udid>" >&2; exit 2 ;;
+  ????????-????????????????) KIND=iphone ;;
+  ?*) KIND=android-phone ;;
+  *) echo "usage: $0 <android-serial | ios-udid>" >&2; exit 2 ;;
 esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 export MOBIUM_SESSION=demo7-run
 m() { "$MOBIUM" --device "$DEV" "$@"; }
-trap 'm appearance light >/dev/null 2>&1 || true; [ "$KIND" = android ] && m orientation auto >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true' EXIT INT TERM
+trap 'm appearance light >/dev/null 2>&1 || true; case "$KIND" in android*) m orientation auto ;; esac >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true' EXIT INT TERM
 
 to_form() {
   m terminate dev.mobium.shop >/dev/null 2>&1 || true
@@ -58,6 +60,10 @@ interrupt() {
 case "$KIND" in
   android) CASES="call sms notification background rotation dark-mode" ;;
   ios) CASES="notification background rotation dark-mode" ;;
+  # A phone: every case, so each refusal is on record.
+  iphone) CASES="call sms notification background rotation dark-mode" ;;
+  # An Android phone: no notification is posted on somebody's phone.
+  android-phone) CASES="call sms background rotation dark-mode" ;;
 esac
 
 OUT="$HERE/evidence/$KIND.md"
