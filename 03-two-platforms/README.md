@@ -109,11 +109,16 @@ it means should fail where it was written, not later, somewhere else.
 Pro in 15.6 s, with no change to the test. Morpho Market's own suite, now
 27 tests, passed 27 of 27 on the Pixel. On the iPhone 26 passed. The 27th,
 "the address survives a change to dark mode", switches dark mode, which
-nothing outside a real iPhone can do, and Mobium refused that step:
+nothing outside a real iPhone can do. It failed there at first, for a
+reason that wasn't the app's. Now the test says `"needs": ["appearance"]`,
+and on the phone it is skipped, with the phone's reason:
 
 ```
-a real iPhone cannot switch light and dark (simctl ui) here — that needs a simulator
+  skip  [ios · iPhone 15 Plus] checkout.test.json › the address survives a change to dark mode
+        needs appearance: a real iPhone cannot switch light and dark (simctl ui) here — that needs a simulator
 ```
+
+On a simulator, which can switch, the same test runs.
 
 A phone runs the same config with its id:
 
