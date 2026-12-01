@@ -1,6 +1,13 @@
 # The Web form, natively and inside
 $ mobium map
 @e1 Back (button)
+@e2 text input (input)
+@e3 email input (input)
+@e4 notes (button)
+@e5 fixed (input)
+@e6 aria-readonly (input)
+@e7 disabled (input, disabled)
+@e8 password field (password)
 $ mobium contexts
 NATIVE_APP  (current)
 WEBVIEW_dev.mobium.mobiumapp  — about:blank
@@ -37,12 +44,12 @@ $ mobium tap testid=pay
 tapped testid=pay at (112, 852) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium logs
 [error] payment failed: 402
-[error] Script error. (?:?)
+[error] ReferenceError: Can't find variable: checkout (about:blank:1)
 
 # A page with an origin: Web storage
 $ mobium contexts
 NATIVE_APP  (current)
-WEBVIEW_dev.mobium.mobiumapp  — about:blank
+WEBVIEW_dev.mobium.mobiumapp  — https://mobiumapp.test/
 $ mobium context WEBVIEW_dev.mobium.mobiumapp
 switched to WEBVIEW_dev.mobium.mobiumapp
 $ mobium eval location.href

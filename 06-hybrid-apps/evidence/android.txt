@@ -28,7 +28,7 @@ typed "hello from Mobium" into testid=fText in WEBVIEW_dev.mobium.mobiumapp
 $ mobium fill 'css=[data-testid=fPassword]' 's3cret!'
 typed 7 characters into css=[data-testid=fPassword] in WEBVIEW_dev.mobium.mobiumapp, a password field — not echoed
 $ mobium tap testid=fCheck
-tapped testid=fCheck at (550, 2015) in WEBVIEW_dev.mobium.mobiumapp
+tapped testid=fCheck at (550, 2151) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium eval 'JSON.stringify(formState())'
 {"text":"hello from Mobium","email":"","area":"","readonly":"fixed","ariaReadonly":"","disabled":"","passwordLength":7,"checked":true,"mirror":"mirror: hello from Mobium","inputs":3,"changes":3}
 $ mobium fill testid=fReadonly x
@@ -42,7 +42,7 @@ next: do what enables it first
 $ mobium eval 'console.error("payment failed: 402"); "logged"'
 logged
 $ mobium tap testid=pay
-tapped testid=pay at (91, 591) in WEBVIEW_dev.mobium.mobiumapp
+tapped testid=pay at (91, 727) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium logs
 [error] payment failed: 402
 [error] Uncaught ReferenceError: checkout is not defined (about:blank:1)
@@ -50,12 +50,12 @@ $ mobium logs
 # A page with an origin: Web storage
 $ mobium contexts
 NATIVE_APP  (current)
-WEBVIEW_dev.mobium.mobiumapp  — about:blank about:blank
+WEBVIEW_dev.mobium.mobiumapp  — https://mobiumapp.test/
 $ mobium context WEBVIEW_dev.mobium.mobiumapp
 switched to WEBVIEW_dev.mobium.mobiumapp
 $ mobium eval location.href
 https://mobiumapp.test/
 $ mobium tap testid=pay
-tapped testid=pay at (91, 839) in WEBVIEW_dev.mobium.mobiumapp
+tapped testid=pay at (91, 703) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium logs
 [error] Uncaught ReferenceError: checkout is not defined (https://mobiumapp.test/:1)

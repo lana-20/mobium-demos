@@ -17,10 +17,12 @@ inside its WebView on both platforms.
 
 ## Into the page
 
-Natively, the platforms disagree about what a WebView holds. Android's
-accessibility tree lists the form's fields. iOS lists nothing of the page,
-only the app's Back button. Inside the page, they agree. `contexts` lists
-the WebViews, and `context` steps into one:
+Natively, each platform reads a WebView through its accessibility tree,
+once the page has loaded, and each reads it its own way. Android listed all
+eight fields. iOS called the notes field a button and left out the checkbox,
+and a moment earlier it had listed only the app's Back button. Inside the
+page, the platforms agree. `contexts` lists the WebViews, and `context`
+steps into one:
 
 ```
 $ mobium contexts
@@ -52,7 +54,7 @@ $ mobium eval 'JSON.stringify(formState())'
 `formState()` is the page's own account of its fields. It says the text
 arrived, the page's input listener heard it, and the box is checked. Every
 line of [`run.sh`](run.sh)'s transcript inside the page is the same on both
-platforms, except tap coordinates and the two traps below. See
+platforms, except tap coordinates and each engine's wording of an error. See
 [`evidence/android.txt`](evidence/android.txt) and
 [`evidence/ios.txt`](evidence/ios.txt).
 
@@ -85,23 +87,24 @@ reading it once.
   debugged when the app enables it, which a debuggable build does by
   default. A release build may close both, so test a build that keeps the
   door open.
-- **`contexts` shows what the platform lists, which can be out of date.** The
-  Web storage page loads with a base URL. On Android, `contexts` lists it as
-  `about:blank` because Android's own debugger does. The page knows better:
+- **A page is debuggable a moment after it is drawn.** Read `contexts` the
+  instant a WebView appears and it may not be listed yet, so poll it, as
+  [`hybrid.py`](hybrid.py) does.
 
-  ```
-  $ mobium eval location.href
-  https://mobiumapp.test/
-  ```
+Writing this demo found two more traps. Both are fixed in Mobium now:
 
-  Ask the page when the address matters.
-- **A page with no origin hides its errors on iOS.** MobiumApp's Web form is
-  inline HTML with no origin. When a button there throws, Android reports
-  `Uncaught ReferenceError: checkout is not defined`, and iOS reports only
-  `Script error. (?:?)`. WebKit withholds the details. The same throw on the
-  Web storage page, which has an origin, comes back in full on iOS:
-  `ReferenceError: Can't find variable: checkout`. Real hybrid pages
-  usually have an origin. Inline ones lose this.
+- **The listed address was Android's, and it was wrong.** The Web storage
+  page loads from a string with a base URL. Android's own debugger lists it
+  as `about:blank` for as long as it lives, and `contexts` used to say the
+  same. Mobium now asks such a page where it is:
+  `WEBVIEW_dev.mobium.mobiumapp — https://mobiumapp.test/`
+  ([CHALLENGES 440](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+- **iOS hid errors on a page with no origin.** MobiumApp's Web form is
+  inline HTML with no origin. When a button there threw, `logs` on iOS read
+  only `Script error. (?:?)`: WebKit tells the page nothing more. Its
+  inspector knows more, and Mobium now asks it, so the same throw reads
+  `ReferenceError: Can't find variable: checkout (about:blank:1)`
+  ([CHALLENGES 441](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 
 ### What Mobium refuses, and why
 

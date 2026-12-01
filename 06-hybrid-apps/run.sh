@@ -31,7 +31,13 @@ open_screen() {
   m scroll-to 'label=WebViews' >/dev/null 2>&1 || true
   m tap 'label=WebViews' >/dev/null
   m tap "label=$1" >/dev/null
-  sleep 1
+  # The page is debuggable a moment after it is drawn, and Android's
+  # accessibility tree reaches into it a moment after that.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -n "$(webview)" ] && break
+    sleep 0.5
+  done
+  sleep 2
 }
 : > "$OUT"
 
