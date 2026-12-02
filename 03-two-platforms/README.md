@@ -107,18 +107,15 @@ it means should fail where it was written, not later, somewhere else.
 
 `cart.test.json` passed on an iPhone 15 Plus in 26.3 s and on a Pixel 8
 Pro in 15.6 s, with no change to the test. Morpho Market's own suite, now
-27 tests, passed 27 of 27 on the Pixel. On the iPhone 26 passed. The 27th,
-"the address survives a change to dark mode", switches dark mode, which
-nothing outside a real iPhone can do. It failed there at first, for a
-reason that wasn't the app's. Now the test says `"needs": ["appearance"]`,
-and on the phone it is skipped, with the phone's reason:
+27 tests, passed 27 of 27 on both phones. The 27th, "the address survives
+a change to dark mode", switches the phone to dark mode. On the iPhone that
+goes through Xcode 27.1's devicectl, and Mobium puts the phone back as it
+found it when the session ends. Before Mobium used devicectl, the test
+failed on the iPhone for a reason that wasn't the app's.
 
-```
-  skip  [ios · iPhone 15 Plus] checkout.test.json › the address survives a change to dark mode
-        needs appearance: a real iPhone cannot switch light and dark (simctl ui) here — that needs a simulator
-```
-
-On a simulator, which can switch, the same test runs.
+The test also says `"needs": ["appearance"]`. On a device that can't
+switch, such as an iPhone with an older Xcode, it is skipped with the
+device's reason instead of failing.
 
 A phone runs the same config with its id:
 

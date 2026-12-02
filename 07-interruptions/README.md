@@ -118,10 +118,14 @@ outside. No notification was posted, since a phone's notifications are its
 owner's. The script put rotation and dark mode back, and the phone's
 settings, compared before and after, were unchanged.
 
-On an iPhone 15 Plus only the background can be caused, and the form kept
-it. The other five were refused, each with its reason: no telephony from
-outside, notifications and dark mode only on a simulator, and portrait-only
-Morpho Market. See [`evidence/iphone.md`](evidence/iphone.md) and
+On an iPhone 15 Plus, the background and dark mode can be caused. Dark mode
+goes through Xcode 27.1's devicectl, and the phone is put back as it was
+when the session ends. Both came out as on the simulator: the form kept
+through the background, and through dark mode with the bugs off; with
+`config-reset` on, dark mode lost it. The other four were refused, each
+with its reason: no telephony from outside, notifications only on a
+simulator, and portrait-only Morpho Market, or the phone's Rotation Lock,
+which nothing outside the phone can read. See [`evidence/iphone.md`](evidence/iphone.md) and
 [`evidence/android-phone.md`](evidence/android-phone.md).
 
 ## Run it yourself
