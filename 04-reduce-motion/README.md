@@ -108,7 +108,7 @@ The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five:
 | iPhone 15 Plus | off | 3130 ms | 3296 ms | 4.4 s |
 | | **on** | **831 ms** | 3297 ms | **2.1 s** |
 | Pixel 8 Pro | off | 3101 ms | 3109 ms | 5.7 s |
-| | **on** | **835 ms** | 2978 ms | **3.8 s** |
+| | **on** | **835 ms** | 2978 ms | **3.9 s** |
 
 On the iPhone the switch goes through Xcode 27.1's devicectl, about a second
 a change. Each phone's settings were read before and compared after, and
