@@ -26,7 +26,9 @@ m() { "$MOBIUM" --device "$DEV" "$@"; }
 now() { python3 -c 'import time; print(int(time.time() * 1000))'; }
 median() { tr ' ' '\n' | grep . | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }'; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
-trap 'm open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true' EXIT INT TERM
+# The daemon is stopped last: a command after a stop starts another, which
+# holds the device's settings changed until its idle timeout.
+trap 'm open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
 # Morpho Market's own tests answer an "Open in Morpho Market?" prompt; the
 # iOS 27 simulator never showed one, even after a fresh install.

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Animations on, then reduced, on one device, timed by the app itself.
 #
-#   ./run.sh <android-serial | ios-simulator-udid> [rounds]
+#   ./run.sh <android-serial | ios-udid> [rounds]     # an emulator, a simulator or a phone
 #
 # MobiumApp's Motion Demo has two targets that slide in after Replay: one
 # honors the system's reduce-motion setting, one is a control that slides
@@ -15,12 +15,14 @@
 # Needs mobium on PATH (or MOBIUM=<path>) and MobiumApp on the device.
 set -e
 DEV="$1"; ROUNDS="${2:-5}"
-[ -n "$DEV" ] || { echo "usage: $0 <android-serial | ios-simulator-udid> [rounds]" >&2; exit 2; }
+[ -n "$DEV" ] || { echo "usage: $0 <android-serial | ios-udid> [rounds]" >&2; exit 2; }
+# On a phone the setting is its owner's: it is read first and put back
+# however the script ends, and Mobium puts it back when the session ends.
 case "$DEV" in
   *-*-*-*-*) KIND=ios; DRV="--driver wda" ;;
-  ????????-????????????????) echo "a real iPhone takes 25 s a switch through Settings; use a simulator" >&2; exit 2 ;;
+  ????????-????????????????) KIND=iphone; DRV="--driver wda" ;;
   emulator-*) KIND=android; DRV= ;;
-  *) echo "a phone's settings are its owner's: use an emulator or a simulator" >&2; exit 2 ;;
+  *) KIND=android-phone; DRV= ;;
 esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
@@ -33,7 +35,9 @@ ms() { m text "testid=$1Result" | sed -n 's/.*tapped \([0-9]*\)ms.*/\1/p'; }
 
 was=$(m accessibility reduce_motion 2>/dev/null | awk '{ print $2 }')
 case "$was" in on|off) ;; *) echo "could not read reduce_motion: $was" >&2; exit 1 ;; esac
-trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true' EXIT INT TERM
+# The daemon is stopped last: a command after a stop starts another, which
+# holds the device's settings changed until its idle timeout.
+trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
 motion() {
   m terminate "$APP" >/dev/null 2>&1 || true

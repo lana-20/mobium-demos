@@ -24,7 +24,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 export MOBIUM_SESSION=demo7-run
 m() { "$MOBIUM" --device "$DEV" "$@"; }
-trap 'm appearance light >/dev/null 2>&1 || true; case "$KIND" in android*) m orientation auto ;; esac >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true' EXIT INT TERM
+# The daemon is stopped last: a command after a stop starts another, which
+# holds the device's settings changed until its idle timeout.
+trap 'm appearance light >/dev/null 2>&1 || true; case "$KIND" in android*) m orientation auto ;; esac >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
 to_form() {
   m terminate dev.mobium.shop >/dev/null 2>&1 || true

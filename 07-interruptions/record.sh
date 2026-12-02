@@ -12,7 +12,9 @@ EV="$(cd "$(dirname "$0")" && pwd)/evidence"
 MOBIUM="${MOBIUM:-mobium}"
 m() { MOBIUM_SESSION=demo7-rec "$MOBIUM" --device "$DEV" "$@"; }
 r() { MOBIUM_SESSION=demo7-rec-video "$MOBIUM" --device "$DEV" --driver uiautomator "$@"; }
-trap 'm orientation auto >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true' EXIT INT TERM
+# The daemon is stopped last: a command after a stop starts another, which
+# holds the device's settings changed until its idle timeout.
+trap 'm orientation auto >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 for bug in on off; do
   m open "mobiumshop://bugs?off=all" >/dev/null
   [ "$bug" = on ] && m open "mobiumshop://bugs?on=config-reset" >/dev/null

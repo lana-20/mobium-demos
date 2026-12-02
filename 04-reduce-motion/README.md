@@ -99,17 +99,41 @@ motion is what you are testing, a tap at a point is still available. It
 just has to be asked for. With motion reduced, MobiumApp draws no confetti
 at all.
 
+## On real phones
+
+The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five:
+
+| Device | reduce_motion | Honoring target | Control | The honoring step, wall clock |
+| --- | --- | --- | --- | --- |
+| iPhone 15 Plus | off | 3130 ms | 3296 ms | 4.4 s |
+| | **on** | **831 ms** | 3297 ms | **2.1 s** |
+| Pixel 8 Pro | off | 3101 ms | 3109 ms | 5.7 s |
+| | **on** | **835 ms** | 2978 ms | **3.8 s** |
+
+On the iPhone the switch goes through Xcode 27.1's devicectl, about a second
+a change. Each phone's settings were read before and compared after, and
+matched. See [`evidence/iphone.md`](evidence/iphone.md) and
+[`evidence/android-phone.md`](evidence/android-phone.md).
+
+Running this on a phone found one more trap, in this script. It stopped its
+daemon, and then its exit trap put the setting back with one more command.
+That command started a new daemon, which changed the Pixel's
+`animator_duration_scale` from unset to 1.0 and then held the setting until
+its idle timeout. The trap now stops the daemon last, and Mobium's session
+end leaves the value unset, as it found it.
+
 ## Run it yourself
 
 You need Mobium and MobiumApp
 ([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
 Android emulator or an iOS simulator, ffmpeg for the GIF, and Python with
-Mobium's client for `fast.py`. The scripts change a device-wide setting, so
-they refuse a real phone and always put the setting back.
+Mobium's client for `fast.py`. The scripts change a device-wide setting
+and always put it back, on a phone as well.
 
 ```sh
 ./run.sh emulator-5554 5        # the table, Android
 ./run.sh <simulator-udid> 5     # the table, iOS
+./run.sh <phone-id> 5           # the table, on a phone
 ./record.sh emulator-5554       # the GIF
 python3 fast.py emulator-5554
 ```

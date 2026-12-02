@@ -15,7 +15,9 @@ m() { MOBIUM_SESSION=demo4 "$MOBIUM" --device "$DEV" "$@"; }
 # The recording on a daemon of its own, through the dump driver.
 r() { MOBIUM_SESSION=demo4-rec "$MOBIUM" --device "$DEV" --driver uiautomator "$@"; }
 was=$(m accessibility reduce_motion 2>/dev/null | awk '{ print $2 }')
-trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true' EXIT INT TERM
+# The daemon is stopped last: a command after a stop starts another, which
+# holds the device's settings changed until its idle timeout.
+trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 for cond in off on; do
   m accessibility reduce_motion "$cond" >/dev/null
   m terminate "$APP" >/dev/null 2>&1 || true

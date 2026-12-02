@@ -98,11 +98,26 @@ phone, Mobium can still turn airplane mode on and off.
 
 ## On real phones
 
-On a Pixel 8 Pro, `mobium network` read the network back: `online; no
-shaping`. Shaping needs root, so a phone can't be slowed from outside.
-Airplane mode wasn't measured here: on somebody's phone it cuts their
-connection. On an iPhone 15 Plus every `network` command was refused, as on
-the simulator.
+Shaping needs root, so a phone can't be slowed from outside. Airplane mode
+is the one condition a phone takes. [`airplane.sh`](airplane.sh) has the
+Network Demo fetch a public page and a page on this Mac on a Pixel 8 Pro,
+online, offline and online again:
+
+| `mobium network` | https://example.com | This Mac, through `adb reverse` |
+| --- | --- | --- |
+| online; no shaping | 200 in 561 ms | 200 in 52 ms |
+| offline (airplane mode) | failed: `UnknownHostException` | **200 in 39 ms** |
+| online; no shaping | 200 in 175 ms | 200 in 42 ms |
+
+Airplane mode doesn't cut `adb reverse`. That traffic goes over the USB
+cable, so the Mac answered with the phone offline. A test that switches a
+phone offline and talks to its server through `adb reverse` would pass on
+a network that was never cut. The script puts the network back however it
+ends, and the phone's settings matched before and after.
+
+On an iPhone 15 Plus every `network` command was refused. A phone has its
+own Network Link Conditioner, under Settings > Developer, but it is set by
+hand on the phone.
 
 ## Run it yourself
 
@@ -113,6 +128,7 @@ script puts the network back when it ends.
 
 ```sh
 ./run.sh emulator-5554 3        # the table
+./airplane.sh <phone-serial>    # airplane mode, on a phone
 ./shots.sh emulator-5554        # the picture
 python3 slow.py emulator-5554
 ```
