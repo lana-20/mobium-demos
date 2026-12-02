@@ -138,7 +138,7 @@ $69.23**, checked on the phone's screen:
 | --- | --- | --- |
 | Android 17 emulator | 22 | 65 s |
 | Pixel 8 Pro | 34 | 111 s |
-| iPhone 15 Plus | 24 | 175 s |
+| iPhone 15 Plus | 28 | 147 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
@@ -149,10 +149,13 @@ link opens before it opens, so under `--apps` it refuses every link, the
 store's `mobiumshop://reset` included. An agent held to one app on an
 iPhone gets there with `app_launch` and taps.
 
-The iPhone run has no recording. A phone's screen is read through the
-same WebDriverAgent session the agent uses, and a second session would
-take it from the agent. Before running on your own phone, turn on Do Not
-Disturb: the agent's screenshots are of the whole screen, banners included.
+The iPhone run is recorded too, in [`evidence/iphone/run.mp4`](evidence/iphone/run.mp4)
+and its [GIF](evidence/iphone/run.gif). The recording reads WebDriverAgent's
+screen stream from a Mobium session of its own, beside the agent's, and the
+agent's session starting and ending did not interrupt it: 146 s of video for
+a 147 s run. Before running on your own phone, turn on Do Not Disturb: the
+recording and the agent's screenshots are of the whole screen, banners
+included.
 
 ## Run it yourself
 
