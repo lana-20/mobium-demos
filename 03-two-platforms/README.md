@@ -134,7 +134,7 @@ has both builds), Xcode, and ffmpeg for the GIF.
 MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> \
   mobium test --config mobium.config.json
 ./run.sh emulator-5554 <udid>      # the same, with both screens recorded
-./gif.sh 16 12                     # the GIF: where the store first shows in each
+./gif.sh 23 14 "" 37.7             # the GIF: from where the store first shows, to the test's end
 python3 cart.py android emulator-5554
 python3 cart.py ios <udid>
 ```

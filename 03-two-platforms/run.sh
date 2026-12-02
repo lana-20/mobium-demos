@@ -15,18 +15,22 @@ EV="$HERE/evidence"
 mkdir -p "$EV"
 export MOBIUM_ANDROID_DEVICE="$A" MOBIUM_IOS_DEVICE="$I" MOBIUM_SESSION=demo3-rec
 
-# Android records through the dump driver, which starts no server, on a
-# daemon of its own. The simulator records through simctl: Mobium's iOS
-# recording lives in a WebDriverAgent session, which the test's own replaces.
+# Both are recorded on a daemon of their own, beside the test's. Android
+# records through the dump driver, which starts no server. The simulator's
+# recording is simctl's, which outlives the WebDriverAgent runner the test's
+# session restarts (CHALLENGES 456).
 $MOBIUM --device "$A" --driver uiautomator record start >/dev/null
-xcrun simctl io "$I" recordVideo --codec h264 --force "$EV/ios.mp4" 2>/dev/null & REC=$!
+$MOBIUM --device "$I" --driver wda record start >/dev/null
 sleep 2
 set +e
 (cd "$HERE" && MOBIUM_SESSION=demo3 $MOBIUM test --config mobium.config.json --reporter list) | tee "$EV/report.txt"
 status=$?
 set -e
 $MOBIUM --device "$A" --driver uiautomator record stop -o "$EV/android.mp4" >/dev/null
-kill -INT $REC; wait $REC || true
+$MOBIUM --device "$I" --driver wda record stop -o "$EV/ios-full.mp4" >/dev/null
+# The simulator's is at full resolution, about 7 Mbit/s: kept at 588 px wide.
+ffmpeg -v error -y -i "$EV/ios-full.mp4" -vf "scale=588:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+  -movflags +faststart "$EV/ios.mp4" && rm -f "$EV/ios-full.mp4"
 $MOBIUM daemon stop >/dev/null
 MOBIUM_SESSION=demo3 $MOBIUM daemon stop >/dev/null
 
