@@ -33,6 +33,10 @@ gh release download -R mobiumdev/morpho-market -p MorphoMarket-android.apk
 mobium install MorphoMarket-android.apk
 ```
 
+Without Go, take a prebuilt `mobium` from
+[the latest release](https://github.com/mobiumdev/mobium/releases/latest)
+([how](https://github.com/mobiumdev/mobium/blob/main/docs/SETUP.md#installing-a-release)).
+
 Then tell the agent about Mobium. One line registers the MCP server, held to
 one app:
 
@@ -160,11 +164,10 @@ included.
 ## Run it yourself
 
 You need an Android emulator with Morpho Market installed, Mobium, Claude
-Code, ffmpeg, and for the check, Python 3 with Mobium's client. The client
-is not on PyPI yet, so pip installs it from GitHub:
+Code, ffmpeg, and for the check, Python 3 with Mobium's client, from PyPI:
 
 ```sh
-pip install "mobium @ git+https://github.com/mobiumdev/mobium.git#subdirectory=clients/python"
+pip install mobium
 ./run.sh emulator-5554
 python3 check_order.py MS-000001 '$69.23'
 ```

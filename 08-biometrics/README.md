@@ -121,7 +121,9 @@ on what it has already seen.
 ### What Mobium refuses, and why
 
 A real phone is refused. Its face and finger are its owner's, and Mobium
-has no business presenting them. Mobium also refuses to present anything
+has no business presenting them. The one exception is an app built with
+Mobium's gray box, where the answer goes to the app and never to the sensor
+([the gray box guide](https://github.com/mobiumdev/mobium/blob/main/docs/guides/graybox.md#face-id-and-fingerprints-on-a-real-phone)). Mobium also refuses to present anything
 when no prompt is up:
 
 ```
@@ -146,6 +148,11 @@ error: nothing outside a real phone can present a finger or a face to it, and it
 ```
 
 The Pixel's says "on an Android phone" instead.
+
+That was on 2026-12-01. Since 2026-12-05, an app built with its gray box
+(`MOBIUM_GRAYBOX_BIOMETRICS=1`, launched with `--gray-box`) can be answered
+on a real phone, and the refusal names that where it would work. MobiumApp's
+release build is not one, so these phones would still refuse.
 
 ## Run it yourself
 
