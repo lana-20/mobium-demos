@@ -1,7 +1,5 @@
 # 1. Give your AI agent a phone
 
-<img src="evidence/run.gif" width="300" align="right" alt="An agent buys two tees and a mug in Morpho Market on an Android emulator, from the catalog to order MS-000001 placed, shown at double speed">
-
 An agent that can read code can now also use the app. Give it
 [Mobium](https://github.com/mobiumdev/mobium) as an MCP server, one sentence,
 and an emulator, and it shops:
@@ -14,13 +12,23 @@ and an emulator, and it shops:
 
 The app is [Morpho Market](https://github.com/mobiumdev/morpho-market), a
 checkout built for testing: a catalog, a cart, codes, shipping, tax, a card
-form and an order number. The run on the right is Claude Code doing it on an
-Android 17 emulator, at double speed. It took 22 Mobium calls and 65
-seconds, and ended on the store's own confirmation: **Order MS-000001
-placed, $69.23**.
+form and an order number. Below, Claude Code does it on an Android 17
+emulator, at double speed. It took 29 Mobium calls and 65 seconds, and the
+store's own confirmation read **Order MS-000001 placed, $69.23**.
 
-It was run three times from a fresh store. Each run placed the order, in 70,
-97 and 65 seconds. No script told it where anything was.
+<p align="center">
+  <img src="evidence/run.gif" width="280" alt="An agent buys two tees and a mug in Morpho Market on an Android emulator, from the catalog to placing the order, shown at double speed">
+</p>
+
+It was run three times from a fresh store, on Mobium v0.1.0 and
+`claude-opus-5-5`. Each run placed the order. No script told it where
+anything was, and no two runs took the same path:
+
+| Run | Mobium calls | Time | Tokens |
+| --- | --- | --- | --- |
+| 1 | 26 | 83 s | $0.90 |
+| 2 | 23 | 80 s | $0.55 |
+| 3 (shown) | 29 | 65 s | $0.49 |
 
 ## Five minutes to an agent with a phone
 
@@ -54,21 +62,25 @@ locator that will still find it after the screen changes:
 ```
 
 From there the transcript reads like a tester's notes. The agent opens the
-tee, picks M, adds one more, and then confirms M is selected
+tee, picks M, adds one more, and confirms M is selected
 (`app_wait_for … "checked"`) before going on. It sends a run of steps as one
 `app_batch`, so the store's address form, five fields and a state picker,
-was one call. When a list of states opened, it took a screenshot to see
-which one to pick. [`evidence/transcript.md`](evidence/transcript.md) has
+can be one call. [`evidence/transcript.md`](evidence/transcript.md) has
 every call, its arguments, and the first lines of each answer.
 
 [`run.sh`](run.sh) is the whole demo. It resets the store, records the
-screen, runs the agent with Mobium as its only tool, and keeps the evidence:
+screen, runs the agent with Mobium as its only tool, keeps the evidence, and
+grades the agent's answer against the store's screen:
 
 ```sh
 ./run.sh emulator-5554
 # resetting the store
-# asking the agent: In Morpho Market, buy two Logo Tees ...
-# placed: MS-000001, in 65s
+# asking claude-opus-5-5: In Morpho Market, buy two Logo Tees ...
+# took 65s
+# agent says:  MS-000001, $69.23
+# screen says: MS-000001, $69.23
+# task costs:  $69.23
+# PASS: the agent's claim is what the store shows
 ```
 
 The agent gets nothing else. It has no file access, no shell and no web,
@@ -78,30 +90,78 @@ from the screen.
 ## Don't take the agent's word for it
 
 The agent ended with a tidy table and a total. An agent's report is a claim,
-not a result. `run.sh` passes only when the app's own screen names the
-order. Mobium's Python client can check the claim against the store's
-record:
+not a result. [`verdict.py`](verdict.py) checks the claim against the store's
+confirmation screen: the order number must match, the total must match, and
+the total must be what the task costs. A wrong claim fails:
+
+```
+agent says:  MS-000001, $70.00
+screen says: MS-000001, $69.23
+task costs:  $69.23
+FAIL: the agent said $70.00, the screen $69.23
+```
+
+So does an honest agent that bought the wrong thing: the claim matches the
+screen, but `$75.10` is not what two tees and a mug cost.
+
+Mobium's Python client can go further and check the store's record:
 
 ```python
 from mobium import start
 
-with start(platform="android", app="dev.mobium.shop") as device:
-    device.tap("testid=tab_orders")
-    device.wait_for("testid=order_MS-000001")
-    device.tap("testid=order_MS-000001")
-    device.wait_for("text=$69.23")
+with start(device="emulator-5554", app="dev.mobium.shop") as phone:
+    phone.tap("text=Orders")
+    phone.wait_for("text=MS-000001")
+    phone.tap("text=MS-000001")
+    phone.wait_for("text=$69.23")
 ```
 
-[`check_order.py`](check_order.py) is that check. Given the right total it
-passes. Given `$70.00`, it fails and says why:
+[`check_order.py`](check_order.py) is that check. It takes the device's
+serial or UDID, and its locators are the words on screen, so the same lines
+serve Android and iOS (measured on Android; on iOS, only the Orders tab so
+far). Given the right total it passes. Given `$70.00`, it fails and says
+why:
 
 ```
-TimedOutError: timed out after 10.023s waiting for text=$70.00 to become visible — it is not on screen
+TimedOutError: timed out after 10.04s waiting for text=$70.00 to become visible — it is not on screen
 ```
 
 This matters more for an agent than for a script. A script fails where it
 was written to fail. An agent can say it succeeded when it did not. Grade
 it on the device.
+
+### A non-deterministic agent, graded by deterministic checks
+
+The agent will not do the same thing twice. Across the three runs above it
+made 23 to 29 calls, batched steps differently, and checked its work at
+different points. A test that asserts the agent's path would fail on a run
+that bought the right things.
+
+So the demo splits the work. The agent's part can vary, and nothing asserts
+on it. Everything that decides pass or fail is ordinary code that runs the
+same way every time, with no model in it:
+
+What may vary:
+
+- which calls the agent makes, and how many
+- how it batches steps, and when it looks
+- how it words its answer, and how long it takes
+
+What is fixed, and checked by code:
+
+- **The start.** The store is reset before every run, so the order number
+  is known.
+- **The claim.** `verdict.py` checks that the order and total on the
+  confirmation screen match the agent's words and the task's price.
+- **The record.** `check_order.py` finds the order in the store's Orders
+  tab, at that total, by fixed locators within a fixed timeout.
+- **The reach.** `--apps` is enforced by Mobium, not asked of the model:
+  anything outside the store is refused, every time.
+
+The checks use the same locators a hand-written test would. They do not ask
+a model whether the run looked right. Run the agent as often as you like:
+each run is graded by the same rules, and a pass means the store shows the
+order.
 
 ### What Mobium refuses, and why
 
@@ -134,15 +194,15 @@ it was given.
 
 ## On real phones
 
-The same sentence, on an iPhone 15 Plus (iOS 27.0.1) and a Pixel 8 Pro
-(Android 17), each from a reset store. Both placed **Order MS-000001,
-$69.23**, checked on the phone's screen:
+The same sentence, on a Pixel 8 Pro (Android 17) and an iPhone 15 Plus
+(iOS 27.0.1), each from a reset store. Both placed **Order MS-000001,
+$69.23**, checked on the phone's screen. These ran on 2026-12-01, before
+Mobium v0.1.0.
 
-| Device | Mobium calls | Time |
-| --- | --- | --- |
-| Android 17 emulator | 22 | 65 s |
-| Pixel 8 Pro | 34 | 111 s |
-| iPhone 15 Plus | 28 | 147 s |
+| Android 17 emulator | Pixel 8 Pro | iPhone 15 Plus |
+| :---: | :---: | :---: |
+| <img src="evidence/run.gif" width="200" alt="The agent's run on an Android 17 emulator, at double speed"> | <img src="evidence/android-phone/run.gif" width="200" alt="The agent's run on a Pixel 8 Pro, at double speed"> | <img src="evidence/iphone/run.gif" width="200" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
+| 29 calls, 65 s | 34 calls, 111 s | 28 calls, 147 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
@@ -153,27 +213,34 @@ link opens before it opens, so under `--apps` it refuses every link, the
 store's `mobiumshop://reset` included. An agent held to one app on an
 iPhone gets there with `app_launch` and taps.
 
-The iPhone run is recorded too, in [`evidence/iphone/run.mp4`](evidence/iphone/run.mp4)
-and its [GIF](evidence/iphone/run.gif). The recording reads WebDriverAgent's
-screen stream from a Mobium session of its own, beside the agent's, and the
-agent's session starting and ending did not interrupt it: 146 s of video for
-a 147 s run. Before running on your own phone, turn on Do Not Disturb: the
-recording and the agent's screenshots are of the whole screen, banners
-included.
+The iPhone recording reads WebDriverAgent's screen stream from a Mobium
+session of its own, beside the agent's, and the agent's session starting
+and ending did not interrupt it: 146 s of video for a 147 s run. Before
+running on your own phone, turn on Do Not Disturb: the recording and the
+agent's screenshots are of the whole screen, banners included.
 
 ## Run it yourself
 
-You need an Android emulator with Morpho Market installed, Mobium, Claude
-Code, ffmpeg, and for the check, Python 3 with Mobium's client, from PyPI:
+You need a device with Morpho Market installed, Mobium, Claude Code (logged
+in), ffmpeg, and for the check, Python 3 with Mobium's client:
 
 ```sh
 pip install mobium
 ./run.sh emulator-5554
-python3 check_order.py MS-000001 '$69.23'
+python3 check_order.py MS-000001 '$69.23' emulator-5554
 ```
 
+`run.sh` takes an emulator or Android phone serial, or an iPhone UDID. It
+refuses a simulator: there a second Mobium session restarts WebDriverAgent,
+which ends the app, and the order is gone before it can be checked. It
+checks for what it needs before it starts. `MODEL` picks the
+agent's model (default `claude-opus-5-5`); `BUDGET_USD` caps a run's spend
+(default 5). A run cost $0.49 to $0.90 of tokens. `EVIDENCE=<dir>` keeps a
+run's evidence apart from the one shown here. However a run ends, `run.sh`
+stops the recording and Mobium's daemons before it exits.
+
 [`evidence/`](evidence/) holds the run shown here: the screen recording
-(`run.mp4`), the GIF, the store's last screen as text and as an image, and
-the transcript.
+(`run.mp4`), the GIF, the store's last screen as text and as an image, the
+transcript and the verdict.
 
 Next in the series: **2. When the screen lies to your agent**.

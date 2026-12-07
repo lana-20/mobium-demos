@@ -31,7 +31,7 @@ def result_text(content):
 
 def main():
     path, took = sys.argv[1], sys.argv[2]
-    model, calls, results, final, turns = "", [], {}, "", 0
+    model, calls, results, final, turns, cost = "", [], {}, "", 0, None
     for line in open(path):
         try:
             m = json.loads(line)
@@ -49,8 +49,10 @@ def main():
                     results[c["tool_use_id"]] = (bool(c.get("is_error")), result_text(c.get("content")))
         elif m.get("type") == "result":
             final, turns = m.get("result", ""), m.get("num_turns", 0)
+            cost = m.get("total_cost_usd")
 
-    print(f"# What the agent did\n\nModel: `{model}`. {len(calls)} Mobium calls, {turns} turns, {took} s.\n")
+    spent = f", ${cost:.2f} of tokens" if cost is not None else ""
+    print(f"# What the agent did\n\nModel: `{model}`. {len(calls)} Mobium calls, {turns} turns, {took} s{spent}.\n")
     print("| # | Call | Arguments | Answer, first lines |\n| --- | --- | --- | --- |")
     for i, (cid, name, args) in enumerate(calls, 1):
         err, text = results.get(cid, (False, ""))
