@@ -7,6 +7,8 @@ describes. If a section's narration does not fit, `voice.py` slows the whole
 section, picture and all, until it does.
 
 Write words as they should be spoken: "seventy dollars", not $70.00.
+Write ID and IDs in capitals: Kokoro reads them eye-DEE, and a lowercase
+"id" as the word id.
 Kokoro says Mobium as MOH-bee-um.
 
 ---
@@ -22,13 +24,13 @@ This is Mobium. One test, on two platforms.
 ## 1 · One store, written twice · 16 s
 
 Morpho Market is one store, written twice: in Jetpack Compose on Android,
-and in SwiftUI on iOS. The two apps share no code. Only their ids are the
+and in SwiftUI on iOS. The two apps share no code. Only their IDs are the
 same. And one test file has to drive both.
 
 ## 2 · One test file · 22 s
 
 @0 The config names two projects, with one device each.
-@6.5 The steps tap and wait by id, and never say which platform they're on.
+@6.5 The steps tap and wait by ID, and never say which platform they're on.
 @13 Mobium test runs the file on both devices at once. Two passed.
 
 ## 3 · Both at once · 30 s
@@ -44,7 +46,7 @@ the same words.
 
 @0 Ask Mobium what's on the cart screen, and it suggests the same locator
 for each button, on either platform.
-@7.5 Where there's no id, the test says which one the way a person would: the
+@7.5 Where there's no ID, the test says which one the way a person would: the
 plus within the mug's row, or the first one shown.
 @15.4 And where the platforms differ, Mobium says so. On Android, label plus
 finds nothing, and Mobium says what to use instead.
