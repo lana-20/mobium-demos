@@ -11,7 +11,8 @@
 # never the agent's word: verdict.py checks the agent's claim against it.
 #
 # MODEL picks the agent's model (default claude-opus-5-5); BUDGET_USD caps a
-# run's spend (default 5). On an iOS device the store is reset by its own
+# run's spend (default 5). STREAM=<dir> keeps the agent's stream, each line
+# with the time it arrived, and the time the recording started. On an iOS device the store is reset by its own
 # link, and the recording reads WebDriverAgent's screen from a session of its
 # own, beside the agent's.
 set -e
@@ -80,7 +81,10 @@ expiry 12/30, CVC 123, name Ada Lovelace. Tell me the order number and the total
 # Every device on the machine, so the transcript can name each by its kind.
 "$MOBIUM_BIN" devices --json > "$WORK/devices.json" 2>/dev/null || true
 # In Mobium v0.1.0, --device only sets the default, and an agent may
-# name another running device (mobium CHALLENGES 485): run with none.
+# name another running device (mobium CHALLENGES 485): run with none. A
+# Mobium that refuses them says so in its help.
+others=0
+"$MOBIUM_BIN" mcp --help 2>&1 | grep -q "names another device is refused" ||
 others=$(python3 -I -c 'import json, sys
 ds = json.load(open(sys.argv[1]))["devices"]
 print(sum(1 for d in ds if d.get("id") != sys.argv[2] and d.get("state") in ("device", "booted", "connected")))' \
@@ -104,6 +108,7 @@ case "$KIND" in
 esac
 $M record start >/dev/null
 RECORDING=1
+python3 -I -c 'import time; print(repr(time.time()))' > "$WORK/record-start"
 
 echo "asking $MODEL: $PROMPT"
 start=$(date +%s)
@@ -117,14 +122,20 @@ start=$(date +%s)
   --allowedTools "mcp__mobium" --output-format stream-json --verbose < /dev/null
   echo $? > "$WORK/agent.status") \
   | python3 -I -u -c 'import json, sys, time
+times = open(sys.argv[2], "w", buffering=1)
 for line in sys.stdin:
     sys.stdout.write(line)
+    times.write(repr(time.time()) + "\n")
     try:
         result = json.loads(line).get("type") == "user"
     except ValueError:
         result = False
     if result:
-        open(sys.argv[1], "w").write(repr(time.time()))' "$WORK/last-result" > "$WORK/agent.jsonl"
+        open(sys.argv[1], "w").write(repr(time.time()))' "$WORK/last-result" "$WORK/agent.times" > "$WORK/agent.jsonl"
+if [ -n "$STREAM" ]; then
+  mkdir -p "$STREAM"
+  cp "$WORK/agent.jsonl" "$WORK/agent.times" "$WORK/record-start" "$STREAM/"
+fi
 status=$(cat "$WORK/agent.status")
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 took=$(( $(date +%s) - start ))
