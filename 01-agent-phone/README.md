@@ -44,15 +44,18 @@ That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo1-video)
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
-rebuild it, is in [`video/`](video/).
+rebuild it, is in [`video/`](video/). The video installs Mobium with Go;
+the steps below install it with pip, which needs no Go.
 
 ## Five minutes to an agent with a phone
 
 Install Mobium, boot an Android emulator or an iOS simulator, and put the
-store on it:
+store on it. One `pip install` brings the CLI, the MCP server and the
+Python client:
 
 ```sh
-go install github.com/mobiumdev/mobium/cmd/mobium@main
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium                # 0.2.0rc1; drop --pre once 0.2.0 is out
 mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
 
 # On an Android emulator:
@@ -64,19 +67,19 @@ gh release download -R mobiumdev/morpho-market -p MorphoMarket-ios-simulator.zip
 mobium install MorphoMarket-ios-simulator.zip
 ```
 
-`@main` installs the zip directly; the latest release does not yet. Without
-Go, take a prebuilt `mobium` from
-[the latest release](https://github.com/mobiumdev/mobium/releases/latest)
-([how](https://github.com/mobiumdev/mobium/blob/main/docs/SETUP.md#installing-a-release)),
-and on a simulator unzip first: `unzip MorphoMarket-ios-simulator.zip`, then
-`mobium install "Morpho Market.app"`.
+The wheel carries the `mobium` binary for macOS, Linux and Windows, on
+arm64 and x86-64. Without a wheel for your machine, take a prebuilt
+`mobium` from [the releases](https://github.com/mobiumdev/mobium/releases).
 
 Then tell the agent about Mobium. One line registers the MCP server, held to
 one app:
 
 ```sh
-claude mcp add mobium -- mobium mcp --apps dev.mobium.shop
+claude mcp add mobium -- "$(command -v mobium)" mcp --apps dev.mobium.shop
 ```
+
+The full path lets Claude Code start the server without the venv
+activated.
 
 That is all the setup. Ask in plain words. The agent first asks Mobium what
 is on the screen. `app_map` answers with each element, its role, and a
