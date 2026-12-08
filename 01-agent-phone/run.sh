@@ -83,6 +83,8 @@ Use the code WELCOME10 and standard shipping to Ada Lovelace, 1 Main St, \
 New York, NY 10001, ada@example.com. Pay with the test card 4242 4242 4242 4242, \
 expiry 12/30, CVC 123, name Ada Lovelace. Tell me the order number and the total."
 
+# Every device on the machine, so the transcript can name each by its kind.
+"$MOBIUM_BIN" devices --json > "$WORK/devices.json" 2>/dev/null || true
 # Mobium is the agent's only server, held to this device and this app.
 cat > "$WORK/mcp.json" <<EOF
 {"mcpServers": {"mobium": {"command": "$MOBIUM_BIN",
@@ -118,7 +120,8 @@ if [ "$(ffprobe -v error -select_streams v -show_entries stream=codec_name -of c
     -pix_fmt yuv420p -movflags +faststart "$WORK/run.mp4" && mv "$WORK/run.mp4" "$EV/run.mp4"
 fi
 # A device's id can be its owner's: the transcript names the device by kind.
-python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
+python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" "$WORK/devices.json" "$DEV" "$KIND" \
+  | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
 
 # The store's last screen, read with the default driver on a daemon of its
 # own: the recording's daemon holds the dump driver, which cannot read while

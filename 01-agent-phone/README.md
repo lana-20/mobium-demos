@@ -209,6 +209,9 @@ Mobium v0.1.0.
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
+From now on a transcript also keeps each call's `device`, and writes any
+other device on the machine as `<other emulator>`, `<other iphone>` and so
+on, so a run that strays to another device shows it.
 
 The limit held on both. The Pixel refused the web link by name, as the
 emulator did, and opened the store's own. An iPhone can't say which app a
