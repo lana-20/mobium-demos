@@ -52,7 +52,7 @@ Install Mobium, boot an Android emulator or an iOS simulator, and put the
 store on it:
 
 ```sh
-go install github.com/mobiumdev/mobium/cmd/mobium@latest
+go install github.com/mobiumdev/mobium/cmd/mobium@main
 mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
 
 # On an Android emulator:
@@ -61,13 +61,15 @@ mobium install MorphoMarket-android.apk
 
 # On an iOS simulator:
 gh release download -R mobiumdev/morpho-market -p MorphoMarket-ios-simulator.zip
-unzip MorphoMarket-ios-simulator.zip
-mobium install "Morpho Market.app"
+mobium install MorphoMarket-ios-simulator.zip
 ```
 
-Without Go, take a prebuilt `mobium` from
+`@main` installs the zip directly; the latest release does not yet. Without
+Go, take a prebuilt `mobium` from
 [the latest release](https://github.com/mobiumdev/mobium/releases/latest)
-([how](https://github.com/mobiumdev/mobium/blob/main/docs/SETUP.md#installing-a-release)).
+([how](https://github.com/mobiumdev/mobium/blob/main/docs/SETUP.md#installing-a-release)),
+and on a simulator unzip first: `unzip MorphoMarket-ios-simulator.zip`, then
+`mobium install "Morpho Market.app"`.
 
 Then tell the agent about Mobium. One line registers the MCP server, held to
 one app:
