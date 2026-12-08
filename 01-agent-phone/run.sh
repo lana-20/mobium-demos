@@ -5,7 +5,7 @@
 #   ./run.sh <android-serial | iphone-udid>
 #
 # Needs mobium on PATH (or MOBIUM=<path>) and python3 with Mobium's client:
-# `pip install mobium` in an activated venv brings both. Also Claude
+# `pip install --pre mobium` in an activated venv brings both. Also Claude
 # Code (`claude`, logged in), ffmpeg, and Morpho Market (dev.mobium.shop) on
 # the device.
 # The store is reset first, the screen is recorded, and what the agent did is
@@ -41,7 +41,7 @@ need claude "Claude Code"
 need ffmpeg
 need ffprobe "it comes with ffmpeg"
 need python3
-python3 -I -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install mobium)" >&2; exit 2; }
+python3 -I -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install --pre mobium)" >&2; exit 2; }
 MOBIUM_BIN="$(command -v "$MOBIUM")"
 
 EV="${EVIDENCE:-$HERE/evidence}"

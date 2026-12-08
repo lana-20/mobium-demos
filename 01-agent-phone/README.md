@@ -54,7 +54,7 @@ Python client:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install mobium
+pip install --pre mobium
 mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
 
 # On an Android emulator:
