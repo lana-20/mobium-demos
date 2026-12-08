@@ -49,6 +49,12 @@ emulator with Morpho Market.
    python3 -I build.py         # → out/: the video, captions, chapters, thumbnail
    ```
 
+5. Replace the video on the release:
+
+   ```sh
+   gh release upload demo1-video --clobber out/mobium-demo1-give-your-ai-agent-a-phone.mp4
+   ```
+
 `node render.mjs --still <scene> <seconds>` draws one frame, for checking a
 layout without a full render.
 

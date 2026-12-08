@@ -39,11 +39,14 @@ Four minutes, narrated: set up, one sentence, the agent shopping, the check
 that grades it, the app fence, and the same sentence on four devices.
 
 <p align="center">
-  <a href="video/tutorial.mp4"><img src="video/tutorial.png" width="640" alt="Video tutorial: Give your AI agent a phone. Click to play."></a>
+  <a href="https://github.com/lana-20/mobium-demos/releases/download/demo1-video/mobium-demo1-give-your-ai-agent-a-phone.mp4"><img src="video/tutorial.png" width="640" alt="Video tutorial: Give your AI agent a phone. Click to download the MP4."></a>
 </p>
 
-Captions are in [`video/tutorial.srt`](video/tutorial.srt). How it is made,
-and how to rebuild it, is in [`video/`](video/).
+Click to download the MP4 (24 MB). The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo1-video)
+has it with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
 
 ## Five minutes to an agent with a phone
 
