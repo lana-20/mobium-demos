@@ -5,7 +5,9 @@
 [Morpho Market](https://github.com/mobiumdev/morpho-market) is one store
 written twice: Jetpack Compose on Android and SwiftUI on iOS. Nothing is
 shared between the two apps but the ids. One test file drives both, at the
-same time, with [Mobium](https://github.com/mobiumdev/mobium):
+same time, with [Mobium](https://github.com/mobiumdev/mobium). Then an agent
+does the same through the `mobium` command line, and Mobium's Go client
+checks what it left.
 
 ```sh
 $ mobium test --config mobium.config.json --reporter list
@@ -30,8 +32,8 @@ passing on each platform in one run. (It has 27 now; see the phones below.)
 ## Watch the tutorial
 
 Three minutes, narrated: one store written twice, one test file, both
-platforms at once, one locator vocabulary, the same steps from Python and
-Go, and an ambiguous locator refused.
+platforms at once, one locator vocabulary, an agent with the CLI checked
+from Go, and an ambiguous locator refused.
 
 https://github.com/user-attachments/assets/c182d195-e460-4419-8ef9-fdf6d9124469
 
@@ -40,6 +42,79 @@ That is 720p. The
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
+
+## An agent with the CLI
+
+Claude Code gets one sentence, the `mobile-check` skill, and the `mobium`
+command, and fills both carts. Below, at double speed: 16 commands, 70
+seconds, `claude-opus-5-5`.
+
+<img src="evidence/agent/both.gif" width="480" alt="An agent fills the cart on an Android emulator, left, then an iOS simulator, right: two Logo Tees in size M and two mugs, ending on both carts at $80.00, shown at double speed">
+
+> Morpho Market is open on two devices: an Android emulator and an iOS
+> simulator. On each one, put two Logo Tees in size M and two Wait For It
+> Mugs in the cart, and leave the app on the cart screen. Use the mobium
+> command line. End your answer with two lines: 'android: ' and 'ios: ',
+> each followed by the merchandise total the cart shows on that device.
+
+The skill comes with the binary. One command puts it where Claude Code
+finds it:
+
+```sh
+$ mobium skill install
+installed: <your project>/.claude/skills/mobile-check/SKILL.md
+```
+
+It teaches the loop the agent then follows: `map`, act on a ref, read
+again. The agent ran `mobium --device <android> map`, tapped `@e10`, mapped
+the size chips, and so on, one device and then the other. Every command is
+in [`evidence/agent/transcript.md`](evidence/agent/transcript.md).
+
+[`agent.sh`](agent.sh) holds it to the store. Claude Code may run `mobium`
+and its own read-only commands, nothing else: one command that hid
+`mobium` behind a variable was refused, and the agent wrote it out. The
+agent's Mobium daemon starts with `MOBIUM_APPS=dev.mobium.shop`, so it may
+act on Morpho Market alone, as `mobium mcp --apps` would hold an MCP
+client.
+
+The agent's answer ended:
+
+```
+android: $80.00
+ios: $80.00
+```
+
+### Checked from Go
+
+The verdict is the app's own screen, never the agent's word.
+[`go/agent_test.go`](go/agent_test.go) attaches to the agent's Mobium
+session with `Connect`, which changes nothing on the device, and reads both
+carts:
+
+```go
+d, err := mobium.Connect(mobium.WithDevice(device), mobium.WithSession(session))
+// …
+tees, mugs, merch := read("testid=lineQty_tee_M"), read("testid=lineQty_mug"), read("testid=sumMerch")
+if claim := os.Getenv(p.claim); claim != merch {
+	t.Errorf("the agent said %q, the screen says %s", claim, merch)
+}
+```
+
+```
+$ go test -run TestAgentCart -v
+    agent_test.go:55: android: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
+    agent_test.go:55: ios: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
+--- PASS: TestAgentCart (0.83s)
+    --- PASS: TestAgentCart/android (0.08s)
+    --- PASS: TestAgentCart/ios (0.75s)
+```
+
+Given a claim the screen does not back, it fails, saying both:
+
+```
+    agent_test.go:63: the agent said "$70.00", the screen says $80.00
+    --- FAIL: TestAgentCart/android (0.07s)
+```
 
 ## One vocabulary
 
@@ -91,22 +166,10 @@ and no single element had both. `map` already showed them as one element,
 it. It does now
 ([CHALLENGES 435](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 
-The same steps run from Python. Only `start()` names the platform:
+### The steps from Go
 
-```python
-with start(platform=platform, device=device, app="dev.mobium.shop") as d:
-    d.tap('text="+" within text="Wait For It Mug"')
-    d.wait_for("testid=lineQty_mug", condition="text", text="2", exact=True)
-    d.tap('text="+",nth=1')
-    d.wait_for("testid=sumMerch", condition="text", text="$80.00", exact=True)
-```
-
-[`cart.py`](cart.py) printed `merchandise $80.00` on both.
-
-### From Go
-
-The same steps from Go, as an ordinary `go test`: one parallel subtest per
-platform, so both run at once. Only `Start` names the platform:
+The test file's steps from Go, as an ordinary `go test`: one parallel
+subtest per platform, so both run at once. Only `Start` names the platform:
 
 ```go
 d, err := mobium.Start(ctx, mobium.WithPlatform(p.platform), mobium.WithDevice(device),
@@ -124,23 +187,23 @@ the whole test:
 
 ```
 $ MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
-    cart_test.go:66: android: merchandise $80.00
-    cart_test.go:66: ios: merchandise $80.00
+    cart_test.go:65: android: merchandise $80.00
+    cart_test.go:65: ios: merchandise $80.00
 --- PASS: TestCart (0.00s)
-    --- PASS: TestCart/android (12.97s)
-    --- PASS: TestCart/ios (22.97s)
+    --- PASS: TestCart/android (10.10s)
+    --- PASS: TestCart/ios (21.33s)
 PASS
-ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	23.192s
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	21.635s
 ```
 
 Both platforms together took as long as iOS alone. Expect `$70.00` instead,
 and both fail at that line, saying what the screen shows:
 
 ```
---- FAIL: TestCart/android (22.41s)
-    cart_test.go:63: app_wait_for: timed out after 10.017s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
---- FAIL: TestCart/ios (32.87s)
-    cart_test.go:63: app_wait_for: timed out after 10.154s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+--- FAIL: TestCart/android (19.95s)
+    cart_test.go:62: app_wait_for: timed out after 10.022s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+--- FAIL: TestCart/ios (30.96s)
+    cart_test.go:62: app_wait_for: timed out after 10.191s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
 ```
 
 ### What Mobium refuses, and why
@@ -180,29 +243,35 @@ MOBIUM_ANDROID_DEVICE=<phone-serial> mobium test --config mobium.config.json --p
 
 ## Run it yourself
 
-You need Mobium, an Android emulator and an iOS simulator with Morpho Market
-on each ([its release](https://github.com/mobiumdev/morpho-market/releases)
-has both builds), Xcode, and ffmpeg for the GIF.
+You need Go 1.24 or later, an Android emulator and an iOS simulator with
+Morpho Market on each ([its release](https://github.com/mobiumdev/morpho-market/releases)
+has both builds), Xcode, ffmpeg for the recordings, and Claude Code for the
+agent. Mobium comes from Go: Mobium's Go client installs the `mobium`
+command, which fetches the matching release binary on first use. The
+command brings the CLI, the MCP server and the skill.
 
 ```sh
+go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2
+mobium skill install               # the mobile-check skill, into .claude/skills
+
 MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> \
   mobium test --config mobium.config.json
 ./run.sh emulator-5554 <udid>      # the same, with both screens recorded
-./gif.sh 23 14 "" 37.7             # the GIF: from where the store first shows, to the test's end
-python3 cart.py android emulator-5554
-python3 cart.py ios <udid>
+./gif.sh 23 14 "" 37.7             # its GIF: from where the store first shows, to the test's end
+
+./agent.sh emulator-5554 <udid>    # the agent, both screens recorded, then TestAgentCart
+EVIDENCE=$PWD/evidence/agent ./gif.sh 3.5 3.5
+
+cd go                              # go.mod names the client, so go test fetches it
+MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -run 'TestCart$' -v
 ```
 
-From Go (1.24 or later), Mobium and the client come from Go too. The test's
-`go.mod` already names the client, so `go test` fetches it:
-
-```sh
-go install github.com/mobiumdev/mobium/cmd/mobium@v0.2.0-rc1   # into $(go env GOPATH)/bin
-cd go
-MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
-```
-
-[`evidence/`](evidence/) holds the run shown here: the report and both
-recordings, and the Go test's output, passing and with the wrong total.
+[`evidence/`](evidence/) holds the runs shown here: the test file's report
+and recordings, the Go test's output, passing and with the wrong total, and
+in [`evidence/agent/`](evidence/agent/) the agent's transcript, recordings
+and check. The test file's run was recorded on 2026-12-01, with Mobium built
+from its main branch, on an Android 17 emulator and an iOS 27.0 simulator;
+the agent and the Go tests ran on v0.2.0-rc2, on the same emulator and an
+iOS 26.5 simulator.
 
 Previous: **[1. Give your AI agent a phone](../01-agent-phone/)**.

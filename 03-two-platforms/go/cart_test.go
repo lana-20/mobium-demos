@@ -1,6 +1,5 @@
-// The same steps as cart.py, from Go: Android and iOS at once, one
-// parallel subtest each. Nothing in the steps names the platform: only
-// Start does.
+// cart.test.json's steps, from Go: Android and iOS at once, one parallel
+// subtest each. Nothing in the steps names the platform: only Start does.
 //
 //	MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
 package cart
