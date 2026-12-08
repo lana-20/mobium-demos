@@ -6,9 +6,9 @@
 #   ./gif.sh <android-start> <ios-start> [android-end] [ios-end]
 #
 # An end cuts what follows the test: the simulator goes black as the test's
-# session ends.
+# session ends. EVIDENCE=evidence/agent joins agent.sh's recordings instead.
 set -e
-EV="$(cd "$(dirname "$0")" && pwd)/evidence"
+EV="${EVIDENCE:-$(cd "$(dirname "$0")" && pwd)/evidence}"
 [ -n "$2" ] || { echo "usage: $0 <android-start> <ios-start>" >&2; exit 2; }
 ffmpeg -v error -y -ss "$1" ${3:+-to "$3"} -i "$EV/android.mp4" -ss "$2" ${4:+-to "$4"} -i "$EV/ios.mp4" -filter_complex \
   "[0]fps=16,scale=-2:640,setpts=0.5*(PTS-STARTPTS),fps=8[a];[1]fps=16,scale=-2:640,setpts=0.5*(PTS-STARTPTS),fps=8[b];\

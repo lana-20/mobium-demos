@@ -49,17 +49,26 @@ plus within the mug's row, or the first one shown.
 @15.4 And where the platforms differ, Mobium says so. On Android, label plus
 finds nothing, and Mobium says what to use instead.
 
-## 5 · From Python and Go · 36 s
+## 5 · From Go · 30 s
 
-@0 The same steps run from Python, and from Go. Only start names the
-platform.
-@7.5 In Go, it's an ordinary go test, with one parallel subtest per
-platform.
-@14.5 Both pass, together in twenty-three seconds: as long as iOS alone.
-@24 Expect seventy dollars instead, and both fail at that line, saying what
+@0 The test file's steps also run from Go, as an ordinary go test, with
+one parallel subtest per platform.
+@10 Both pass, together in twenty-two seconds: as long as iOS alone.
+@18 Expect seventy dollars instead, and both fail at that line, saying what
 the screen really shows.
 
-## 6 · Ambiguous? Refused. · 16 s
+## 6 · An agent, checked from Go · 36 s
+
+@0 Now an agent. Claude Code gets one sentence, the mobile-check skill, and
+the mobium command.
+@7 The skill teaches a loop: map, tap a ref, read again. A command
+hiding mobium in a variable was refused.
+@15 The agent says both carts hold eighty dollars. Go doesn't take its
+word: the test attaches to the agent's session and reads both carts.
+@25 The screens agree, and it passes. Claim seventy dollars, and it fails,
+saying both.
+
+## 7 · Ambiguous? Refused. · 16 s
 
 @0 The cart has two plus buttons. A locator that matches both is refused,
 never guessed at.
@@ -68,5 +77,5 @@ written, not later, somewhere else.
 
 ## Outro · 13 s
 
-One test file, two platforms, and three ways to write it. The demo and
+One test file, two platforms, and an agent held to what the screen shows. The demo and
 Mobium are both on GitHub. Try it with your own app.

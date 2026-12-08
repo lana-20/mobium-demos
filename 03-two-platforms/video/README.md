@@ -2,7 +2,8 @@
 
 A walkthrough of this demo, about three minutes: one store written twice,
 one test file, both platforms running at once, one locator vocabulary, the
-same steps from Python and Go, and an ambiguous locator refused. Narrated
+same steps from Go, an agent with the `mobium` CLI checked from Go, and an
+ambiguous locator refused. Narrated
 by Kokoro's `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file. Music plays under the voice, ducked while it speaks.
@@ -14,8 +15,11 @@ Every frame comes from something that ran:
   from where each store first shows.
 - **The terminals and code** are the demo's own files and the README's
   commands and their real output: `cart.test.json`, `mobium.config.json`,
-  `cart.py`, `go/cart_test.go`, and the Go test's saved output in
-  `evidence/go-test.txt` and `evidence/go-test-wrong-total.txt`.
+  `go/cart_test.go`, `go/agent_test.go`, and the Go tests' saved output in
+  `evidence/go-test.txt`, `evidence/go-test-wrong-total.txt` and
+  `evidence/agent/`.
+- **The agent's phones and commands** are `evidence/agent/`: both
+  recordings, at five times speed, and the transcript's commands.
 
 ## Rebuild it
 
