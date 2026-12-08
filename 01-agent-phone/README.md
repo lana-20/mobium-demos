@@ -33,6 +33,18 @@ anything was, and no two runs took the same path:
 Runs 1 and 2, and two more on a Pixel 8 Pro, are in
 [`support/takes-2026-12-07/`](support/takes-2026-12-07/).
 
+## Watch the tutorial
+
+Four minutes, narrated: set up, one sentence, the agent shopping, the check
+that grades it, the app fence, and the same sentence on four devices.
+
+<p align="center">
+  <a href="video/tutorial.mp4"><img src="video/tutorial.png" width="640" alt="Video tutorial: Give your AI agent a phone. Click to play."></a>
+</p>
+
+Captions are in [`video/tutorial.srt`](video/tutorial.srt). How it is made,
+and how to rebuild it, is in [`video/`](video/).
+
 ## Five minutes to an agent with a phone
 
 Install Mobium, boot an Android emulator or an iOS simulator, and put the
