@@ -33,7 +33,9 @@ Three minutes, narrated: one store written twice, one test file, both
 platforms at once, one locator vocabulary, the same steps from Python and
 Go, and an ambiguous locator refused.
 
-The
+https://github.com/user-attachments/assets/c182d195-e460-4419-8ef9-fdf6d9124469
+
+That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo3-video)
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
