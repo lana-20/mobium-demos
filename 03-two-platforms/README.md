@@ -9,9 +9,9 @@ same time, with [Mobium](https://github.com/mobiumdev/mobium):
 
 ```sh
 $ mobium test --config mobium.config.json --reporter list
-  ok    [ios · B2580DC0-…] cart.test.json › the cart's plus buttons, found the same way on both (21.4s)
-  ok    [android · emulator-5554] cart.test.json › the cart's plus buttons, found the same way on both (26.5s)
-2 passed (26.5s)
+  ok    [android · emulator-5554] cart.test.json › the cart's plus buttons, found the same way on both (13.4s)
+  ok    [ios · B2580DC0-…] cart.test.json › the cart's plus buttons, found the same way on both (25s)
+2 passed (25s)
 ```
 
 The config names two projects, one device each. Nothing in the test says
@@ -26,6 +26,18 @@ which platform it is on:
 
 The store's own suite works the same way: 26 tests in two files, all 26
 passing on each platform in one run. (It has 27 now; see the phones below.)
+
+## Watch the tutorial
+
+Three minutes, narrated: one store written twice, one test file, both
+platforms at once, one locator vocabulary, the same steps from Python and
+Go, and an ambiguous locator refused.
+
+The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo3-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
 
 ## One vocabulary
 

@@ -1,0 +1,79 @@
+1
+00:00:00,300 --> 00:00:03,575
+One test. Two platforms. At the same time.
+
+2
+00:00:07,300 --> 00:00:10,825
+This is Mobium. One test, on two platforms.
+
+3
+00:00:14,300 --> 00:00:27,825
+Morpho Market is one store, written twice: in Jetpack Compose on Android, and in SwiftUI on iOS. The two apps share no code. Only their ids are the same. And one test file has to drive both.
+
+4
+00:00:30,300 --> 00:00:34,100
+The config names two projects, with one device each.
+
+5
+00:00:36,800 --> 00:00:41,300
+The steps tap and wait by id, and never say which platform they're on.
+
+6
+00:00:43,300 --> 00:00:48,200
+Mobium test runs the file on both devices at once. Two passed.
+
+7
+00:00:52,300 --> 00:00:57,375
+Here is that run, in real time, each phone from the moment its store appears.
+
+8
+00:01:00,300 --> 00:01:06,125
+The Logo Tee in size M, then the mug, then the cart. The same steps, in the same words.
+
+9
+00:01:08,300 --> 00:01:13,825
+Android finishes in thirteen seconds, and iOS in twenty-five. Both pass.
+
+10
+00:01:15,800 --> 00:01:19,950
+Each step is checked by what the app says next, not by the tap.
+
+11
+00:01:22,300 --> 00:01:29,250
+Ask Mobium what's on the cart screen, and it suggests the same locator for each button, on either platform.
+
+12
+00:01:29,898 --> 00:01:37,148
+Where there's no id, the test says which one the way a person would: the plus within the mug's row, or the first one shown.
+
+13
+00:01:37,900 --> 00:01:46,200
+And where the platforms differ, Mobium says so. On Android, label plus finds nothing, and Mobium says what to use instead.
+
+14
+00:01:48,638 --> 00:01:53,863
+The same steps run from Python, and from Go. Only start names the platform.
+
+15
+00:01:56,138 --> 00:02:01,513
+In Go, it's an ordinary go test, with one parallel subtest per platform.
+
+16
+00:02:03,138 --> 00:02:07,888
+Both pass, together in twenty-three seconds: as long as iOS alone.
+
+17
+00:02:12,638 --> 00:02:18,813
+Expect seventy dollars instead, and both fail at that line, saying what the screen really shows.
+
+18
+00:02:24,638 --> 00:02:30,688
+The cart has two plus buttons. A locator that matches both is refused, never guessed at.
+
+19
+00:02:32,138 --> 00:02:38,238
+A test that can't say which element it means should fail where it was written, not later, somewhere else.
+
+20
+00:02:40,638 --> 00:02:48,663
+One test file, two platforms, and three ways to write it. The demo and Mobium are both on GitHub. Try it with your own app.
