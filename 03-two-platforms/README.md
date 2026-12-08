@@ -89,6 +89,46 @@ with start(platform=platform, device=device, app="dev.mobium.shop") as d:
 
 [`cart.py`](cart.py) printed `merchandise $80.00` on both.
 
+### From Go
+
+The same steps from Go, as an ordinary `go test`: one parallel subtest per
+platform, so both run at once. Only `Start` names the platform:
+
+```go
+d, err := mobium.Start(ctx, mobium.WithPlatform(p.platform), mobium.WithDevice(device),
+	mobium.WithApp("dev.mobium.shop"), mobium.WithSession("demo3-go-"+p.platform))
+// …
+must(d.Tap(ctx, `text="+" within text="Wait For It Mug"`))
+wait("testid=lineQty_mug", "2")
+must(d.Tap(ctx, `text="+",nth=1`))
+wait("testid=sumMerch", "$80.00")
+```
+
+Each device gets a Mobium daemon of its own (`WithSession`), because one
+daemon serves one call at a time. [`go/cart_test.go`](go/cart_test.go) is
+the whole test:
+
+```
+$ MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
+    cart_test.go:66: android: merchandise $80.00
+    cart_test.go:66: ios: merchandise $80.00
+--- PASS: TestCart (0.00s)
+    --- PASS: TestCart/android (12.97s)
+    --- PASS: TestCart/ios (22.97s)
+PASS
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	23.192s
+```
+
+Both platforms together took as long as iOS alone. Expect `$70.00` instead,
+and both fail at that line, saying what the screen shows:
+
+```
+--- FAIL: TestCart/android (22.41s)
+    cart_test.go:63: app_wait_for: timed out after 10.017s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+--- FAIL: TestCart/ios (32.87s)
+    cart_test.go:63: app_wait_for: timed out after 10.154s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+```
+
 ### What Mobium refuses, and why
 
 The cart has two + buttons. A locator that matches both is refused, never
@@ -139,7 +179,16 @@ python3 cart.py android emulator-5554
 python3 cart.py ios <udid>
 ```
 
+From Go (1.24 or later), Mobium and the client come from Go too. The test's
+`go.mod` already names the client, so `go test` fetches it:
+
+```sh
+go install github.com/mobiumdev/mobium/cmd/mobium@v0.2.0-rc1   # into $(go env GOPATH)/bin
+cd go
+MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
+```
+
 [`evidence/`](evidence/) holds the run shown here: the report and both
-recordings.
+recordings, and the Go test's output, passing and with the wrong total.
 
 Previous: **[1. Give your AI agent a phone](../01-agent-phone/)**.

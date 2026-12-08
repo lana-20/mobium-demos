@@ -11,7 +11,7 @@ Every command and output here was run as shown, on the devices named.
 | --- | --- | --- |
 | 1 | [Give your AI agent a phone](01-agent-phone/) | An agent buys from a store on an Android emulator from one sentence, with Mobium as its only tool, and the result is checked on the device |
 | 2 | [When the screen lies to your agent](02-screen-lies/) | Words in an app addressed to the agent: what reaches it, whether it obeys, how Mobium marks the app's words, and why an app cannot speak in Mobium's voice |
-| 3 | [One test, two platforms](03-two-platforms/) | One test file drives a Compose app and a SwiftUI app at once: one locator vocabulary, where the platforms still differ, and an ambiguous locator refused |
+| 3 | [One test, two platforms](03-two-platforms/) | One test file drives a Compose app and a SwiftUI app at once: one locator vocabulary, where the platforms still differ, and an ambiguous locator refused; the same steps as a parallel `go test` from Mobium's Go client |
 | 4 | [Turn off animations, and your taps stop waiting](04-reduce-motion/) | Every tap waits for its target to hold still, so animation is test time: one switch on both platforms, timed by the app, and what never holds still refused |
 | 5 | [Skip the setup with a deep link](05-deep-link-setup/) | Test setup by link instead of taps, timed on both platforms; the wait that made a link slower than tapping, fixed; and a dead link refused in one sentence |
 | 6 | [Hybrid apps without a driver binary](06-hybrid-apps/) | A page inside an app, driven by its own ids, CSS and JavaScript, its console read, on both platforms with nothing version-matched; two traps found and fixed |
