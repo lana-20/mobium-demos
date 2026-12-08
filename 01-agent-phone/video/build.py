@@ -6,10 +6,12 @@ For each scene in build/scenes.json: the background color, each recording
 trimmed, sped up, cropped into its hole and held on its first and last
 frames, and the scene's rendered frames over them. Then the scenes in order,
 with the narration from voice.py mixed in, into out/: the video, the
-narration as SRT captions, its chapters, and the thumbnail.
+narration as SRT captions, its chapters, and the thumbnail; and the copies
+the demo's README links to, as tutorial.mp4, .srt and .png.
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -93,6 +95,10 @@ def main():
     lines = ["0:00 Intro"] + [f"{int(t // 60)}:{int(t % 60):02} {c}" for t, c in chapters]
     open(os.path.join(OUT, "chapters.txt"), "w").write("\n".join(lines) + "\n")
     ff("-i", os.path.join(B, "thumb.png"), "-vf", "scale=1280:720:flags=lanczos", os.path.join(OUT, f"{NAME}-thumbnail.png"))
+    # The copies the demo's README shows, kept beside the sources.
+    for src, dst in [(f"{NAME}.mp4", "tutorial.mp4"), (f"{NAME}.srt", "tutorial.srt"),
+                     (f"{NAME}-thumbnail.png", "tutorial.png")]:
+        shutil.copyfile(os.path.join(OUT, src), os.path.join(HERE, dst))
     print(f"{NAME}.mp4: {at:.1f} s, {n} narration cues, {len(chapters)} chapters")
 
 
