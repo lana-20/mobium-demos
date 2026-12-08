@@ -1,0 +1,361 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel';
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence: where each store first shows, and where its
+// test is done (the cart's Checkout reached delivery).
+const A0 = 23, A1 = 36, I0 = 14, I1 = 37, A_ASP = 1080 / 2400, I_ASP = 588 / 1278;
+const vid = { a: '../evidence/android.mp4', i: '../evidence/ios.mp4' };
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px"></pre></div>`);
+const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+const lines = (ls, t, at, gap = .3, cls = l => 'out') => ls.map((l, i) => t >= at + i * gap ? `<span class="${cls(l)}">${esc(l)}</span>` : null).filter(x => x !== null).join('\n');
+const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:22px 28px;box-sizing:border-box;overflow:hidden">
+  <div style="font-size:21px;color:var(--dim);margin-bottom:12px">${title}</div><pre class="mono" id="${id}c" style="margin:0;font-size:${size}px;line-height:1.5;color:#cfd6ea;white-space:pre-wrap;tab-size:4"></pre></div>`);
+
+const coldA = phone(1010, 110, 860, A_ASP, 40), coldI = phone(1440, 110, 860, I_ASP, 40);
+S.push({ id: 'cold', dur: 7, chrome: false,
+  holes: [coldA, coldI],
+  footage: [{ src: vid.a, hole: 0, start: 0, from: A0, to: A1, speed: 3.6 }, { src: vid.i, hole: 1, start: 0, from: I0, to: I1, speed: 3.6 }],
+  build(r) {
+    r.append(bezel(coldA)); r.append(bezel(coldI));
+    r.append(html(`<div class="abs" style="left:150px;top:290px;width:820px">
+      <div class="kicker" id="k">Mobium · Demo 3</div>
+      <h1 style="margin-top:26px;font-size:92px" id="l1">One test.</h1>
+      <h1 style="font-size:92px" id="l2">Two platforms.</h1>
+      <h1 style="font-size:92px" class="grad" id="l3">At the same time.</h1>
+      <div style="margin-top:44px;font-size:34px;color:var(--dim)" id="sub">Jetpack Compose and SwiftUI, driven by one file with Mobium.</div>
+    </div>`));
+    r.append(html(`<div class="abs chip" id="spd" style="left:1430px;top:1010px;transform:translateX(-50%);font-size:20px">3.6× speed</div>`));
+  },
+  draw(t) {
+    set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.4), 30);
+    set($('#l3'), appear(t, 2.5), 30); set($('#sub'), appear(t, 3.6), 20); set($('#spd'), appear(t, .5), 0, 'translateX(-50%)');
+  } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">One test, two platforms</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 3 · 3 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+const IDS = ['product_tee', 'size_M', 'addToCart', 'viewCart', 'lineQty_mug', 'sumMerch'];
+S.push({ id: 'store', dur: 16, chapter: 'One store, written twice',
+  captions: [[.5, 6, '<b>Morpho Market</b>, written twice: <b>Jetpack Compose</b> and <b>SwiftUI</b>.'],
+             [6, 11.5, 'The two apps share no code. <b>Only the ids are the same.</b>'],
+             [11.5, 15.6, 'One test file has to drive both.']],
+  holes: [],
+  build(r) {
+    r.append(heading(1, 'One store, written twice'));
+    const card = (id, x, plat, ui, attr, img) => html(`<div class="card" id="${id}" style="left:${x}px;top:310px;width:520px;height:520px;padding:34px;box-sizing:border-box;display:flex;gap:30px">
+      <div style="width:200px;height:440px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 8px #05070d;flex:none"><img src="${img}" style="width:100%;display:block"></div>
+      <div><div style="font-size:24px;color:var(--dim)">${plat}</div><div style="font-size:40px;font-weight:600;margin-top:10px;line-height:1.15">${ui}</div>
+      <div style="font-size:21px;color:var(--dim);margin-top:26px">ids from</div><div class="mono" style="font-size:22px;color:var(--cyan);margin-top:6px">${attr}</div></div></div>`);
+    r.append(card('c1', 110, 'Android', 'Jetpack Compose', 'testTag', 'build/android-cat.png'));
+    r.append(card('c2', 1290, 'iOS', 'SwiftUI', 'accessibility&shy;Identifier', 'build/ios-cat.png'));
+    r.append(html(`<div class="abs" style="left:690px;top:330px;width:540px;text-align:center">
+      <div id="sh" style="font-size:24px;color:var(--dim);margin-bottom:22px">shared: only the ids</div>
+      ${IDS.map((x, i) => `<div class="mono" id="id${i}" style="margin:0 auto 14px;width:max-content;padding:9px 20px;border-radius:12px;background:#232a45;border:1px solid #333c63;font-size:23px">testid=<span style="color:var(--cyan)">${x}</span></div>`).join('')}</div>`));
+  },
+  draw(t) {
+    set($('#c1'), appear(t, .5), 30); set($('#c2'), appear(t, 1.6), 30); set($('#sh'), appear(t, 6.2), 10);
+    IDS.forEach((_, i) => set($('#id' + i), appear(t, 6.6 + i * .45, .4), 14));
+  } });
+
+const stepShown = D.steps.slice(0, 7);
+S.push({ id: 'file', dur: 22, chapter: 'One test file',
+  captions: [[.5, 6.5, 'The config names <b>two projects, one device each.</b>'],
+             [6.5, 13, 'The steps tap and wait by id, and <b>never say which platform.</b>'],
+             [13, 21.6, '<code>mobium test</code> runs the file on <b>both at once</b>: two passed.']],
+  holes: [],
+  build(r) {
+    r.append(heading(2, 'One test file', 140));
+    r.append(codeCard('cfg', 110, 290, 760, 330, 'mobium.config.json · projects', 20));
+    r.append(codeCard('stp', 910, 290, 900, 330, `cart.test.json · ${D.steps.length} steps`, 20));
+    r.append(term('rt', 110, 650, 1700, 260, '~ — zsh', 21));
+  },
+  draw(t) {
+    set($('#cfg'), appear(t, .4), 20); set($('#stp'), appear(t, 6.6), 20);
+    $('#cfgc').innerHTML = lines(D.config, t, 1.2, .5);
+    $('#stpc').innerHTML = lines(stepShown, t, 7.2, .35) + (t > 7.2 + 7 * .35 ? `\n<span style="color:var(--dim)">… ${D.steps.length - stepShown.length} more, none naming a platform</span>` : '');
+    $('#rt').innerHTML = typer([{ at: 13.2, cps: 40, cmd: 'mobium test --config mobium.config.json --reporter list', out: D.report }])(t)
+      .replace(/<span class="out">(\s*)ok(\s)/g, '<span class="out">$1<span class="ok">ok</span>$2').replace(/<span class="out">(\d+ passed)/g, '<span class="ok">$1');
+  } });
+
+const runA = phone(600, 165, 640, A_ASP, 34), runI = phone(1060, 165, 640, I_ASP, 34), RUN0 = 2;
+const doneA = RUN0 + (A1 - A0), doneI = RUN0 + (I1 - I0);
+S.push({ id: 'run', dur: 30, chapter: 'Both at once',
+  captions: [[.5, 8, 'That run, <b>in real time</b>, each phone from when its store shows.'],
+             [8, 16, 'Tee in size M, the mug, the cart: <b>the same steps, in the same words.</b>'],
+             [16, 23.3, 'Android finishes in <b>13.4 s</b>, iOS in <b>25 s</b>. <b>Both pass.</b>'],
+             [23.5, 29.6, 'Each step is checked by <b>what the app says next</b>, not by the tap.']],
+  holes: [runA, runI],
+  footage: [{ src: vid.a, hole: 0, start: RUN0, from: A0, to: A1, speed: 1 }, { src: vid.i, hole: 1, start: RUN0, from: I0, to: I1, speed: 1 }],
+  build(r) {
+    r.append(heading(3, 'Both at once', 140));
+    [[runA, 'Android', 'Jetpack Compose', 'a'], [runI, 'iOS', 'SwiftUI', 'i']].forEach(([p, plat, ui, k]) => {
+      r.append(bezel(p));
+      r.append(html(`<div class="abs" style="left:${p.x - 40}px;top:${p.y + p.h + 24}px;width:${p.w + 80}px;text-align:center">
+        <div style="font-size:28px;font-weight:600">${plat}</div><div style="font-size:21px;color:var(--dim);margin-top:4px">${ui}</div></div>`));
+      r.append(html(`<div class="abs" id="ok${k}" style="left:${p.x}px;top:${p.y + p.h - 130}px;width:${p.w}px;text-align:center"><span style="display:inline-block;padding:12px 22px;border-radius:14px;background:rgba(14,18,30,.92);border:1px solid var(--ok);font-size:26px;font-weight:600;color:var(--ok)">✓ ok · ${k === 'a' ? '13.4 s' : '25 s'}</span></div>`));
+    });
+    r.append(html(`<div class="abs chip" id="rtc" style="left:1500px;top:190px;font-size:20px">real time</div>`));
+  },
+  draw(t) { set($('#oka'), appear(t, doneA, .35), 16); set($('#oki'), appear(t, doneI, .35), 16); set($('#rtc'), appear(t, .6), 0); } });
+
+const within = D.steps.filter(s => s.includes('within') || s.includes('nth=1') || s.includes('lineQty_mug'));
+S.push({ id: 'vocab', dur: 26, chapter: 'One vocabulary',
+  captions: [[.5, 7.3, '<code>map</code> suggests <b>the same locator</b> for each button, on both.'],
+             [7.5, 15.2, 'No id? Say it like a person: <code>within</code> a row, or the <code>nth</code> one shown.'],
+             [15.4, 25.6, 'Where the platforms differ, Mobium <b>says what to use instead.</b>']],
+  holes: [],
+  build(r) {
+    r.append(heading(4, 'One vocabulary', 140));
+    r.append(term('mp', 110, 290, 1700, 175, "the mug's + button — the same on Android and iOS", 21));
+    r.append(codeCard('wn', 110, 490, 1700, 175, 'cart.test.json', 21));
+    r.append(term('lb', 110, 690, 1700, 225, 'Android', 21));
+  },
+  draw(t) {
+    $('#mp').innerHTML = typer([{ at: .8, cps: 40, ...block(D.map) }])(t);
+    set($('#wn'), appear(t, 7.6), 20); $('#wnc').innerHTML = lines(within, t, 8.2, .5);
+    $('#lb').innerHTML = t >= 15.4 ? typer([{ at: 15.6, cps: 40, ...block(D.label) }])(t) : '';
+  } });
+
+const pyShow = [D.py[0], '    …', ...D.py.slice(-4)];
+const goShow = [...D.go.slice(0, 2), '// …', ...D.go.slice(-4)];
+const goPass = D.goPass.filter(l => !/^(=== |waiting for|the simulator is)/.test(l));
+const cls = l => /PASS|^ok/.test(l) ? 'ok' : /FAIL/.test(l) ? 'err' : 'out';
+S.push({ id: 'clients', dur: 36, chapter: 'From Python and Go',
+  captions: [[.5, 7.3, 'The same steps from <b>Python</b> and from <b>Go</b>. Only start names the platform.'],
+             [7.5, 14.3, 'In Go, an ordinary <code>go test</code>: <b>one parallel subtest per platform.</b>'],
+             [14.5, 23.8, 'Both pass, together in <b>23 s</b>: as long as iOS alone.'],
+             [24, 35.6, 'Expect <b>$70.00</b> instead, and both fail, <b>saying what the screen shows.</b>']],
+  holes: [],
+  build(r) {
+    r.append(heading(5, 'From Python and Go', 140));
+    r.append(codeCard('py', 110, 275, 1700, 280, 'cart.py', 19));
+    r.append(codeCard('go', 110, 575, 1700, 280, 'go/cart_test.go', 19));
+    r.append(term('gt', 110, 275, 1700, 520, '03-two-platforms/go — go test -v', 22));
+  },
+  draw(t) {
+    // The code until the run starts, then the run in its place.
+    const code = 1 - appear(t, 14.2, .4);
+    set($('#py'), Math.min(appear(t, .4), code), 20); set($('#go'), Math.min(appear(t, 1.2), code), 20);
+    set($('#gt').parentElement, appear(t, 14.2, .4), 20);
+    $('#pyc').innerHTML = lines(pyShow, t, .9, .25); $('#goc').innerHTML = lines(goShow, t, 1.7, .25);
+    $('#gt').innerHTML = t < 24 ? typer([{ at: 14.6, cps: 40, cmd: 'MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v', out: goPass }])(t)
+      .replace(/<span class="out">((?:    )?--- PASS[^<]*|PASS|ok[^<]*)<\/span>/g, '<span style="color:var(--ok)">$1</span>')
+      : `<span class="prompt">$</span> ${esc('go test   # expecting $70.00')}\n` + lines(D.goFail, t, 24.6, .3, cls).replace(/class="err"/g, 'style="color:var(--bad)"');
+  } });
+
+S.push({ id: 'refuse', dur: 16, chapter: 'Ambiguous? Refused.',
+  captions: [[.5, 7.3, 'Two + buttons. A locator that matches both is <b>refused, never guessed.</b>'],
+             [7.5, 15.6, 'A test that cannot say which element it means <b>fails where it was written.</b>']],
+  holes: [],
+  build(r) {
+    r.append(heading(6, 'Ambiguous? Refused.'));
+    r.append(term('am', 110, 330, 1700, 260, '~ — zsh', 24));
+    r.append(html(`<div class="abs" id="fx" style="left:110px;top:640px;width:1700px;font-size:30px;color:var(--dim);line-height:1.6">Say which one: <span class="mono" style="color:var(--cyan)">text="+",nth=1</span> &nbsp;·&nbsp; <span class="mono" style="color:var(--cyan)">text="+" within text="Wait For It Mug"</span></div>`));
+  },
+  draw(t) { $('#am').innerHTML = typer([{ at: 1, cps: 36, ...block(D.ambiguous) }])(t); set($('#fx'), appear(t, 8), 16); } });
+
+S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
+  holes: [{ x: 170, y: 250, w: 560, h: 560, r: 280 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:158px;top:238px;width:584px;height:584px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 280px,#000 281px)"></div>`));
+    r.append(html(`<div class="abs" style="left:850px;top:200px;width:950px">
+      <div class="kicker" id="o0">What you saw</div>
+      ${['One test file drove <b>Compose and SwiftUI at once.</b>', 'One locator vocabulary, from <b>JSON, Python and Go.</b>', 'An ambiguous locator, <b>refused.</b>'].map((x, i) =>
+        `<div id="o${i + 1}" style="display:flex;gap:20px;margin-top:30px;font-size:38px;line-height:1.3"><span style="color:var(--cyan)">✓</span><span>${x}</span></div>`).join('')}
+      <div id="o4" style="margin-top:70px;font-size:28px;color:var(--dim)">Try it yourself</div>
+      <div id="o5" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) { set($('#ring'), appear(t, .2, .8), 0); for (let i = 0; i <= 5; i++) set($('#o' + i), appear(t, .9 + i * .7, .5), 22); } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:120px;top:190px;width:1000px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 3</span></div>
+      <h1 style="font-size:138px;margin-top:40px;line-height:1">One test,<br><span class="grad">two platforms</span></h1>
+      <div style="margin-top:40px;font-size:40px;color:var(--dim)">Compose and SwiftUI, at the same time</div></div>`));
+    r.append(html(`<div class="abs" style="left:1150px;top:110px;width:330px;height:733px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(-4deg)"><img src="build/android-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1500px;top:190px;width:330px;height:717px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(4deg)"><img src="build/ios-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1260px;top:880px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:40px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">✓ 2 passed</div>`));
+  },
+  draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · One test, two platforms</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'cold' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>

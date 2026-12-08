@@ -1,0 +1,19 @@
+=== RUN   TestCart
+=== RUN   TestCart/android
+=== PAUSE TestCart/android
+=== RUN   TestCart/ios
+=== PAUSE TestCart/ios
+=== CONT  TestCart/android
+=== CONT  TestCart/ios
+waiting for the UiAutomator2 server to start...
+waiting for WebDriverAgent to start...
+the simulator is on its home screen: a new session starts WebDriverAgent, whose runner takes the foreground and leaves it to the home screen, not to the app that was in front — app_launch brings an app back...
+=== NAME  TestCart/android
+    cart_test.go:66: android: merchandise $80.00
+=== NAME  TestCart/ios
+    cart_test.go:66: ios: merchandise $80.00
+--- PASS: TestCart (0.00s)
+    --- PASS: TestCart/android (12.97s)
+    --- PASS: TestCart/ios (22.97s)
+PASS
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	23.192s
