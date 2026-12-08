@@ -1,0 +1,4 @@
+agent says:  MS-000001, $69.23
+screen says: MS-000001, $69.23
+task costs:  $69.23
+PASS: the agent's claim is what the store shows

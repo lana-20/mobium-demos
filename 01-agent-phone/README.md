@@ -30,6 +30,9 @@ anything was, and no two runs took the same path:
 | 2 | 23 | 80 s | $0.55 |
 | 3 (shown) | 29 | 65 s | $0.49 |
 
+Runs 1 and 2, and three more on a Pixel 8 Pro, are in
+[`support/takes-2026-12-07/`](support/takes-2026-12-07/).
+
 ## Five minutes to an agent with a phone
 
 Install Mobium, boot an emulator, and put the store on it:
