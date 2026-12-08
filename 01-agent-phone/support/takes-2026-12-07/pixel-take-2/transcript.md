@@ -5,7 +5,7 @@ Model: `claude-opus-5-5`. 29 Mobium calls, 30 turns, 174 s, $0.51 of tokens.
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
 | 1 | `app_devices` | `{}` | {"devices":[{"id":"<android-phone>","platform":"android","state":"device","model":"Pixel_8_Pro","runtime":"Android 17 (API 37)","emulator"... |
-| 2 | `app_list_apps` | `{}` | 56 apps |
+| 2 | `app_list_apps` | `{}` | the installed apps, not shown |
 | 3 | `app_list_apps` | `{}` | **refused:** the CoreDevice tunnel to iPhone 15 Plus did not come up / next: connect the iPhone by cable, unlocked and trusting this Mac, and run the ... |
 | 4 | `app_session` | `{"action": "start", "app": "dev.mobium.shop"}` | {"action":"start","device":"<android-phone>","platform":"android","driver":"uiautomator2","reused":true,"app":"dev.mobium.shop","exposure"... |
 | 5 | `app_map` | `{}` | {"elements":[{"ref":"@e1","label":"Search","role":"input","locator":{"kind":"testid","value":"searchField","exact":true,"string":"testid=... |

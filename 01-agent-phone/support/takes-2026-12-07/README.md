@@ -13,13 +13,13 @@ screen.
 | [`evidence/`](../../evidence/) | Android 17 emulator | 29 | 30 | 65 s | $0.49 | PASS |
 | [pixel-take-1](pixel-take-1/) | Pixel 8 Pro, Android 17 | 22 | 23 | 106 s | $0.52 | PASS |
 | [pixel-take-2](pixel-take-2/) | Pixel 8 Pro, Android 17 | 29 | 30 | 174 s | $0.51 | PASS |
-| [pixel-take-3](pixel-take-3/) | Pixel 8 Pro, Android 17 | 21 | 22 | 117 s | $0.51 | PASS |
+| [`evidence/android-phone/`](../../evidence/android-phone/) | Pixel 8 Pro, Android 17 | 21 | 22 | 117 s | $0.51 | PASS |
 
 Every take placed **Order MS-000001, $69.23**. No two took the same path.
 
-| Emulator 1 | Emulator 2 | Pixel 1 | Pixel 2 | Pixel 3 |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="emulator-take-1/run.gif" width="150" alt="Emulator take 1, ending on order MS-000001 placed, at double speed"> | <img src="emulator-take-2/run.gif" width="150" alt="Emulator take 2, ending on order MS-000001 placed, at double speed"> | <img src="pixel-take-1/run.gif" width="150" alt="Pixel take 1, ending on order MS-000001 placed, at double speed"> | <img src="pixel-take-2/run.gif" width="150" alt="Pixel take 2, ending on order MS-000001 placed, at double speed"> | <img src="pixel-take-3/run.gif" width="150" alt="Pixel take 3, ending on order MS-000001 placed, at double speed"> |
+| Emulator 1 | Emulator 2 | Pixel 1 | Pixel 2 |
+| :---: | :---: | :---: | :---: |
+| <img src="emulator-take-1/run.gif" width="150" alt="Emulator take 1, ending on order MS-000001 placed, at double speed"> | <img src="emulator-take-2/run.gif" width="150" alt="Emulator take 2, ending on order MS-000001 placed, at double speed"> | <img src="pixel-take-1/run.gif" width="150" alt="Pixel take 1, ending on order MS-000001 placed, at double speed"> | <img src="pixel-take-2/run.gif" width="150" alt="Pixel take 2, ending on order MS-000001 placed, at double speed"> |
 
 Each folder holds:
 
@@ -31,4 +31,6 @@ Each folder holds:
   as an image.
 
 The Pixel ran with Do Not Disturb on. Its id is written as
-`<android-phone>`: a phone's id is its owner's.
+`<android-phone>`: a phone's id is its owner's. Its status bar is blurred
+in the recordings and images: its notification icons say which apps the
+phone's owner uses.

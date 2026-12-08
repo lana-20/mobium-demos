@@ -90,11 +90,8 @@ def main():
         err, text = results.get(cid, (False, ""))
         lines = [l for l in clean(text).splitlines() if l.strip()][:2]
         if name == "app_list_apps" and not err:
-            # The emulator's installed apps are not the demo's to show.
-            try:
-                lines = [f"{len(json.loads(text)['apps'])} apps"]
-            except (ValueError, KeyError):
-                lines = ["the installed apps"]
+            # What a device has installed, or how much, is its owner's.
+            lines = ["the installed apps, not shown"]
         shown = " / ".join(lines).replace("|", "\\|")
         if len(shown) > 140:
             shown = shown[:137] + "..."

@@ -22,14 +22,8 @@ case "$DEV" in
   ????????-????????????????) KIND=iphone ;;
   ????????????????????????????????????????) KIND=iphone ;;
   ?*) KIND=android-phone ;;
-  *) echo "usage: $0 <android-serial | iphone-udid>" >&2; exit 2 ;;
+  *) echo "usage: $0 <android-serial | simulator-udid | iphone-udid>" >&2; exit 2 ;;
 esac
-# On a simulator, a second Mobium session restarts WebDriverAgent, which
-# ends the app: the order the agent placed is gone before it can be checked.
-if [ "$KIND" = simulator ]; then
-  echo "$0: $DEV is a simulator, where the store cannot be checked after the agent's session; use an emulator, an Android phone or an iPhone" >&2
-  exit 2
-fi
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 MODEL="${MODEL:-claude-opus-5-5}"
@@ -85,6 +79,16 @@ expiry 12/30, CVC 123, name Ada Lovelace. Tell me the order number and the total
 
 # Every device on the machine, so the transcript can name each by its kind.
 "$MOBIUM_BIN" devices --json > "$WORK/devices.json" 2>/dev/null || true
+# In Mobium v0.1.0, --device only sets the default, and an agent may
+# name another running device (mobium CHALLENGES 485): run with none.
+others=$(python3 -I -c 'import json, sys
+ds = json.load(open(sys.argv[1]))["devices"]
+print(sum(1 for d in ds if d.get("id") != sys.argv[2] and d.get("state") in ("device", "booted", "connected")))' \
+  "$WORK/devices.json" "$DEV" 2>/dev/null || echo 0)
+if [ "$others" != 0 ]; then
+  echo "$0: $others other device(s) running; the agent could use them. Shut them down, or unplug them, and rerun" >&2
+  exit 2
+fi
 # Mobium is the agent's only server, held to this device and this app.
 cat > "$WORK/mcp.json" <<EOF
 {"mcpServers": {"mobium": {"command": "$MOBIUM_BIN",
@@ -105,18 +109,42 @@ echo "asking $MODEL: $PROMPT"
 start=$(date +%s)
 # An empty working directory and no built-in tools: nothing to read but the
 # phone. CLAUDECODE is unset so this runs as its own session.
+# The time of the agent's last tool result is noted as it arrives: on a
+# simulator the video ends there (below).
 (cd "$WORK" && env -u CLAUDECODE claude -p "$PROMPT" --model "$MODEL" \
   --max-budget-usd "$BUDGET_USD" \
   --mcp-config "$WORK/mcp.json" --strict-mcp-config --tools "" \
-  --allowedTools "mcp__mobium" --output-format stream-json --verbose < /dev/null) \
-  > "$WORK/agent.jsonl" || { echo "FAIL: the agent exited with $?" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
+  --allowedTools "mcp__mobium" --output-format stream-json --verbose < /dev/null
+  echo $? > "$WORK/agent.status") \
+  | python3 -I -u -c 'import json, sys, time
+for line in sys.stdin:
+    sys.stdout.write(line)
+    try:
+        result = json.loads(line).get("type") == "user"
+    except ValueError:
+        result = False
+    if result:
+        open(sys.argv[1], "w").write(repr(time.time()))' "$WORK/last-result" > "$WORK/agent.jsonl"
+status=$(cat "$WORK/agent.status")
+[ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 took=$(( $(date +%s) - start ))
 
+stopped=$(python3 -I -c 'import time; print(repr(time.time()))')
 $M record stop -o "$EV/run.mp4" >/dev/null
 RECORDING=
 # An iPhone's recording is its MJPEG stream, about 1 MB a second: kept as H.264.
 if [ "$(ffprobe -v error -select_streams v -show_entries stream=codec_name -of csv=p=0 "$EV/run.mp4")" = mjpeg ]; then
   ffmpeg -v error -y -i "$EV/run.mp4" -vf "scale=646:-2,fps=15" -c:v libx264 -crf 26 -preset slow \
+    -pix_fmt yuv420p -movflags +faststart "$WORK/run.mp4" && mv "$WORK/run.mp4" "$EV/run.mp4"
+fi
+# On a simulator the agent's server, exiting, ends WebDriverAgent's runner,
+# and the app closes to the home screen. The server exits before the agent's
+# answer is printed, so the video ends at its last tool result instead,
+# counted back from where the recording stopped.
+if [ "$KIND" = simulator ] && [ -s "$WORK/last-result" ]; then
+  len=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$EV/run.mp4")
+  cut=$(echo "$len - ($stopped - $(cat "$WORK/last-result"))" | bc)
+  ffmpeg -v error -y -i "$EV/run.mp4" -t "$cut" -c:v libx264 -crf 26 -preset slow \
     -pix_fmt yuv420p -movflags +faststart "$WORK/run.mp4" && mv "$WORK/run.mp4" "$EV/run.mp4"
 fi
 # A device's id can be its owner's: the transcript names the device by kind.
@@ -126,10 +154,21 @@ python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" "$WORK/devices.json
 # The store's last screen, read with the default driver on a daemon of its
 # own: the recording's daemon holds the dump driver, which cannot read while
 # the device's automation server is attached.
-MOBIUM_SESSION=demo1-check "$MOBIUM_BIN" --device "$DEV" text 2>/dev/null > "$EV/final-screen.txt"
-MOBIUM_SESSION=demo1-check "$MOBIUM_BIN" --device "$DEV" screenshot -o "$WORK/placed.png" >/dev/null
+C="env MOBIUM_SESSION=demo1-check $MOBIUM_BIN --device $DEV"
+if [ "$KIND" = simulator ]; then
+  # On a simulator a new session restarts WebDriverAgent, which closes the
+  # app in front: the confirmation is gone before it can be read. The store
+  # keeps its orders, so the check reads its Orders tab instead.
+  $C launch dev.mobium.shop >/dev/null 2>&1
+  $C tap text=Orders >/dev/null 2>&1
+  $C wait testid=orderList >/dev/null 2>&1 || true
+fi
+$C text 2>/dev/null > "$EV/final-screen.txt"
+$C screenshot -o "$WORK/placed.png" >/dev/null
 ffmpeg -v error -y -i "$WORK/placed.png" \
   -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
+# A phone's status bar shows which apps sent it notifications.
+case $KIND in android-phone | iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/run.mp4" "$EV/placed.png" ;; esac
 # The README's GIF: twice the speed, 300 px wide. The last frame is held:
 # a recording stopped as the screen changed shows it for a few ms, which
 # the GIF's 8 fps would skip.
