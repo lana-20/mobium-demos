@@ -93,12 +93,14 @@ def main():
     clean = lambda ls: [x.replace(CAP + os.sep, "…/") for x in ls]
     data = {
         "take": take(),
-        "setup": {k: clean(lines(f"setup-{k}.txt")) for k in ("go", "boot", "install", "mcp")},
+        "setup": {k: clean(lines(f"setup-{k}.txt")) for k in ("go", "boot", "install", "mcp", "pip")},
         "verdict": {"pass": lines("verdict-pass.txt"), "fail": lines("verdict-fail.txt")},
         "refusals": lines("refusals.txt"),
         "devices": device_runs(),
     }
     data["setup"]["mcp"] = data["setup"]["mcp"][:2]
+    # pip's download lines say only what this machine had cached.
+    data["setup"]["pip"] = [data["setup"]["pip"][0], data["setup"]["pip"][-1]]
     data["refusals"] = [x for x in data["refusals"] if not x.startswith("waiting for")]
     data["setup"]["install"] = [x for x in data["setup"]["install"] if not x.startswith("waiting for")]
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)

@@ -117,8 +117,17 @@ from the screen.
 
 The agent ended with a tidy table and a total. An agent's report is a claim,
 not a result. [`verdict.py`](verdict.py) checks the claim against the store's
-confirmation screen: the order number must match, the total must match, and
-the total must be what the task costs. A wrong claim fails:
+confirmation screen, which it reads itself with Mobium's Python client:
+
+```python
+from mobium import connect
+
+with connect(device="emulator-5554", session="demo1-check") as phone:
+    screen = phone.text()
+```
+
+Then plain code, no model: the order number must match, the total must
+match, and the total must be what the task costs. A wrong claim fails:
 
 ```
 agent says:  MS-000001, $70.00
@@ -177,8 +186,9 @@ What is fixed, and checked by code:
 
 - **The start.** The store is reset before every run, so the order number
   is known.
-- **The claim.** `verdict.py` checks that the order and total on the
-  confirmation screen match the agent's words and the task's price.
+- **The claim.** `verdict.py` reads the confirmation screen with Mobium's
+  Python client and checks that its order and total match the agent's
+  words and the task's price.
 - **The record.** `check_order.py` finds the order in the store's Orders
   tab, at that total, by fixed locators within a fixed timeout.
 - **The reach.** `--apps` is enforced by Mobium, not asked of the model:
@@ -254,7 +264,7 @@ agent's screenshots are of the whole screen, banners included.
 ## Run it yourself
 
 You need a device with Morpho Market installed, Mobium, Claude Code (logged
-in), ffmpeg, and for the check, Python 3 with Mobium's client:
+in), ffmpeg, and Python 3 with Mobium's client, which reads the verdict:
 
 ```sh
 pip install mobium

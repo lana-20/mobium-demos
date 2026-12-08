@@ -27,7 +27,7 @@ screen and drive it, on an emulator, a simulator, or a real device.
 The app is Morpho Market, a small store built for testing, with a real
 checkout.
 
-## 2 · Set up in five minutes · 34 s
+## 2 · Set up in five minutes · 41 s
 
 @0 First, install Mobium. It's a single Go binary, with nothing else to
 run beside it.
@@ -35,8 +35,9 @@ run beside it.
 simulator works the same way.
 @16 Then put the store on it: download the app from its release, and
 install it. On iOS, the simulator's zip installs as is.
-@26 Last, tell Claude Code about Mobium, and hold it to one app: the store.
-That's the whole setup.
+@26 Then tell Claude Code about Mobium, and hold it to one app: the store.
+@34 Last, install Mobium's Python client. It reads the verdict. That's the
+whole setup.
 
 ## 3 · Ask in plain words · 14 s
 
@@ -59,14 +60,15 @@ the state.
 again, and tries once more.
 @52.6 The card goes in with one more batch. It checks the review against
 the task, and places the order.
-@61.2 Order M S one, sixty-nine twenty-three. Twenty-nine calls.
+@61.2 Order M S one placed. At sixty-nine dollars and twenty-three cents.
 
 ## 5 · Don't take its word for it · 30 s
 
 @0 The agent says it's done. But an agent's report is a claim, not a
 result.
-@6 So a small script, verdict dot py, checks the claim against the store's
-own confirmation screen. The order number matches. The total matches. And
+@6 So a small script, verdict dot py, reads the store's own confirmation
+screen with Mobium's Python client, and checks the claim. The order number
+matches. The total matches. And
 the total is what the task should cost. Pass.
 @19.2 Change the claim to seventy dollars, and the same check fails.
 @24 This is plain code, with no model in it. Every run is graded by the same
