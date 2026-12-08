@@ -17,7 +17,7 @@ emulator, at double speed. It took 29 Mobium calls and 65 seconds, and the
 store's own confirmation read **Order MS-000001 placed, $69.23**.
 
 <p align="center">
-  <img src="evidence/run.gif" width="280" alt="An agent buys two tees and a mug in Morpho Market on an Android emulator, from the catalog to placing the order, shown at double speed">
+  <img src="evidence/run.gif" width="280" alt="An agent buys two tees and a mug in Morpho Market on an Android emulator, from the catalog to order MS-000001 placed, shown at double speed">
 </p>
 
 It was run three times from a fresh store, on Mobium v0.1.0 and
@@ -201,7 +201,7 @@ Mobium v0.1.0.
 
 | Android 17 emulator | Pixel 8 Pro | iPhone 15 Plus |
 | :---: | :---: | :---: |
-| <img src="evidence/run.gif" width="200" alt="The agent's run on an Android 17 emulator, at double speed"> | <img src="evidence/android-phone/run.gif" width="200" alt="The agent's run on a Pixel 8 Pro, at double speed"> | <img src="evidence/iphone/run.gif" width="200" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
+| <img src="evidence/run.gif" width="200" alt="The agent's run on an Android 17 emulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/android-phone/run.gif" width="200" alt="The agent's run on a Pixel 8 Pro, ending on order MS-000001 placed, at double speed"> | <img src="evidence/iphone/run.gif" width="200" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
 | 29 calls, 65 s | 34 calls, 111 s | 28 calls, 147 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device

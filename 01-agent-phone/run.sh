@@ -127,8 +127,10 @@ MOBIUM_SESSION=demo1-check "$MOBIUM_BIN" --device "$DEV" text 2>/dev/null > "$EV
 MOBIUM_SESSION=demo1-check "$MOBIUM_BIN" --device "$DEV" screenshot -o "$WORK/placed.png" >/dev/null
 ffmpeg -v error -y -i "$WORK/placed.png" \
   -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
-# The README's GIF: twice the speed, 300 px wide.
-ffmpeg -v error -y -i "$EV/run.mp4" -vf "setpts=0.5*PTS,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" "$EV/run.gif"
+# The README's GIF: twice the speed, 300 px wide. The last frame is held:
+# a recording stopped as the screen changed shows it for a few ms, which
+# the GIF's 8 fps would skip.
+ffmpeg -v error -y -i "$EV/run.mp4" -vf "tpad=stop_mode=clone:stop_duration=2,setpts=0.5*PTS,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" "$EV/run.gif"
 
 echo "took ${took}s"
 verdict=0
