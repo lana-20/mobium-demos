@@ -5,6 +5,7 @@
      has a hole and build.py puts the footage under it. -->
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="build/data.js"></script>
+<script src="build/voice.js"></script>
 <style>
 :root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
@@ -142,7 +143,7 @@ S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
     r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
     r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
     r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Give your AI agent a phone</h2>
-      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 1 · 3½ minutes</div></div>`));
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 1 · 4 minutes</div></div>`));
   },
   draw(t) {
     const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
@@ -247,8 +248,9 @@ S.push({ id: 'prompt', dur: 14, chapter: 'Ask in plain words',
   } });
 
 // Chapter 4: the take, shown at SPEED, with the calls and the stages beside it.
-const shopDur = Math.ceil(TAKE_LEN / SPEED) + 4;
-const tk = s => s / SPEED; // take time to scene time
+// The first frame holds for PRE seconds while the narration sets the scene.
+const PRE = 4.5, shopDur = 70;
+const tk = s => PRE + s / SPEED; // take time to scene time
 const shopCaps = [[3, 9, 'First it asks Mobium what is on screen: <code>app_map</code> gives each element <b>a locator that lasts.</b>'],
   [9, 21, 'It picks size M, adds one — then <b>checks M is really selected</b> before going on.'],
   [22, 34, 'Back to the catalog for the mug, then to the cart.'],
@@ -261,7 +263,7 @@ const shopCaps = [[3, 9, 'First it asks Mobium what is on screen: <code>app_map<
 S.push({ id: 'shop', dur: shopDur, chapter: 'Watch the agent shop', capX: 1330, capW: 1000, capSize: 31,
   captions: shopCaps.map(([a, b, x]) => [tk(a), Math.min(tk(b), shopDur - .4), x]),
   holes: [shopPhone],
-  footage: [{ src: 'capture/take/run.mp4', hole: 0, start: 0, from: 0, to: TAKE_LEN, speed: SPEED }],
+  footage: [{ src: 'capture/take/run.mp4', hole: 0, start: PRE, from: 0, to: TAKE_LEN, speed: SPEED }],
   build(r) {
     r.append(bezel(shopPhone));
     r.append(html(`<div class="abs" style="left:830px;top:105px"><div class="kicker">Chapter 4</div><h2 style="margin-top:8px;font-size:50px">Watch the agent shop</h2></div>`));
@@ -273,7 +275,7 @@ S.push({ id: 'shop', dur: shopDur, chapter: 'Watch the agent shop', capX: 1330, 
     r.append(html(`<div class="abs chip" id="spd" style="left:${shopPhone.x + shopPhone.w / 2}px;top:982px;transform:translateX(-50%);font-size:20px;white-space:nowrap"></div>`));
   },
   draw(t) {
-    const tt = t * SPEED;
+    const tt = Math.max(0, t - PRE) * SPEED;
     const calls = T.calls.filter(c => c.t <= tt);
     $('#cnt').textContent = `${calls.length} of ${T.calls.length}`;
     const col = { app_map: '#2ee0ee', app_tap: '#5b8cff', app_batch: '#a58bff', app_text: '#8b93ad', app_wait_for: '#2fd18b', app_fill: '#5b8cff' };
@@ -287,15 +289,16 @@ S.push({ id: 'shop', dur: shopDur, chapter: 'Watch the agent shop', capX: 1330, 
     T.stages.forEach((s, i) => { const e = $('#sg' + i); e.style.background = i < at ? '#27315a' : i === at ? 'linear-gradient(135deg,#5a3cf0,#0f9fe0)' : '#20263d'; e.style.color = i <= at ? '#fff' : 'var(--dim)'; e.style.fontWeight = i === at ? 600 : 400; });
     const say = [...T.says].reverse().find(s => tt >= s.t && tt < s.t + 6);
     $('#sayt').textContent = say ? say.text : ''; $('#say').style.opacity = say ? appear(tt, say.t, .4) : 0;
-    $('#spd').textContent = tt < TAKE_LEN ? `real time ${fmtTime(Math.min(tt, TAKE_LEN))} · shown at ${SPEED}×` : `${T.calls.length} calls · ${T.result.seconds} s · $${T.result.cost.toFixed(2)} of tokens`;
+    $('#spd').textContent = tt < TAKE_LEN ? `real time ${fmtTime(Math.min(tt, TAKE_LEN))} · shown at ${+(SPEED / (S.find(x => x.id === 'shop').k || 1)).toFixed(2)}×` : `${T.calls.length} calls · ${T.result.seconds} s · $${T.result.cost.toFixed(2)} of tokens`;
   } });
 
 const V = D.verdict;
-S.push({ id: 'verify', dur: 26, chapter: "Don't take its word for it",
-  captions: [[.5, 7, 'An agent’s report is <b>a claim, not a result.</b>'],
-             [7, 13.2, '<code>verdict.py</code> checks the claim against <b>the store’s own screen.</b>'],
-             [13.5, 20, 'Make the claim <b>$70.00</b>, and the same check <b>fails.</b>'],
-             [20, 25.6, 'Plain code, no model: <b>every run is graded by the same rules.</b>']],
+const WRONG = 19.2; // when the claim turns to $70.00
+S.push({ id: 'verify', dur: 30, chapter: "Don't take its word for it",
+  captions: [[.5, 6, 'An agent’s report is <b>a claim, not a result.</b>'],
+             [6, 18.9, '<code>verdict.py</code> checks the claim against <b>the store’s own screen.</b>'],
+             [WRONG, 23.8, 'Make the claim <b>$70.00</b>, and the same check <b>fails.</b>'],
+             [24, 29.6, 'Plain code, no model: <b>every run is graded by the same rules.</b>']],
   holes: [],
   build(r) {
     r.append(html(`<div class="abs" style="left:110px;top:150px"><div class="kicker">Chapter 5</div><h2 style="margin-top:10px">Don't take its word for it</h2></div>`));
@@ -308,10 +311,10 @@ S.push({ id: 'verify', dur: 26, chapter: "Don't take its word for it",
     r.append(html(`<div class="abs" id="badge" style="left:1060px;top:760px;width:760px;text-align:center;font-size:64px;font-weight:700"></div>`));
   },
   draw(t) {
-    const wrong = t >= 13.5;
+    const wrong = t >= WRONG;
     $('#amt').textContent = wrong ? '$70.00' : '$69.23'; $('#amt').style.color = wrong ? 'var(--bad)' : 'var(--ink)';
     set($('#claim'), appear(t, .4), 24); set($('#shot'), appear(t, 1.6), 24); set($('#shotl'), appear(t, 2), 10);
-    const lines = wrong ? V.fail : V.pass, at = wrong ? 14.6 : 7.4;
+    const lines = wrong ? V.fail : V.pass, at = wrong ? WRONG + 1.1 : 7.4;
     $('#vt').innerHTML = lines.map((l, i) => t >= at + i * .55 ? `<span class="${l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out'}" style="color:${l.startsWith('PASS') ? 'var(--ok)' : l.startsWith('FAIL') ? 'var(--bad)' : ''}">${esc(l)}</span>` : '').filter(Boolean).join('\n');
     const shown = t >= at + 3 * .55;
     $('#badge').innerHTML = shown ? (wrong ? '<span style="color:var(--bad)">✗ FAIL</span>' : '<span style="color:var(--ok)">✓ PASS</span>') : '';
@@ -378,6 +381,16 @@ S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
   },
   draw() {} });
 
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+}
 window.SCENES = S;
 
 // ---------------------------------------------------------------- frame

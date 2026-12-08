@@ -5,7 +5,8 @@
 For each scene in build/scenes.json: the background color, each recording
 trimmed, sped up, cropped into its hole and held on its first and last
 frames, and the scene's rendered frames over them. Then the scenes in order,
-into out/: the video, its captions as SRT, its chapters, and the thumbnail.
+with the narration from voice.py mixed in, into out/: the video, the
+narration as SRT captions, its chapters, and the thumbnail.
 """
 import json
 import os
@@ -60,23 +61,39 @@ def main():
     with open(os.path.join(B, "concat.txt"), "w") as f:
         for s in scenes:
             f.write(f"file 'scenes/{s['id']}.mp4'\n")
-    ff("-f", "concat", "-safe", "0", "-i", os.path.join(B, "concat.txt"), "-c", "copy", "-movflags", "+faststart",
-       os.path.join(OUT, f"{NAME}.mp4"))
+    picture = os.path.join(B, "picture.mp4")
+    ff("-f", "concat", "-safe", "0", "-i", os.path.join(B, "concat.txt"), "-c", "copy", picture)
 
-    srt, chapters, at, n = [], [], 0.0, 0
+    # The narration: each cue at its place in its scene, stretched with it.
+    voice = json.load(open(os.path.join(B, "voice.json")))["scenes"]
+    srt, chapters, cues, at, n = [], [], [], 0.0, 0
     for s in scenes:
-        for a, b, text in s["captions"]:
+        v = voice.get(s["id"], {"stretch": 1, "lead": 0, "cues": []})
+        for c in v["cues"]:
+            start = at + c["at"] * v["stretch"] + v["lead"]
+            cues.append((start, c["file"]))
             n += 1
-            srt.append(f"{n}\n{stamp(at + a)} --> {stamp(at + b)}\n{text}\n")
+            srt.append(f"{n}\n{stamp(start)} --> {stamp(start + c['len'])}\n{c['text']}\n")
         if s["chapter"]:
             chapters.append((at, s["chapter"]))
         at += s["dur"]
+    inputs, graph = [], []
+    for k, (start, f) in enumerate(cues):
+        inputs += ["-i", os.path.join(HERE, f)]
+        ms = round(start * 1000)
+        graph.append(f"[{k}:a]aresample=48000,adelay={ms}|{ms}[a{k}]")
+    graph.append("".join(f"[a{k}]" for k in range(len(cues))) +
+                 f"amix=inputs={len(cues)}:normalize=0,apad,atrim=0:{at},loudnorm=I=-16:TP=-1.5:LRA=11[v]")
+    narration = os.path.join(B, "narration.wav")
+    ff(*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-ac", "2", "-ar", "48000", narration)
+    ff("-i", picture, "-i", narration, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+       "-shortest", "-movflags", "+faststart", os.path.join(OUT, f"{NAME}.mp4"))
     open(os.path.join(OUT, f"{NAME}.srt"), "w").write("\n".join(srt))
     # YouTube reads chapters from the description: the first at 0:00.
     lines = ["0:00 Intro"] + [f"{int(t // 60)}:{int(t % 60):02} {c}" for t, c in chapters]
     open(os.path.join(OUT, "chapters.txt"), "w").write("\n".join(lines) + "\n")
     ff("-i", os.path.join(B, "thumb.png"), "-vf", "scale=1280:720:flags=lanczos", os.path.join(OUT, f"{NAME}-thumbnail.png"))
-    print(f"{NAME}.mp4: {at:.1f} s, {n} captions, {len(chapters)} chapters")
+    print(f"{NAME}.mp4: {at:.1f} s, {n} narration cues, {len(chapters)} chapters")
 
 
 main()

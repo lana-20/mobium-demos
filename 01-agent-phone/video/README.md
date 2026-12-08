@@ -1,8 +1,10 @@
 # Demo 1 as a video tutorial
 
-A 3½-minute walkthrough of this demo: set up, one sentence, the agent
-shopping on an Android emulator, the check that grades it, the app fence,
-and the same sentence on four devices. Silent, with captions on screen and
+A walkthrough of this demo, about four minutes: set up, one sentence, the
+agent shopping on an Android emulator, the check that grades it, the app
+fence, and the same sentence on four devices. Narrated by Kokoro's
+`af_heart` voice (Apache-2.0, run locally) from
+[`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file.
 
 Every frame comes from something that ran:
@@ -32,9 +34,16 @@ emulator with Morpho Market.
    `timeline.py`, read off its frames.
 2. Put the Mobium logo animation at `build/logo-morph.mp4`. It is not in
    this repository.
-3. Build:
+3. Install Kokoro once, in its own environment:
 
    ```sh
+   uv venv -p 3.12 build/tts && VIRTUAL_ENV=build/tts uv pip install kokoro soundfile
+   ```
+
+4. Build:
+
+   ```sh
+   VIRTUAL_ENV=$PWD/build/tts build/tts/bin/python voice.py af_heart   # voiceover.md → build/voice/
    python3 -I timeline.py      # capture/ → build/data.json
    node render.mjs             # stage.html → build/scenes/*.mkv, build/thumb.png
    python3 -I build.py         # → out/: the video, captions, chapters, thumbnail
@@ -51,6 +60,9 @@ layout without a full render.
 | `render.mjs` | Draws each scene frame by frame in headless Chrome, with a transparent background |
 | `build.py` | Puts each recording into its hole, the frames over it, and the scenes in order |
 | `timeline.py` | Collects the take, the outputs and the device runs into one data file |
+| `voiceover.md` | The narration, line by line, each placed at its second of its section |
+| `voice.py` | Speaks each line with Kokoro, and stretches a section whose narration does not fit |
+| `tts.py` | Speaks any text in a chosen voice, for trying voices |
 | `fonts/` | Outfit and JetBrains Mono, both under the SIL Open Font License |
 
 `capture/` holds the raw take, which names every device on the machine, so
