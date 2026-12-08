@@ -29,15 +29,14 @@ checkout.
 
 ## 2 · Set up in five minutes · 41 s
 
-@0 First, install Mobium. It's a single Go binary, with nothing else to
-run beside it.
-@8 Next, boot a device. Here, an Android emulator, by its name. An iOS
+@0 First, install Mobium with pip. One package brings the command line,
+the MCP server, and the Python client that reads the verdict.
+@10.0 Next, boot a device. Here, an Android emulator, by its name. An iOS
 simulator works the same way.
-@16 Then put the store on it: download the app from its release, and
+@18.4 Then put the store on it: download the app from its release, and
 install it. On iOS, the simulator's zip installs as is.
-@26 Then tell Claude Code about Mobium, and hold it to one app: the store.
-@34 Last, install Mobium's Python client. It reads the verdict. That's the
-whole setup.
+@28.6 Then tell Claude Code about Mobium, and hold it to one app: the store.
+@35 That's the whole setup. No Go, and nothing else to download.
 
 ## 3 · Ask in plain words · 14 s
 

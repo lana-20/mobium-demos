@@ -16,6 +16,8 @@ Every frame comes from something that ran:
   88 s, `PASS`. The call feed is the agent's own stream, timed as it
   arrived. The checkout stages were read off the recording's frames.
 - **The terminal scenes** are the README's commands and their real output.
+  The setup ran from an empty folder, with Mobium 0.2.0rc1 installed by
+  `pip install --pre mobium` and no other `mobium` on PATH.
 - **The four devices** are the runs in [`../evidence`](../evidence), the
   phones with their status bars masked.
 

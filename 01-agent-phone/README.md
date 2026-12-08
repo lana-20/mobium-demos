@@ -38,7 +38,7 @@ Runs 1 and 2, and two more on a Pixel 8 Pro, are in
 Four minutes, narrated: set up, one sentence, the agent shopping, the check
 that grades it, the app fence, and the same sentence on four devices.
 
-https://github.com/user-attachments/assets/dc40d8ce-3a46-417d-a488-b4396ee80357
+https://github.com/user-attachments/assets/56335a93-9f5d-4c55-a49e-7c9a34274730
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo1-video)
@@ -49,10 +49,12 @@ rebuild it, is in [`video/`](video/).
 ## Five minutes to an agent with a phone
 
 Install Mobium, boot an Android emulator or an iOS simulator, and put the
-store on it:
+store on it. One `pip install` brings the CLI, the MCP server and the
+Python client:
 
 ```sh
-go install github.com/mobiumdev/mobium/cmd/mobium@main
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium
 mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
 
 # On an Android emulator:
@@ -64,19 +66,19 @@ gh release download -R mobiumdev/morpho-market -p MorphoMarket-ios-simulator.zip
 mobium install MorphoMarket-ios-simulator.zip
 ```
 
-`@main` installs the zip directly; the latest release does not yet. Without
-Go, take a prebuilt `mobium` from
-[the latest release](https://github.com/mobiumdev/mobium/releases/latest)
-([how](https://github.com/mobiumdev/mobium/blob/main/docs/SETUP.md#installing-a-release)),
-and on a simulator unzip first: `unzip MorphoMarket-ios-simulator.zip`, then
-`mobium install "Morpho Market.app"`.
+pip installs the `mobium` command for macOS, Linux and Windows, on arm64
+and x86-64. On any other machine, take a prebuilt `mobium` from
+[the releases](https://github.com/mobiumdev/mobium/releases).
 
 Then tell the agent about Mobium. One line registers the MCP server, held to
 one app:
 
 ```sh
-claude mcp add mobium -- mobium mcp --apps dev.mobium.shop
+claude mcp add mobium -- "$(command -v mobium)" mcp --apps dev.mobium.shop
 ```
+
+The full path lets Claude Code start the server without the venv
+activated.
 
 That is all the setup. Ask in plain words. The agent first asks Mobium what
 is on the screen. `app_map` answers with each element, its role, and a
@@ -217,9 +219,7 @@ https://example.com would open in com.android.chrome, and this Mobium may act on
 next: open a link an allowed app handles, or open the app with app_launch
 ```
 
-The store's own links, such as `mobiumshop://reset`, still open. Writing
-this demo is how that gap was found and closed. Before the fix, the web link
-opened in Chrome.
+The store's own links, such as `mobiumshop://reset`, still open.
 
 The agent cannot lift the limit. Only whoever starts Mobium can change it.
 A tap is held to the same rule: if another app comes to the front, Mobium
@@ -245,9 +245,6 @@ blurred: its notification icons say which apps the owner uses.
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
-From now on a transcript also keeps each call's `device`, and writes any
-other device on the machine as `<other emulator>`, `<other iphone>` and so
-on, so a run that strays to another device shows it.
 
 The limit held on both. The Pixel refused the web link by name, as the
 emulator did, and opened the store's own. An iPhone can't say which app a
@@ -255,31 +252,25 @@ link opens before it opens, so under `--apps` it refuses every link, the
 store's `mobiumshop://reset` included. An agent held to one app on an
 iPhone gets there with `app_launch` and taps.
 
-The iPhone recording reads WebDriverAgent's screen stream from a Mobium
-session of its own, beside the agent's, and the agent's session starting
-and ending did not interrupt it: 155 s of video for a 156 s run. Before
-running on your own phone, turn on Do Not Disturb: the recording and the
-agent's screenshots are of the whole screen, banners included.
+Before running on your own phone, turn on Do Not Disturb: the recording
+and the agent's screenshots are of the whole screen, banners included.
 
 ## Run it yourself
 
-You need a device with Morpho Market installed, Mobium, Claude Code (logged
-in), ffmpeg, and Python 3 with Mobium's client, which reads the verdict:
+You need a device with Morpho Market installed, Claude Code (logged in),
+ffmpeg, and the venv from the setup above. Its one `pip install` gave you
+both the `mobium` command and the Python client that reads the verdict:
 
 ```sh
-pip install mobium
+. .venv/bin/activate
 ./run.sh emulator-5554
 python3 check_order.py MS-000001 '$69.23' emulator-5554
 ```
 
 `run.sh` takes an emulator or Android phone serial, or a simulator or
-iPhone UDID. It refuses to start while another device is running: in
-Mobium v0.1.0 `mcp --device` only sets the default, and on 2026-12-07 an
-agent sent to the emulator placed its order on a simulator that was also
-running. On a simulator, the check's own Mobium session restarts
-WebDriverAgent, which closes the store, so the check reads the order from
-the store's Orders tab, and the video ends at the agent's last call. It
-checks for what it needs before it starts. `MODEL` picks the
+iPhone UDID, and holds the agent to that device: Mobium refuses a call that
+names another one. It checks for what it needs before it starts. On a
+simulator, the video ends at the agent's last call. `MODEL` picks the
 agent's model (default `claude-opus-5-5`); `BUDGET_USD` caps a run's spend
 (default 5). A run cost $0.49 to $0.99 of tokens. `EVIDENCE=<dir>` keeps a
 run's evidence apart from the one shown here. However a run ends, `run.sh`

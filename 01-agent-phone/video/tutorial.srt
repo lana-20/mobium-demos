@@ -11,101 +11,101 @@ This is Mobium. Let's give your AI agent a phone.
 Here's the setup. You give an agent one task, in plain words. The agent's only tool is Mobium, an MCP server that can see a phone's screen and drive it, on an emulator, a simulator, or a real device. The app is Morpho Market, a small store built for testing, with a real checkout.
 
 4
-00:00:34,370 --> 00:00:40,170
-First, install Mobium. It's a single Go binary, with nothing else to run beside it.
+00:00:34,370 --> 00:00:43,695
+First, install Mobium with pip. One package brings the command line, the MCP server, and the Python client that reads the verdict.
 
 5
-00:00:42,442 --> 00:00:49,867
+00:00:44,370 --> 00:00:51,795
 Next, boot a device. Here, an Android emulator, by its name. An iOS simulator works the same way.
 
 6
-00:00:50,514 --> 00:00:58,589
+00:00:52,770 --> 00:01:00,845
 Then put the store on it: download the app from its release, and install it. On iOS, the simulator's zip installs as is.
 
 7
-00:01:00,604 --> 00:01:05,129
+00:01:02,970 --> 00:01:07,495
 Then tell Claude Code about Mobium, and hold it to one app: the store.
 
 8
-00:01:08,676 --> 00:01:14,576
-Last, install Mobium's Python client. It reads the verdict. That's the whole setup.
+00:01:09,370 --> 00:01:13,320
+That's the whole setup. No Go, and nothing else to download.
 
 9
-00:01:15,739 --> 00:01:29,864
+00:01:15,370 --> 00:01:29,495
 Now, the task. Notice what's missing: no element IDs, no steps, no script. Just what to buy, the discount code, where to ship it, how to pay, and what to report back. The agent has to work out the store from the screen.
 
 10
-00:01:30,761 --> 00:01:35,061
+00:01:30,392 --> 00:01:34,692
 This is the real run, sped up. On the right, every call it makes.
 
 11
-00:01:35,711 --> 00:01:41,111
+00:01:35,342 --> 00:01:40,742
 First it asks what's on screen. App map gives each element a locator that lasts.
 
 12
-00:01:42,597 --> 00:01:50,497
+00:01:42,228 --> 00:01:50,128
 It opens the Logo Tee, picks size M, adds a second one, and checks that M is really selected before it moves on.
 
 13
-00:01:52,819 --> 00:01:59,019
+00:01:52,450 --> 00:01:58,650
 Back to the catalog for the mug. Then the cart, where it types the code welcome ten and applies it.
 
 14
-00:02:07,130 --> 00:02:12,080
+00:02:06,761 --> 00:02:11,711
 On the address form, a single batch call fills every field and picks the state.
 
 15
-00:02:18,966 --> 00:02:25,141
+00:02:18,597 --> 00:02:24,772
 Here, a Continue tap doesn't go through. The agent reads the screen again, and tries once more.
 
 16
-00:02:27,359 --> 00:02:33,509
+00:02:26,990 --> 00:02:33,140
 The card goes in with one more batch. It checks the review against the task, and places the order.
 
 17
-00:02:36,612 --> 00:02:41,537
+00:02:36,243 --> 00:02:41,168
 Order M S one placed. At sixty-nine dollars and twenty-three cents.
 
 18
-00:02:46,081 --> 00:02:51,181
+00:02:45,712 --> 00:02:50,812
 The agent says it's done. But an agent's report is a claim, not a result.
 
 19
-00:02:52,993 --> 00:03:07,543
+00:02:52,624 --> 00:03:07,174
 So a small script, verdict dot py, reads the store's own confirmation screen with Mobium's Python client, and checks the claim. The order number matches. The total matches. And the total is what the task should cost. Pass.
 
 20
-00:03:08,199 --> 00:03:12,124
+00:03:07,830 --> 00:03:11,755
 Change the claim to seventy dollars, and the same check fails.
 
 21
-00:03:13,729 --> 00:03:19,254
+00:03:13,360 --> 00:03:18,885
 This is plain code, with no model in it. Every run is graded by the same rules.
 
 22
-00:03:20,641 --> 00:03:26,191
+00:03:20,272 --> 00:03:25,822
 The dash dash apps flag is a promise: the agent may act in the store, and nowhere else.
 
 23
-00:03:26,839 --> 00:03:33,414
+00:03:26,470 --> 00:03:33,045
 Ask it to open Settings, and Mobium refuses. A link that would open in Chrome? Also refused.
 
 24
-00:03:34,070 --> 00:03:38,820
+00:03:33,701 --> 00:03:38,451
 And the agent can't lift that limit. Only whoever starts Mobium can.
 
 25
-00:03:40,268 --> 00:03:48,068
+00:03:39,899 --> 00:03:47,699
 Here's the same sentence on four devices: an Android emulator, an iOS simulator, a Pixel, and an iPhone.
 
 26
-00:03:48,716 --> 00:03:54,491
+00:03:48,347 --> 00:03:54,122
 No two runs took the same path. They used anywhere from twenty-one to forty-two calls.
 
 27
-00:03:56,108 --> 00:04:01,208
+00:03:55,739 --> 00:04:00,839
 And every one placed the same order, for the same total, and passed the same check.
 
 28
-00:04:02,444 --> 00:04:09,944
+00:04:02,075 --> 00:04:09,575
 One sentence, one tool, and a check you can trust. The demo and Mobium are both on GitHub. Try it with your own app.

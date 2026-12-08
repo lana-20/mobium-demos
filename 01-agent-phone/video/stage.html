@@ -189,26 +189,25 @@ S.push({ id: 'what', dur: 18, chapter: "What you'll build",
   } });
 
 const st = D.setup;
-const setupSteps = [{ at: .8, ...block(st.go) }, { at: 8.6, ...block(st.boot) },
-  { at: 15.8, ...block(st.install.slice(0, 1)) }, { at: 19.6, ...block(st.install.slice(1)) }, { at: 26, ...block(st.mcp) },
-  { at: 34, ...block(st.pip) }];
+const setupSteps = [{ at: .8, ...block(st.pip) }, { at: 10.0, ...block(st.boot) },
+  { at: 18.4, ...block(st.install.slice(0, 1)) }, { at: 22.2, ...block(st.install.slice(1)) }, { at: 28.6, ...block(st.mcp) }];
 S.push({ id: 'setup', dur: 41, chapter: 'Set up in five minutes',
-  captions: [[.8, 8.3, 'Install Mobium — <b>one Go binary</b>, no other runtime.'],
-             [8.6, 15.5, 'Boot an Android emulator — <b>or an iOS simulator</b>, by name.'],
-             [15.8, 25.6, 'Put the store on it. On iOS, the simulator <code>.zip</code> installs as is.'],
-             [26, 33.6, 'Register Mobium with Claude Code, <b>held to one app.</b>'],
-             [34, 40.6, 'Install Mobium’s Python client: <b>it reads the verdict.</b>']],
+  captions: [[.8, 9.8, 'Install Mobium with pip: <b>the CLI, the MCP server and the Python client.</b>'],
+             [10.0, 18.2, 'Boot an Android emulator — <b>or an iOS simulator</b>, by name.'],
+             [18.4, 28.4, 'Put the store on it. On iOS, the simulator <code>.zip</code> installs as is.'],
+             [28.6, 34.8, 'Register Mobium with Claude Code, <b>held to one app.</b>'],
+             [35, 40.6, '<b>That’s the whole setup</b> — no Go, no second download.']],
   holes: [],
   build(r) {
     r.append(html(`<div class="abs" style="left:110px;top:150px"><div class="kicker">Chapter 2</div><h2 style="margin-top:10px">Set up in five minutes</h2></div>`));
     r.append(html(`<div class="term" style="left:110px;top:310px;width:1170px;height:590px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~ — zsh</span></div><pre id="tp" style="font-size:23px;line-height:1.55"></pre></div>`));
-    const items = ['Install Mobium', 'Boot a device', 'Install the store', 'Connect the agent', 'Add the checker'];
+    const items = ['Install Mobium', 'Boot a device', 'Install the store', 'Connect the agent'];
     r.append(html(`<div class="abs" style="left:1350px;top:330px;width:470px">${items.map((x, i) => `<div id="ck${i}" style="display:flex;align-items:center;gap:22px;margin-bottom:38px;font-size:34px">
       <span id="cn${i}" style="width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #39426a;font-size:26px;font-weight:600">${i + 1}</span><span>${x}</span></div>`).join('')}</div>`));
   },
   draw(t) {
     $('#tp').innerHTML = typer(setupSteps)(t);
-    const starts = [.8, 8.6, 15.8, 26, 34], ends = [8.6, 15.8, 26, 34, 40];
+    const starts = [.8, 10.0, 18.4, 28.6], ends = [10.0, 18.4, 28.6, 35];
     starts.forEach((a, i) => {
       const active = t >= a && t < ends[i], done = t >= ends[i] - .4;
       const c = $('#cn' + i); $('#ck' + i).style.opacity = t >= a ? 1 : .38;
