@@ -167,6 +167,8 @@ $C text 2>/dev/null > "$EV/final-screen.txt"
 $C screenshot -o "$WORK/placed.png" >/dev/null
 ffmpeg -v error -y -i "$WORK/placed.png" \
   -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
+# A phone's status bar shows which apps sent it notifications.
+case $KIND in android-phone | iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/run.mp4" "$EV/placed.png" ;; esac
 # The README's GIF: twice the speed, 300 px wide. The last frame is held:
 # a recording stopped as the screen changed shows it for a few ms, which
 # the GIF's 8 fps would skip.

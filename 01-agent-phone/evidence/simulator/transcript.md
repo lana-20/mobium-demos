@@ -5,7 +5,7 @@ Model: `claude-opus-5-5`. 35 Mobium calls, 36 turns, 118 s, $0.86 of tokens.
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
 | 1 | `app_devices` | `{}` | {"devices":[{"id":"<simulator>","platform":"ios","state":"booted","model":"iPhone 18 Pro","runtime":"iOS 27.0","emulator":true},{"id":"<o... |
-| 2 | `app_list_apps` | `{}` | 3 apps |
+| 2 | `app_list_apps` | `{}` | the installed apps, not shown |
 | 3 | `app_launch` | `{"app": "dev.mobium.shop", "device": "<simulator>"}` | {"app":"dev.mobium.shop","device":"<simulator>"} |
 | 4 | `app_map` | `{"device": "<simulator>"}` | {"elements":[{"ref":"@e1","label":"Logo Tee","role":"input","locator":{"kind":"testid","value":"searchField","exact":true,"string":"testi... |
 | 5 | `app_screenshot` | `{"device": "<simulator>"}` | [an image] / [Image: source: <path> original 1206x2622, displayed at 1185x2576. Multiply coordinates by 1.02 to map to original image.] |

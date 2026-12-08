@@ -5,7 +5,7 @@ Model: `claude-opus-5-5`. 42 Mobium calls, 43 turns, 156 s, $0.83 of tokens.
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
 | 1 | `app_devices` | `{}` | {"devices":[{"id":"<other simulator>","platform":"ios","state":"shutdown","model":"Apple Watch SE 3 (40mm)","runtime":"watchOS 26.5","emu... |
-| 2 | `app_list_apps` | `{"device": "<iphone>"}` | 26 apps |
+| 2 | `app_list_apps` | `{"device": "<iphone>"}` | the installed apps, not shown |
 | 3 | `app_launch` | `{"app": "dev.mobium.shop", "device": "<iphone>"}` | {"app":"dev.mobium.shop","device":"<iphone>"} |
 | 4 | `app_map` | `{"device": "<iphone>"}` | {"elements":[{"ref":"@e1","label":"Search","role":"input","locator":{"kind":"testid","value":"searchField","exact":true,"string":"testid=... |
 | 5 | `app_type` | `{"target": "testid=searchField", "text": "Logo Tee", "device": "<iphone>"}` | {"action":"type","target":"testid=searchField","x":0,"y":0} |

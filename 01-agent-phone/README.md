@@ -30,7 +30,7 @@ anything was, and no two runs took the same path:
 | 2 | 23 | 80 s | $0.55 |
 | 3 (shown) | 29 | 65 s | $0.49 |
 
-Runs 1 and 2, and three more on a Pixel 8 Pro, are in
+Runs 1 and 2, and two more on a Pixel 8 Pro, are in
 [`support/takes-2026-12-07/`](support/takes-2026-12-07/).
 
 ## Five minutes to an agent with a phone
@@ -207,15 +207,16 @@ it was given.
 
 The same sentence, on an iPhone 18 Pro simulator (iOS 27.0), a Pixel 8 Pro
 (Android 17) and an iPhone 15 Plus (iOS 27.2.1), each from a reset store.
-Each placed **Order MS-000001, $69.23**, checked on the device. The
-simulator and the iPhone ran on Mobium v0.1.0 on 2026-12-07, with a
-verdict; the Pixel shown ran on 2026-12-01, before v0.1.0, and three more
-Pixel runs on v0.1.0 are in [`support/`](support/takes-2026-12-07/).
+Each placed **Order MS-000001, $69.23**, and `verdict.py` checked the
+agent's claim on the device. All four ran on Mobium v0.1.0 on 2026-12-07.
+Two more emulator runs and two more Pixel runs are in
+[`support/`](support/takes-2026-12-07/). On the phones, the status bar is
+blurred: its notification icons say which apps the owner uses.
 
 | Android 17 emulator | iOS 27.0 simulator | Pixel 8 Pro | iPhone 15 Plus |
 | :---: | :---: | :---: | :---: |
 | <img src="evidence/run.gif" width="160" alt="The agent's run on an Android 17 emulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/simulator/run.gif" width="160" alt="The agent's run on an iPhone 18 Pro simulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/android-phone/run.gif" width="160" alt="The agent's run on a Pixel 8 Pro, ending on order MS-000001 placed, at double speed"> | <img src="evidence/iphone/run.gif" width="160" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
-| 29 calls, 65 s | 35 calls, 118 s | 34 calls, 111 s | 42 calls, 156 s |
+| 29 calls, 65 s | 35 calls, 118 s | 21 calls, 117 s | 42 calls, 156 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.

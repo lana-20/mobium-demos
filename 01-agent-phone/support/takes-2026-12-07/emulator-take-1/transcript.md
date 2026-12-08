@@ -5,7 +5,7 @@ Model: `claude-opus-5-5`. 26 Mobium calls, 27 turns, 83 s, $0.90 of tokens.
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
 | 1 | `app_devices` | `{}` | {"devices":[{"id":"<android>","platform":"android","state":"device","model":"sdk_gphone64_arm64","runtime":"Android 17 (API 37)","emu... |
-| 2 | `app_list_apps` | `{}` | 6 apps |
+| 2 | `app_list_apps` | `{}` | the installed apps, not shown |
 | 3 | `app_launch` | `{"app": "dev.mobium.shop"}` | {"app":"dev.mobium.shop","device":"<android>"} |
 | 4 | `app_map` | `{}` | {"elements":[{"ref":"@e1","label":"Search","role":"input","locator":{"kind":"testid","value":"searchField","exact":true,"string":"testid=... |
 | 5 | `app_tap` | `{"target": "testid=product_tee"}` | {"action":"tap","target":"testid=product_tee","x":278,"y":975} |
