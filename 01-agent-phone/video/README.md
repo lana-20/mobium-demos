@@ -58,6 +58,19 @@ emulator with Morpho Market.
    gh release upload demo1-video --clobber out/mobium-demo1-give-your-ai-agent-a-phone.mp4
    ```
 
+6. For the player in the demo's README, make a copy under 10 MB, GitHub's
+   upload limit on a free plan, and drag it into any comment box on
+   github.com; its `user-attachments` link, on a line of its own, becomes
+   the player:
+
+   ```sh
+   ffmpeg -i out/mobium-demo1-give-your-ai-agent-a-phone.mp4 -vf scale=1280:720 \
+     -c:v libx264 -preset slow -b:v 225k -pass 1 -an -f mp4 /dev/null
+   ffmpeg -i out/mobium-demo1-give-your-ai-agent-a-phone.mp4 -vf scale=1280:720 \
+     -c:v libx264 -preset slow -b:v 225k -pass 2 -c:a aac -b:a 80k \
+     -movflags +faststart out/mobium-demo1-give-your-ai-agent-a-phone-720p.mp4
+   ```
+
 `node render.mjs --still <scene> <seconds>` draws one frame, for checking a
 layout without a full render.
 

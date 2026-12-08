@@ -38,13 +38,11 @@ Runs 1 and 2, and two more on a Pixel 8 Pro, are in
 Four minutes, narrated: set up, one sentence, the agent shopping, the check
 that grades it, the app fence, and the same sentence on four devices.
 
-<p align="center">
-  <a href="https://github.com/lana-20/mobium-demos/releases/download/demo1-video/mobium-demo1-give-your-ai-agent-a-phone.mp4"><img src="video/tutorial.png" width="640" alt="Video tutorial: Give your AI agent a phone. Click to download the MP4."></a>
-</p>
+https://github.com/user-attachments/assets/dc40d8ce-3a46-417d-a488-b4396ee80357
 
-Click to download the MP4 (24 MB). The
+That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo1-video)
-has it with its chapters, and the captions are in
+has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
 
