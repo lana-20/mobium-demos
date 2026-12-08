@@ -1,17 +1,24 @@
 """Grade the agent on the device: its claim against the store's own screen.
 
-    python3 verdict.py agent.jsonl final-screen.txt '$69.23'
+    python3 verdict.py agent.jsonl '$69.23' <device> [simulator]
+    python3 verdict.py agent.jsonl '$69.23' --screen final-screen.txt
 
 The agent's last words must name the order and the total the confirmation
 screen shows, and that total must be what the task costs. A wrong claim
 fails, and so does a right claim about the wrong order.
 
-On a simulator the confirmation is gone by the time it can be read (see
-run.sh), and the screen is the store's Orders tab. It counts only when it
-lists exactly one order: the store was reset before the run, so that one is
-the agent's.
+The screen is read with Mobium's Python client (`pip install mobium`), on a
+session of its own, beside the recording's. Its text is kept with
+SCREEN_OUT=<file>, and --screen grades a screen kept that way, with no
+device.
+
+On a simulator a new session restarts WebDriverAgent, which closes the app:
+the confirmation is gone by the time it can be read. There the check opens
+the store's Orders tab, and it counts only when it lists exactly one order:
+the store was reset before the run, so that one is the agent's.
 """
 import json
+import os
 import re
 import sys
 
@@ -57,12 +64,30 @@ def screen_order(text):
     return None, None
 
 
+def read_screen(device, simulator):
+    """The store's screen as text, read by Mobium's Python client."""
+    from mobium import connect
+
+    with connect(device=device, session="demo1-check", binary=os.environ.get("MOBIUM")) as phone:
+        if simulator:
+            phone.launch("dev.mobium.shop")
+            phone.tap("text=Orders")
+            phone.wait_for("testid=orderList")
+        return phone.text()
+
+
 def main():
-    jsonl, screen_path, expected = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("$")
+    jsonl, expected = sys.argv[1], sys.argv[2].lstrip("$")
+    if sys.argv[3] == "--screen":
+        screen = open(sys.argv[4]).read()
+    else:
+        screen = read_screen(sys.argv[3], sys.argv[4:] == ["simulator"])
+        if os.environ.get("SCREEN_OUT"):
+            open(os.environ["SCREEN_OUT"], "w").write(screen)
     answer = agent_answer(jsonl)
     said_order = (ORDER.findall(answer) or [None])[0]
     said_total = (CLAIMED_TOTAL.findall(answer) or [None])[0]
-    order, total = screen_order(open(screen_path).read())
+    order, total = screen_order(screen)
 
     def show(o, t):
         return f"{o or 'no order'}, {'$' + t if t else 'no total'}"

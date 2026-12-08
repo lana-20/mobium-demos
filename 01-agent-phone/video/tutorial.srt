@@ -23,85 +23,89 @@ Next, boot a device. Here, an Android emulator, by its name. An iOS simulator wo
 Then put the store on it: download the app from its release, and install it. On iOS, the simulator's zip installs as is.
 
 7
-00:01:00,604 --> 00:01:06,654
-Last, tell Claude Code about Mobium, and hold it to one app: the store. That's the whole setup.
+00:01:00,604 --> 00:01:05,129
+Then tell Claude Code about Mobium, and hold it to one app: the store.
 
 8
-00:01:08,676 --> 00:01:22,801
-Now, the task. Notice what's missing: no element IDs, no steps, no script. Just what to buy, the discount code, where to ship it, how to pay, and what to report back. The agent has to work out the store from the screen.
+00:01:08,676 --> 00:01:14,576
+Last, install Mobium's Python client. It reads the verdict. That's the whole setup.
 
 9
-00:01:23,698 --> 00:01:27,998
-This is the real run, sped up. On the right, every call it makes.
+00:01:15,739 --> 00:01:29,864
+Now, the task. Notice what's missing: no element IDs, no steps, no script. Just what to buy, the discount code, where to ship it, how to pay, and what to report back. The agent has to work out the store from the screen.
 
 10
-00:01:28,648 --> 00:01:34,048
-First it asks what's on screen. App map gives each element a locator that lasts.
+00:01:30,761 --> 00:01:35,061
+This is the real run, sped up. On the right, every call it makes.
 
 11
-00:01:35,534 --> 00:01:43,434
-It opens the Logo Tee, picks size M, adds a second one, and checks that M is really selected before it moves on.
+00:01:35,711 --> 00:01:41,111
+First it asks what's on screen. App map gives each element a locator that lasts.
 
 12
-00:01:45,756 --> 00:01:51,956
-Back to the catalog for the mug. Then the cart, where it types the code welcome ten and applies it.
+00:01:42,597 --> 00:01:50,497
+It opens the Logo Tee, picks size M, adds a second one, and checks that M is really selected before it moves on.
 
 13
-00:02:00,067 --> 00:02:05,017
-On the address form, a single batch call fills every field and picks the state.
+00:01:52,819 --> 00:01:59,019
+Back to the catalog for the mug. Then the cart, where it types the code welcome ten and applies it.
 
 14
-00:02:11,903 --> 00:02:18,078
-Here, a Continue tap doesn't go through. The agent reads the screen again, and tries once more.
+00:02:07,130 --> 00:02:12,080
+On the address form, a single batch call fills every field and picks the state.
 
 15
-00:02:20,296 --> 00:02:26,446
-The card goes in with one more batch. It checks the review against the task, and places the order.
+00:02:18,966 --> 00:02:25,141
+Here, a Continue tap doesn't go through. The agent reads the screen again, and tries once more.
 
 16
-00:02:29,549 --> 00:02:33,999
-Order M S one, sixty-nine twenty-three. Twenty-nine calls.
+00:02:27,359 --> 00:02:33,509
+The card goes in with one more batch. It checks the review against the task, and places the order.
 
 17
-00:02:39,018 --> 00:02:44,118
-The agent says it's done. But an agent's report is a claim, not a result.
+00:02:36,612 --> 00:02:41,537
+Order M S one placed. At sixty-nine dollars and twenty-three cents.
 
 18
-00:02:45,444 --> 00:02:57,844
-So a small script, verdict dot py, checks the claim against the store's own confirmation screen. The order number matches. The total matches. And the total is what the task should cost. Pass.
+00:02:46,081 --> 00:02:51,181
+The agent says it's done. But an agent's report is a claim, not a result.
 
 19
-00:02:59,581 --> 00:03:03,506
-Change the claim to seventy dollars, and the same check fails.
+00:02:52,993 --> 00:03:07,543
+So a small script, verdict dot py, reads the store's own confirmation screen with Mobium's Python client, and checks the claim. The order number matches. The total matches. And the total is what the task should cost. Pass.
 
 20
-00:03:04,722 --> 00:03:10,247
-This is plain code, with no model in it. Every run is graded by the same rules.
+00:03:08,199 --> 00:03:12,124
+Change the claim to seventy dollars, and the same check fails.
 
 21
-00:03:11,148 --> 00:03:16,698
-The dash dash apps flag is a promise: the agent may act in the store, and nowhere else.
+00:03:13,729 --> 00:03:19,254
+This is plain code, with no model in it. Every run is graded by the same rules.
 
 22
-00:03:17,346 --> 00:03:23,921
-Ask it to open Settings, and Mobium refuses. A link that would open in Chrome? Also refused.
+00:03:20,641 --> 00:03:26,191
+The dash dash apps flag is a promise: the agent may act in the store, and nowhere else.
 
 23
-00:03:24,577 --> 00:03:29,327
-And the agent can't lift that limit. Only whoever starts Mobium can.
+00:03:26,839 --> 00:03:33,414
+Ask it to open Settings, and Mobium refuses. A link that would open in Chrome? Also refused.
 
 24
-00:03:30,775 --> 00:03:38,575
-Here's the same sentence on four devices: an Android emulator, an iOS simulator, a Pixel, and an iPhone.
+00:03:34,070 --> 00:03:38,820
+And the agent can't lift that limit. Only whoever starts Mobium can.
 
 25
-00:03:39,223 --> 00:03:44,998
-No two runs took the same path. They used anywhere from twenty-one to forty-two calls.
+00:03:40,268 --> 00:03:48,068
+Here's the same sentence on four devices: an Android emulator, an iOS simulator, a Pixel, and an iPhone.
 
 26
-00:03:46,615 --> 00:03:51,715
-And every one placed the same order, for the same total, and passed the same check.
+00:03:48,716 --> 00:03:54,491
+No two runs took the same path. They used anywhere from twenty-one to forty-two calls.
 
 27
-00:03:52,951 --> 00:04:00,451
+00:03:56,108 --> 00:04:01,208
+And every one placed the same order, for the same total, and passed the same check.
+
+28
+00:04:02,444 --> 00:04:09,944
 One sentence, one tool, and a check you can trust. The demo and Mobium are both on GitHub. Try it with your own app.

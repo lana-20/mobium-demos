@@ -5,7 +5,7 @@
 For each scene in build/scenes.json: the background color, each recording
 trimmed, sped up, cropped into its hole and held on its first and last
 frames, and the scene's rendered frames over them. Then the scenes in order,
-with the narration from voice.py mixed in, into out/: the video, the
+with the narration from voice.py and the pad from music.py mixed in, into out/: the video, the
 narration as SRT captions, its chapters, and the thumbnail; and the copies
 the demo's README links to, as tutorial.srt and .png. The MP4 goes on the
 demo1-video release.
@@ -27,6 +27,18 @@ def ff(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-y", *args], check=True)
 
 
+def fit(f, hole):
+    """Scale a recording to cover its hole. With zoom below 1, it covers a
+    smaller box, centered, and the margin takes the recording's background
+    (pad), so nothing reaching past the box is cut off by a round hole."""
+    z = f.get("zoom", 1)
+    w, h = round(hole["w"] * z) // 2 * 2, round(hole["h"] * z) // 2 * 2
+    out = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
+    if z < 1:
+        out += f"pad={hole['w']}:{hole['h']}:(ow-iw)/2:(oh-ih)/2:color={f.get('pad', 'white')},"
+    return out
+
+
 def scene(s):
     dur = s["dur"]
     inputs = ["-i", os.path.join(B, "scenes", f"{s['id']}.mkv")]
@@ -36,8 +48,7 @@ def scene(s):
         inputs += ["-i", os.path.join(HERE, os.path.expanduser(f["src"]))]
         graph.append(
             f"[{k + 1}:v]trim=start={f['from']}:end={f['to']},setpts=(PTS-STARTPTS)/{f['speed']},fps={FPS},"
-            f"scale={hole['w']}:{hole['h']}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={hole['w']}:{hole['h']},"
+            + fit(f, hole) +
             f"tpad=start_mode=clone:start_duration={f['start']}:stop_mode=clone:stop_duration={dur}[f{k}]")
         graph.append(f"[b{k}][f{k}]overlay={hole['x']}:{hole['y']}:eof_action=repeat[b{k + 1}]")
     n = len(s["footage"])
@@ -55,8 +66,10 @@ def stamp(t):
 
 def main():
     scenes = [s for s in json.load(open(os.path.join(B, "scenes.json"))) if s["id"] != "thumb"]
-    only = sys.argv[1:]
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
     for s in scenes:
+        if "--mix" in sys.argv:  # the sound only: the scenes are already composed
+            break
         if not only or s["id"] in only:
             scene(s)
             print(f"composed {s['id']}")
@@ -85,8 +98,19 @@ def main():
         inputs += ["-i", os.path.join(HERE, f)]
         ms = round(start * 1000)
         graph.append(f"[{k}:a]aresample=48000,adelay={ms}|{ms}[a{k}]")
-    graph.append("".join(f"[a{k}]" for k in range(len(cues))) +
-                 f"amix=inputs={len(cues)}:normalize=0,apad,atrim=0:{at},loudnorm=I=-16:TP=-1.5:LRA=11[v]")
+    voice_mix = ("".join(f"[a{k}]" for k in range(len(cues))) +
+                 f"amix=inputs={len(cues)}:normalize=0,apad,atrim=0:{at},aformat=channel_layouts=stereo")
+    music = os.path.join(B, "music.wav")
+    if os.path.exists(music):
+        # music.py's pad, quiet under the voice and quieter while it speaks.
+        inputs += ["-i", music]
+        graph.append(voice_mix + ",asplit[voice][key]")
+        graph.append(f"[{len(cues)}:a]aresample=48000,volume=-15dB,afade=t=in:d=1.5,"
+                     f"afade=t=out:st={at - 4}:d=4[bed]")
+        graph.append("[bed][key]sidechaincompress=threshold=0.015:ratio=8:attack=80:release=900:makeup=1[ducked]")
+        graph.append("[voice][ducked]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[v]")
+    else:
+        graph.append(voice_mix + ",loudnorm=I=-16:TP=-1.5:LRA=11[v]")
     narration = os.path.join(B, "narration.wav")
     ff(*inputs, "-filter_complex", ";".join(graph), "-map", "[v]", "-ac", "2", "-ar", "48000", narration)
     ff("-i", picture, "-i", narration, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",

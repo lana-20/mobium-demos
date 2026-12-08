@@ -1,11 +1,13 @@
 # Demo 1 as a video tutorial
 
-A walkthrough of this demo, about four minutes: set up, one sentence, the
+A walkthrough of this demo, about four and a quarter minutes: set up, one sentence, the
 agent shopping on an Android emulator, the check that grades it, the app
 fence, and the same sentence on four devices. Narrated by Kokoro's
 `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
-in an SRT file.
+in an SRT file. Music plays under the voice, ducked while it speaks:
+`music.py` either generates an ambient pad or fits a given track to the
+video's length.
 
 Every frame comes from something that ran:
 
@@ -46,6 +48,7 @@ emulator with Morpho Market.
    VIRTUAL_ENV=$PWD/build/tts build/tts/bin/python voice.py af_heart   # voiceover.md → build/voice/
    python3 -I timeline.py      # capture/ → build/data.json
    node render.mjs             # stage.html → build/scenes/*.mkv, build/thumb.png
+   build/tts/bin/python music.py [--track <file> [--body <s>]]  # → build/music.wav
    python3 -I build.py         # → out/: the video, captions, chapters, thumbnail
    ```
 
@@ -68,6 +71,7 @@ layout without a full render.
 | `timeline.py` | Collects the take, the outputs and the device runs into one data file |
 | `voiceover.md` | The narration, line by line, each placed at its second of its section |
 | `voice.py` | Speaks each line with Kokoro, and stretches a section whose narration does not fit |
+| `music.py` | Generates the music bed, or loops a given track to the video's length |
 | `tts.py` | Speaks any text in a chosen voice, for trying voices |
 | `fonts/` | Outfit and JetBrains Mono, both under the SIL Open Font License |
 

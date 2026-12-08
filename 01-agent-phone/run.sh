@@ -5,7 +5,7 @@
 #   ./run.sh <android-serial | iphone-udid>
 #
 # Needs mobium on PATH (or MOBIUM=<path>), Claude Code (`claude`, logged in),
-# ffmpeg, python3, and Morpho Market (dev.mobium.shop) on the device.
+# ffmpeg, python3 with Mobium's client (pip install mobium), and Morpho Market (dev.mobium.shop) on the device.
 # The store is reset first, the screen is recorded, and what the agent did is
 # kept in evidence/ (or EVIDENCE=<dir>). The verdict is the app's own screen,
 # never the agent's word: verdict.py checks the agent's claim against it.
@@ -39,6 +39,7 @@ need claude "Claude Code"
 need ffmpeg
 need ffprobe "it comes with ffmpeg"
 need python3
+python3 -I -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install mobium)" >&2; exit 2; }
 MOBIUM_BIN="$(command -v "$MOBIUM")"
 
 EV="${EVIDENCE:-$HERE/evidence}"
@@ -165,16 +166,12 @@ python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" "$WORK/devices.json
 # The store's last screen, read with the default driver on a daemon of its
 # own: the recording's daemon holds the dump driver, which cannot read while
 # the device's automation server is attached.
+# verdict.py reads it with Mobium's Python client; on a simulator it opens
+# the Orders tab first (see verdict.py).
+verdict=0
+SCREEN_OUT="$EV/final-screen.txt" MOBIUM="$MOBIUM_BIN" python3 -I "$HERE/verdict.py" "$WORK/agent.jsonl" "$TOTAL" \
+  "$DEV" $([ "$KIND" = simulator ] && echo simulator) > "$EV/verdict.txt" || verdict=$?
 C="env MOBIUM_SESSION=demo1-check $MOBIUM_BIN --device $DEV"
-if [ "$KIND" = simulator ]; then
-  # On a simulator a new session restarts WebDriverAgent, which closes the
-  # app in front: the confirmation is gone before it can be read. The store
-  # keeps its orders, so the check reads its Orders tab instead.
-  $C launch dev.mobium.shop >/dev/null 2>&1
-  $C tap text=Orders >/dev/null 2>&1
-  $C wait testid=orderList >/dev/null 2>&1 || true
-fi
-$C text 2>/dev/null > "$EV/final-screen.txt"
 $C screenshot -o "$WORK/placed.png" >/dev/null
 ffmpeg -v error -y -i "$WORK/placed.png" \
   -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
@@ -186,7 +183,5 @@ case $KIND in android-phone | iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/ru
 ffmpeg -v error -y -i "$EV/run.mp4" -vf "tpad=stop_mode=clone:stop_duration=2,setpts=0.5*PTS,fps=8,scale=300:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" "$EV/run.gif"
 
 echo "took ${took}s"
-verdict=0
-python3 -I "$HERE/verdict.py" "$WORK/agent.jsonl" "$EV/final-screen.txt" "$TOTAL" > "$EV/verdict.txt" || verdict=$?
 cat "$EV/verdict.txt"
 exit "$verdict"
