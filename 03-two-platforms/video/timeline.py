@@ -1,6 +1,7 @@
 """Gathers what the tutorial shows into build/data.js, from the demo's own
-files: the report and recordings in ../evidence, the test and config, both
-clients' code, and the commands and output the demo's README shows.
+files: the report and recordings in ../evidence, the test and config, the
+Go tests, the agent's check, and the commands and output the demo's README
+shows.
 
     python3 -I timeline.py
 """
@@ -34,6 +35,18 @@ def between(text, first, last):
     return [l[pad:] for l in part]
 
 
+def agent_commands(md):
+    """The transcript's commands, in order: the skill, then each Bash call,
+    and whether Claude Code refused it."""
+    rows = []
+    for l in md.split("\n"):
+        m = re.match(r"\| \d+ \| (\w+) \| `(.*?)` \| (.*) \|$", l)
+        if m:
+            rows.append({"tool": m.group(1), "cmd": m.group(2).replace("\\|", "|"),
+                         "refused": m.group(3).startswith("**refused")})
+    return rows
+
+
 def step(s):
     s = {k: v for k, v in s.items() if k != "description"}
     return json.dumps(s, ensure_ascii=False)
@@ -52,7 +65,11 @@ def main():
         "map": block_after(readme, "mobium map --json"),
         "label": block_after(readme, "mobium tap 'label=+'"),
         "ambiguous": block_after(readme, "mobium tap 'text=+'"),
-        "py": between(read("cart.py"), "with start(", 'd.wait_for("testid=sumMerch"'),
+        "skill": block_after(readme, "mobium skill install"),
+        "agentGo": between(read("go", "agent_test.go"), "d, err := mobium.Connect", 't.Errorf("the agent said'),
+        "agentCmds": agent_commands(read("evidence", "agent", "transcript.md")),
+        "agentPass": read("evidence", "agent", "check.txt").rstrip("\n").split("\n"),
+        "agentFail": read("evidence", "agent", "check-wrong-claim.txt").rstrip("\n").split("\n"),
         "go": between(read("go", "cart_test.go"), "d, err := mobium.Start", 'wait("testid=sumMerch"'),
         "goPass": [udid(l) for l in read("evidence", "go-test.txt").rstrip("\n").split("\n")],
         "goFail": read("evidence", "go-test-wrong-total.txt").rstrip("\n").split("\n"),

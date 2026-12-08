@@ -35,7 +35,7 @@ CHORDS = {
 }
 # Each scene's chords, in order; a long scene takes several.
 PLAN = {"cold": ["Bm"], "intro": ["D"], "store": ["G"], "file": ["D", "A"], "run": ["Em", "G"],
-        "vocab": ["Bm", "A"], "clients": ["G", "D", "Em"], "refuse": ["Bm"], "outro": ["D"]}
+        "vocab": ["Bm", "A"], "go": ["G", "D"], "agent": ["Em", "A", "D"], "refuse": ["Bm"], "outro": ["D"]}
 FADE = 3.0  # seconds each chord takes to give way to the next
 
 
