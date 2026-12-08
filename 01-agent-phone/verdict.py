@@ -5,6 +5,11 @@
 The agent's last words must name the order and the total the confirmation
 screen shows, and that total must be what the task costs. A wrong claim
 fails, and so does a right claim about the wrong order.
+
+On a simulator the confirmation is gone by the time it can be read (see
+run.sh), and the screen is the store's Orders tab. It counts only when it
+lists exactly one order: the store was reset before the run, so that one is
+the agent's.
 """
 import json
 import re
@@ -40,6 +45,15 @@ def screen_order(text):
                 if amount:
                     return placed.group(1), amount.group(1)
             return placed.group(1), None
+    # The Orders tab: "1 order", then the order's number, then its total.
+    if any(line.strip() == "1 order" for line in lines):
+        for i, line in enumerate(lines):
+            if ORDER.fullmatch(line.strip()):
+                for after in lines[i + 1:]:
+                    amount = AMOUNT.search(after)
+                    if amount:
+                        return line.strip(), amount.group(1)
+                return line.strip(), None
     return None, None
 
 

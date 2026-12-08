@@ -35,13 +35,21 @@ Runs 1 and 2, and three more on a Pixel 8 Pro, are in
 
 ## Five minutes to an agent with a phone
 
-Install Mobium, boot an emulator, and put the store on it:
+Install Mobium, boot an Android emulator or an iOS simulator, and put the
+store on it:
 
 ```sh
 go install github.com/mobiumdev/mobium/cmd/mobium@latest
-mobium boot <your-avd>
+mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
+
+# On an Android emulator:
 gh release download -R mobiumdev/morpho-market -p MorphoMarket-android.apk
 mobium install MorphoMarket-android.apk
+
+# On an iOS simulator:
+gh release download -R mobiumdev/morpho-market -p MorphoMarket-ios-simulator.zip
+unzip MorphoMarket-ios-simulator.zip
+mobium install "Morpho Market.app"
 ```
 
 Without Go, take a prebuilt `mobium` from
@@ -195,17 +203,19 @@ goes further and lets the agent look but not touch. A phone holds someone's
 messages, photos and accounts, so an agent driving it gets exactly the reach
 it was given.
 
-## On real phones
+## On an iOS simulator and real phones
 
-The same sentence, on a Pixel 8 Pro (Android 17) and an iPhone 15 Plus
-(iOS 27.0.1), each from a reset store. Both placed **Order MS-000001,
-$69.23**, checked on the phone's screen. These ran on 2026-12-01, before
-Mobium v0.1.0.
+The same sentence, on an iPhone 18 Pro simulator (iOS 27.0), a Pixel 8 Pro
+(Android 17) and an iPhone 15 Plus (iOS 27.2.1), each from a reset store.
+Each placed **Order MS-000001, $69.23**, checked on the device. The
+simulator and the iPhone ran on Mobium v0.1.0 on 2026-12-07, with a
+verdict; the Pixel shown ran on 2026-12-01, before v0.1.0, and three more
+Pixel runs on v0.1.0 are in [`support/`](support/takes-2026-12-07/).
 
-| Android 17 emulator | Pixel 8 Pro | iPhone 15 Plus |
-| :---: | :---: | :---: |
-| <img src="evidence/run.gif" width="200" alt="The agent's run on an Android 17 emulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/android-phone/run.gif" width="200" alt="The agent's run on a Pixel 8 Pro, ending on order MS-000001 placed, at double speed"> | <img src="evidence/iphone/run.gif" width="200" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
-| 29 calls, 65 s | 34 calls, 111 s | 28 calls, 147 s |
+| Android 17 emulator | iOS 27.0 simulator | Pixel 8 Pro | iPhone 15 Plus |
+| :---: | :---: | :---: | :---: |
+| <img src="evidence/run.gif" width="160" alt="The agent's run on an Android 17 emulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/simulator/run.gif" width="160" alt="The agent's run on an iPhone 18 Pro simulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/android-phone/run.gif" width="160" alt="The agent's run on a Pixel 8 Pro, ending on order MS-000001 placed, at double speed"> | <img src="evidence/iphone/run.gif" width="160" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
+| 29 calls, 65 s | 35 calls, 118 s | 34 calls, 111 s | 42 calls, 156 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
@@ -221,7 +231,7 @@ iPhone gets there with `app_launch` and taps.
 
 The iPhone recording reads WebDriverAgent's screen stream from a Mobium
 session of its own, beside the agent's, and the agent's session starting
-and ending did not interrupt it: 146 s of video for a 147 s run. Before
+and ending did not interrupt it: 155 s of video for a 156 s run. Before
 running on your own phone, turn on Do Not Disturb: the recording and the
 agent's screenshots are of the whole screen, banners included.
 
@@ -236,12 +246,16 @@ pip install mobium
 python3 check_order.py MS-000001 '$69.23' emulator-5554
 ```
 
-`run.sh` takes an emulator or Android phone serial, or an iPhone UDID. It
-refuses a simulator: there a second Mobium session restarts WebDriverAgent,
-which ends the app, and the order is gone before it can be checked. It
+`run.sh` takes an emulator or Android phone serial, or a simulator or
+iPhone UDID. It refuses to start while another device is running: in
+Mobium v0.1.0 `mcp --device` only sets the default, and on 2026-12-07 an
+agent sent to the emulator placed its order on a simulator that was also
+running. On a simulator, the check's own Mobium session restarts
+WebDriverAgent, which closes the store, so the check reads the order from
+the store's Orders tab, and the video ends at the agent's last call. It
 checks for what it needs before it starts. `MODEL` picks the
 agent's model (default `claude-opus-5-5`); `BUDGET_USD` caps a run's spend
-(default 5). A run cost $0.49 to $0.90 of tokens. `EVIDENCE=<dir>` keeps a
+(default 5). A run cost $0.49 to $0.99 of tokens. `EVIDENCE=<dir>` keeps a
 run's evidence apart from the one shown here. However a run ends, `run.sh`
 stops the recording and Mobium's daemons before it exits.
 
