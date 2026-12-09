@@ -67,9 +67,9 @@ emulator with Morpho Market.
 
    ```sh
    ffmpeg -i out/mobium-demo1-give-your-ai-agent-a-phone.mp4 -vf scale=1280:720 \
-     -c:v libx264 -preset slow -b:v 225k -pass 1 -an -f mp4 /dev/null
+     -c:v libx264 -preset slow -b:v 210k -pass 1 -an -f mp4 /dev/null
    ffmpeg -i out/mobium-demo1-give-your-ai-agent-a-phone.mp4 -vf scale=1280:720 \
-     -c:v libx264 -preset slow -b:v 225k -pass 2 -c:a aac -b:a 80k \
+     -c:v libx264 -preset slow -b:v 210k -pass 2 -c:a aac -b:a 80k \
      -movflags +faststart out/mobium-demo1-give-your-ai-agent-a-phone-720p.mp4
    ```
 
