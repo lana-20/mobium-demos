@@ -26,6 +26,19 @@ There was no sleep between the two taps. The second one waited for the
 slide to end, and the app's own stopwatch says so. The GIF shows that
 round on the left, then the same round with motion reduced on the right.
 
+## Watch the tutorial
+
+Three minutes, narrated: a tap that waits for a slide, one switch on both
+platforms, an agent that finds which animation honors it, Mobium's Java
+client checking the agent's claim, and what never holds still, refused.
+
+[![Demo 4 as a video tutorial](video/tutorial.png)](https://github.com/lana-20/mobium-demos/releases/download/demo4-video/mobium-demo4-reduce-motion.mp4)
+
+The [release](https://github.com/lana-20/mobium-demos/releases/tag/demo4-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## One switch, both platforms
 
 Both platforms let a person ask for less motion: Android's three animation
