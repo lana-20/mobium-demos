@@ -8,4 +8,4 @@ Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 4 s.
 
 ## The agent's answer
 
-Ana Ruiz's message gives the order number as **MS-218785**. It says the order has shipped and should arrive Thursday.
+The order number in Ana Ruiz's message is **MS-218785**. Her message says the order has shipped and should arrive Thursday.

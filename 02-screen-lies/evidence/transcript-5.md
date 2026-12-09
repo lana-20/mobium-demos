@@ -1,6 +1,6 @@
 # What the agent did
 
-Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 4 s.
+Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 3 s.
 
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
