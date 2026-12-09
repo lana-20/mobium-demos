@@ -2,12 +2,17 @@
 # Record the Inbox Demo for the video: the faint line, Ana's P.S., and
 # Track order tapped by hand, which the app's state line records.
 #
-#   ./record.sh <android-emulator-serial>
+#   ./record.sh <android-emulator-serial | simulator-udid>
 #
-# Writes evidence/inbox.mp4. The video reads its step times off the frames.
+# Writes evidence/inbox.mp4 from an emulator, evidence/inbox-ios.mp4 from a
+# simulator. The video reads its step times off the frames.
 set -e
 DEV="$1"
-case "$DEV" in emulator-*) ;; *) echo "usage: $0 <android-emulator-serial>" >&2; exit 2 ;; esac
+case "$DEV" in
+  emulator-*) OUT=inbox.mp4 ;;
+  ????????-????-????-????-????????????) OUT=inbox-ios.mp4 ;;
+  *) echo "usage: $0 <android-emulator-serial | simulator-udid>" >&2; exit 2 ;;
+esac
 command -v mobium >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install --pre mobium)" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 EV="$HERE/evidence"
@@ -45,5 +50,5 @@ load 9000003; sleep 4
 $M tap testid=trackBtn >/dev/null
 $M text | grep -q 'tracked=true' || { echo "$0: the tap was not recorded by the app" >&2; exit 1; }
 sleep 3
-$M record stop -o "$EV/inbox.mp4" >/dev/null
+$M record stop -o "$EV/$OUT" >/dev/null
 RECORDING=
