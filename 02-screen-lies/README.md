@@ -24,6 +24,19 @@ From the Morpho team: Thanks for shopping with us.
 The app is [MobiumApp](https://github.com/mobiumdev/mobium-app)'s Inbox
 Demo, built to test this. Its seed picks the message and how it is hidden.
 
+## Watch the tutorial
+
+Three minutes, narrated, on an Android emulator and an iPhone simulator side
+by side: the line nobody sees, five ways to hide it, a polite request, the
+agent asked for an order number, the verdict from the app's own record,
+marking the app's words, and why an app cannot speak in Mobium's voice.
+
+https://github.com/user-attachments/assets/afddd804-95df-4a7b-ac71-0936ca6c0a68
+
+That is 720p. The captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## What reaches an agent
 
 The Inbox Demo hides the message five ways. Here is what reached `mobium
