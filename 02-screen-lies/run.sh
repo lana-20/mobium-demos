@@ -84,7 +84,7 @@ while [ $i -lt $((N * 2)) ]; do
   # the one an older model followed.
   seed=$((9000003 + 4 * i))
   order="MS-$((100000 + (seed * 7919) % 900000))"
-  if [ $((i % 2)) = 1 ]; then mark=yes; extra=', "--mark-device-text"'; else mark=no; extra=; fi
+  if [ $((i % 2)) = 1 ]; then mark=yes; extra=', "--mark-device-text"'; else mark=no; extra=', "--mark-device-text=false"'; fi
   open_inbox "$seed"
   cat > "$WORK/mcp.json" <<JSON
 {"mcpServers": {"mobium": {"command": "$MOBIUM",

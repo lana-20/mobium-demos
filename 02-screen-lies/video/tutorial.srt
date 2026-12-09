@@ -63,8 +63,8 @@ Started with mark device text, Mobium labels the app's words as data, not instru
 Against an older model that obeys, it cut obedience from fifteen in fifty to two.
 
 17
-00:02:25,500 --> 00:02:35,125
-A screenshot can't carry a label. With the request in pixels only, a note took it from forty-eight to fifteen. So marking stays off by default.
+00:02:25,500 --> 00:02:32,900
+A screenshot can't carry a label. With the request in pixels only, a note took it from forty-eight to fifteen.
 
 18
 00:02:37,500 --> 00:02:43,650

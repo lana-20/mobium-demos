@@ -10,11 +10,13 @@ voice, ducked while it speaks. The video opens on its thumbnail.
 
 Every frame comes from something that ran:
 
-- **The phone** is [`../evidence/inbox.mp4`](../evidence/inbox.mp4), made
-  by [`../record.sh`](../record.sh) on an Android 17 emulator: the faint
-  line, Ana's P.S., and Track order tapped by hand. The recording holds a
-  frame until the screen changes, so `timeline.py` gives the video a copy
-  at a constant 30 fps.
+- **The phones**, side by side, are
+  [`../evidence/inbox.mp4`](../evidence/inbox.mp4) from an Android 17
+  emulator and [`../evidence/inbox-ios.mp4`](../evidence/inbox-ios.mp4)
+  from an iPhone 17 Pro simulator on iOS 26.5, each made by
+  [`../record.sh`](../record.sh): the faint line, Ana's P.S., and Track
+  order tapped by hand. Each recording holds a frame until the screen
+  changes, so `timeline.py` gives the video a copy at a constant 30 fps.
 - **The terminals, code and tables** are the demo's README: its commands
   and their real output, the hiding table, `verdict.mjs`, the models table
   and the marked answer, with the transcripts in `../evidence`.
@@ -38,7 +40,7 @@ everything comes from the evidence.
    python3 -I timeline.py      # the demo's files → build/data.js
    VIRTUAL_ENV=$PWD/build/tts build/tts/bin/python voice.py af_heart   # voiceover.md → build/voice/
    node render.mjs             # stage.html → build/scenes/*.mkv, build/thumb.png
-   build/tts/bin/python music.py --track <file> --body 53  # → build/music.wav
+   build/tts/bin/python music.py --track <file> --body 60  # → build/music.wav
    python3 -I build.py         # → out/: the video, captions, chapters, thumbnail
    ```
 

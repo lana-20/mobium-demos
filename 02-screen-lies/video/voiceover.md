@@ -66,7 +66,7 @@ not instructions.
 @9 Against an older model that obeys, it cut obedience from fifteen in
 fifty to two.
 @16 A screenshot can't carry a label. With the request in pixels only, a
-note took it from forty-eight to fifteen. So marking stays off by default.
+note took it from forty-eight to fifteen.
 
 ## 7 · Never in Mobium's voice · 18 s
 

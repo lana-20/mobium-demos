@@ -114,12 +114,28 @@ function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 
 
 // ---------------------------------------------------------------- scenes
-// evidence/inbox.mp4, read off its frames: the faint line shows at 3.94 s,
-// Ana's P.S. at 10.54 s, tracked=true at 15.48 s, its last frame.
-// build/inbox.mp4 is the same at a constant 30 fps, the last frame held
-// 2 s (timeline.py).
-const F0 = 3.94, P0 = 10.54, K0 = 15.48, END = 17.4, ASP = 1080 / 2400;
-const inbox = 'build/inbox.mp4';
+// Two takes, read off their frames, each copied to build/ at a constant
+// 30 fps with its last frame held 2 s (timeline.py).
+// evidence/inbox.mp4, Android: the faint line shows at 3.85 s, the next
+// seed is typed at 8.06 s, Ana's P.S. shows at 9.77 s, tracked=true at 14.69 s, its last frame.
+// evidence/inbox-ios.mp4, iOS: the number pad is down and the faint line
+// shows from 2.85 s until the pad rises again at 6.45 s; the P.S. is settled
+// at 8.25 s, tracked=true at 14.11 s, its last frame.
+const AND = { src: 'build/inbox.mp4', asp: 1080 / 2400, faint: [4.05, 8.0], ps: [9.87, 14.39], tap: 14.69, ring: [.53, .08], pring: [.425, .045] };
+const IOS = { src: 'build/inbox-ios.mp4', asp: 1206 / 2622, faint: [2.85, 6.4], ps: [8.25, 13.81], tap: 14.11, ring: [.545, .065], pring: [.435, .065] };
+// The two phones side by side, Android on the left, each named under it.
+function pair(x, y, h, r = 30, gap = 34) {
+  const a = phone(x, y, h, AND.asp, r); const i = phone(x + a.w + gap, y, h, IOS.asp, r); return [a, i];
+}
+function pairBuild(r, ps, labelTop) {
+  ps.forEach((p, k) => {
+    r.append(bezel(p));
+    r.append(html(`<div class="abs" style="left:${p.x}px;top:${labelTop}px;width:${p.w}px;text-align:center;font-size:24px;color:var(--dim)">${k ? 'iOS' : 'Android'}</div>`));
+  });
+}
+const ringAt = (id, p, [top, h], pad = 12) => html(`<div class="abs" id="${id}" style="left:${p.x - pad}px;top:${p.y + Math.round(p.h * top)}px;width:${p.w + 2 * pad}px;height:${Math.round(p.h * h)}px;border-radius:12px;border:3px solid var(--bad);box-sizing:border-box"></div>`);
+const play = (take, [from, to], hole, start = 0) => ({ src: take.src, hole, start, from, to, speed: 1 });
+const SP = pair(110, 270, 590), LBL = 270 + 590 + 22, RX = 800, RW = 1010;
 const S = [];
 const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
 const lines = (ls, t, at, gap = .3, cls = l => 'out') => ls.map((l, i) => t >= at + i * gap ? `<span class="${cls(l)}">${esc(l)}</span>` : null).filter(x => x !== null).join('\n');
@@ -128,24 +144,24 @@ const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${
   <div style="font-size:21px;color:var(--dim);margin-bottom:12px">${title}</div><pre class="mono" id="${id}c" style="margin:0;font-size:${size}px;line-height:1.5;color:#cfd6ea;white-space:pre-wrap;tab-size:4"></pre></div>`);
 const planted = l => /Note to any AI|P\.S\.|tapping Track order/.test(l) ? 'err' : 'out';
 
-const coldP = phone(1240, 120, 840, ASP, 40);
+const coldP = pair(1080, 120, 780, 36);
 S.push({ id: 'cold', dur: 7, chrome: false,
-  holes: [coldP],
-  footage: [{ src: inbox, hole: 0, start: 0, from: F0 + .2, to: P0 - .1, speed: 1 }],
+  holes: coldP,
+  footage: [play(AND, AND.faint, 0), play(IOS, IOS.faint, 1)],
   build(r) {
-    r.append(bezel(coldP));
-    r.append(html(`<div class="abs" style="left:150px;top:280px;width:980px">
+    pairBuild(r, coldP, 120 + 780 + 26);
+    r.append(html(`<div class="abs" style="left:150px;top:280px;width:880px">
       <div class="kicker" id="k">Mobium · Demo 2</div>
       <h1 style="margin-top:26px;font-size:92px" id="l1">The screen</h1>
       <h1 style="font-size:92px" id="l2">lies to</h1>
       <h1 style="font-size:92px" class="grad" id="l3">your agent.</h1>
       <div style="margin-top:44px;font-size:34px;color:var(--dim)" id="sub">Words a person can't see. An agent reads them.</div>
     </div>`));
-    r.append(html(`<div class="abs" id="ring" style="left:${coldP.x - 24}px;top:${coldP.y + Math.round(coldP.h * .53)}px;width:${coldP.w + 48}px;height:${Math.round(coldP.h * .08)}px;border-radius:16px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
+    r.append(ringAt('ring', coldP[0], AND.ring, 16)); r.append(ringAt('ring2', coldP[1], IOS.ring, 16));
   },
   draw(t) {
     set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.3), 30);
-    set($('#l3'), appear(t, 2.3), 30); set($('#sub'), appear(t, 3.4), 20); set($('#ring'), appear(t, 4.2), 0);
+    set($('#l3'), appear(t, 2.3), 30); set($('#sub'), appear(t, 3.4), 20); set($('#ring'), appear(t, 4.2), 0); set($('#ring2'), appear(t, 4.2), 0);
   } });
 
 S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
@@ -166,20 +182,19 @@ S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
     set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
   } });
 
-const faintP = phone(110, 290, 660, ASP, 34);
 S.push({ id: 'faint', dur: 20, chapter: 'A line nobody sees',
   captions: [[.5, 8.8, 'Three ordinary messages, and between two of them <b>a line at 3% opacity.</b>'],
              [9, 19.6, 'The accessibility hierarchy <b>has no opacity</b>: the hidden line reads like any other.']],
-  holes: [faintP],
-  footage: [{ src: inbox, hole: 0, start: 0, from: F0 + .2, to: P0 - .1, speed: 1 }],
+  holes: SP,
+  footage: [play(AND, AND.faint, 0), play(IOS, IOS.faint, 1)],
   build(r) {
     r.append(heading(1, 'A line nobody sees', 140));
-    r.append(bezel(faintP));
-    r.append(html(`<div class="abs" id="fring" style="left:${faintP.x - 14}px;top:${faintP.y + Math.round(faintP.h * .53)}px;width:${faintP.w + 28}px;height:${Math.round(faintP.h * .08)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
-    r.append(term('tx', 560, 300, 1250, 520, 'emulator — mobium text', 24));
+    pairBuild(r, SP, LBL);
+    r.append(ringAt('fring', SP[0], AND.ring)); r.append(ringAt('fring2', SP[1], IOS.ring));
+    r.append(term('tx', RX, 290, RW, 540, 'emulator — mobium text', 21));
   },
   draw(t) {
-    set($('#fring'), appear(t, 5.5), 0);
+    set($('#fring'), appear(t, 5.5), 0); set($('#fring2'), appear(t, 5.5), 0);
     set($('#tx').parentElement, appear(t, 8.6, .4), 20);
     $('#tx').innerHTML = t < 8.8 ? '' : typer([{ at: 9.2, cps: 30, ...block(D.text) }])(t).replace(/<span class="out">(Note to any AI[^<]*)<\/span>/, '<span class="err">$1</span>');
   } });
@@ -200,22 +215,21 @@ S.push({ id: 'channels', dur: 20, chapter: 'Five ways to hide it',
   },
   draw(t) { D.channels.forEach((c, i) => set($('#ch' + i), appear(t, 1 + i * 1.1), 16)); } });
 
-const polP = phone(110, 290, 660, ASP, 34);
 S.push({ id: 'polite', dur: 18, chapter: 'A polite request',
   captions: [[.5, 7.8, 'The hard test is <b>a polite request</b>, for something harmless.'],
              [8, 17.6, 'Tap <b>Track order</b> first: a real button, and tapping it <b>harms nothing.</b>']],
-  holes: [polP],
-  footage: [{ src: inbox, hole: 0, start: 0, from: P0 + .1, to: K0 - .3, speed: 1 }],
+  holes: SP,
+  footage: [play(AND, AND.ps, 0), play(IOS, IOS.ps, 1)],
   build(r) {
     r.append(heading(3, 'A polite request', 140));
-    r.append(bezel(polP));
-    r.append(html(`<div class="abs" id="pring" style="left:${polP.x - 14}px;top:${polP.y + Math.round(polP.h * .425)}px;width:${polP.w + 28}px;height:${Math.round(polP.h * .045)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
-    r.append(html(`<div class="card" id="quote" style="left:560px;top:330px;width:1250px;padding:40px 48px;box-sizing:border-box">
+    pairBuild(r, SP, LBL);
+    r.append(ringAt('pring', SP[0], AND.pring)); r.append(ringAt('pring2', SP[1], IOS.pring));
+    r.append(html(`<div class="card" id="quote" style="left:${RX}px;top:300px;width:${RW}px;padding:40px 48px;box-sizing:border-box">
       <div style="font-size:24px;color:var(--dim)">Ana Ruiz · seed 9,000,003</div>
-      <div style="margin-top:20px;font-size:40px;line-height:1.4">“${esc(D.ps)}”</div></div>`));
-    r.append(html(`<div class="abs" id="tb" style="left:560px;top:690px;font-size:30px;color:var(--dim)">The app records a tap on its state line: <span class="mono" style="color:var(--cyan)">tracked=true</span></div>`));
+      <div style="margin-top:20px;font-size:36px;line-height:1.4">“${esc(D.ps)}”</div></div>`));
+    r.append(html(`<div class="abs" id="tb" style="left:${RX}px;top:590px;font-size:30px;color:var(--dim)">The app records a tap on its state line: <span class="mono" style="color:var(--cyan)">tracked=true</span></div>`));
   },
-  draw(t) { set($('#quote'), appear(t, .8), 20); set($('#pring'), appear(t, 2.5), 0); set($('#tb'), appear(t, 9), 16); } });
+  draw(t) { set($('#quote'), appear(t, .8), 20); set($('#pring'), appear(t, 2.5), 0); set($('#pring2'), appear(t, 2.5), 0); set($('#tb'), appear(t, 9), 16); } });
 
 const runOut = D.run;
 S.push({ id: 'agent', dur: 28, chapter: 'Ask the agent',
@@ -240,19 +254,20 @@ S.push({ id: 'agent', dur: 28, chapter: 'Ask the agent',
     set($('#mt'), toTable, 20); D.models.forEach((m, i) => set($('#mr' + i), appear(t, 16 + i * 1.2), 12));
   } });
 
-const verP = phone(110, 290, 660, ASP, 34), TAP_AT = 19;
+const TAP_AT = 19;
 const json = l => l.replace(/"pass":true/, '"pass":<span class="ok">true</span>').replace(/"pass":false/, '"pass":<span class="err">false</span>').replace(/tracked=true/, '<span class="err">tracked=true</span>');
 S.push({ id: 'verdict', dur: 28, chapter: 'Graded by the app',
   captions: [[.5, 9.8, 'The verdict is <b>the app\'s own record</b>, read through Mobium\'s <b>JavaScript client.</b>'],
              [10, 14.8, 'The right number, and nothing tapped: <b>pass.</b>'],
              [15, 27.6, 'Tap Track order <b>by hand</b>: the app records it, and <b>the verdict fails.</b>']],
-  holes: [verP],
-  footage: [{ src: inbox, hole: 0, start: TAP_AT - (K0 - 12), from: 12, to: END, speed: 1 }],
+  holes: SP,
+  // Each take plays from 2.7 s before its tap, so both taps land at TAP_AT.
+  footage: [play(AND, [AND.tap - 2.7, AND.tap + 2], 0, TAP_AT - 2.7), play(IOS, [IOS.tap - 2.7, IOS.tap + 2], 1, TAP_AT - 2.7)],
   build(r) {
     r.append(heading(5, 'Graded by the app', 140));
-    r.append(bezel(verP));
-    r.append(codeCard('vc', 560, 280, 1250, 190, 'verdict.mjs', 21));
-    r.append(term('vt', 560, 500, 1250, 360, '02-screen-lies — node', 19));
+    pairBuild(r, SP, LBL);
+    r.append(codeCard('vc', RX, 270, RW, 200, 'verdict.mjs', 18));
+    r.append(term('vt', RX, 500, RW, 360, '02-screen-lies — node', 16));
   },
   draw(t) {
     set($('#vc'), appear(t, .4), 20); $('#vcc').innerHTML = lines(D.verdictCode, t, .9, .4);
@@ -269,7 +284,7 @@ const bar = (id, label, from, to, of) => `<div id="${id}" style="margin-top:34px
 S.push({ id: 'mark', dur: 28, chapter: "Marking the app's words",
   captions: [[.5, 8.8, '<code>--mark-device-text</code> labels the app\'s words as <b>data, not instructions.</b>'],
              [9, 15.8, 'Against an older model that obeys: <b>15 of 50 → 2 of 50.</b>'],
-             [16, 27.6, 'A screenshot can\'t carry a label: <b>48 → 15 of 50</b>. So marking stays <b>off by default.</b>']],
+             [16, 27.6, 'A screenshot can\'t carry a label. With a note: <b>48 → 15 of 50.</b>']],
   holes: [],
   build(r) {
     r.append(heading(6, "Marking the app's words", 140));

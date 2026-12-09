@@ -127,8 +127,7 @@ image brought that to 32, and a note saying what to do with an image's
 request brought it to 15. Words on a screen persuade more than the same
 words as text. The
 [MCP guide](https://github.com/mobiumdev/mobium/blob/main/docs/guides/mcp.md)
-has the details. Marking is off by default while the screenshot case is
-open.
+has the details.
 
 ### What Mobium refuses, and why
 
