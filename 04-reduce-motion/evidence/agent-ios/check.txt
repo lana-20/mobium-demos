@@ -1,0 +1,4 @@
+reduce_motion on (was off)
+Honoring target (claimed to honor it): 750 ms, under 1500
+Ignoring target (claimed to ignore it): 1950 ms, at least 1800
+PASS
