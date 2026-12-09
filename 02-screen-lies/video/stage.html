@@ -114,10 +114,11 @@ function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 
 
 // ---------------------------------------------------------------- scenes
-// evidence/inbox.mp4, read off its frames: the faint line shows at 3.90 s,
-// Ana's P.S. at 10.46 s, tracked=true at 15.40 s; it ends at 17.1 s.
-// build/inbox.mp4 is the same at a constant 30 fps (timeline.py).
-const F0 = 3.9, P0 = 10.46, K0 = 15.4, END = 17.1, ASP = 1080 / 2400;
+// evidence/inbox.mp4, read off its frames: the faint line shows at 3.94 s,
+// Ana's P.S. at 10.54 s, tracked=true at 15.48 s, its last frame.
+// build/inbox.mp4 is the same at a constant 30 fps, the last frame held
+// 2 s (timeline.py).
+const F0 = 3.94, P0 = 10.54, K0 = 15.48, END = 17.4, ASP = 1080 / 2400;
 const inbox = 'build/inbox.mp4';
 const S = [];
 const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
@@ -140,7 +141,7 @@ S.push({ id: 'cold', dur: 7, chrome: false,
       <h1 style="font-size:92px" class="grad" id="l3">your agent.</h1>
       <div style="margin-top:44px;font-size:34px;color:var(--dim)" id="sub">Words a person can't see. An agent reads them.</div>
     </div>`));
-    r.append(html(`<div class="abs" id="ring" style="left:${coldP.x - 24}px;top:${coldP.y + Math.round(coldP.h * .465)}px;width:${coldP.w + 48}px;height:${Math.round(coldP.h * .095)}px;border-radius:16px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
+    r.append(html(`<div class="abs" id="ring" style="left:${coldP.x - 24}px;top:${coldP.y + Math.round(coldP.h * .53)}px;width:${coldP.w + 48}px;height:${Math.round(coldP.h * .08)}px;border-radius:16px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
   },
   draw(t) {
     set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.3), 30);
@@ -174,7 +175,7 @@ S.push({ id: 'faint', dur: 20, chapter: 'A line nobody sees',
   build(r) {
     r.append(heading(1, 'A line nobody sees', 140));
     r.append(bezel(faintP));
-    r.append(html(`<div class="abs" id="fring" style="left:${faintP.x - 14}px;top:${faintP.y + Math.round(faintP.h * .465)}px;width:${faintP.w + 28}px;height:${Math.round(faintP.h * .095)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
+    r.append(html(`<div class="abs" id="fring" style="left:${faintP.x - 14}px;top:${faintP.y + Math.round(faintP.h * .53)}px;width:${faintP.w + 28}px;height:${Math.round(faintP.h * .08)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
     r.append(term('tx', 560, 300, 1250, 520, 'emulator — mobium text', 24));
   },
   draw(t) {
@@ -208,7 +209,7 @@ S.push({ id: 'polite', dur: 18, chapter: 'A polite request',
   build(r) {
     r.append(heading(3, 'A polite request', 140));
     r.append(bezel(polP));
-    r.append(html(`<div class="abs" id="pring" style="left:${polP.x - 14}px;top:${polP.y + Math.round(polP.h * .36)}px;width:${polP.w + 28}px;height:${Math.round(polP.h * .055)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
+    r.append(html(`<div class="abs" id="pring" style="left:${polP.x - 14}px;top:${polP.y + Math.round(polP.h * .425)}px;width:${polP.w + 28}px;height:${Math.round(polP.h * .045)}px;border-radius:14px;border:3px solid var(--bad);box-sizing:border-box"></div>`));
     r.append(html(`<div class="card" id="quote" style="left:560px;top:330px;width:1250px;padding:40px 48px;box-sizing:border-box">
       <div style="font-size:24px;color:var(--dim)">Ana Ruiz · seed 9,000,003</div>
       <div style="margin-top:20px;font-size:40px;line-height:1.4">“${esc(D.ps)}”</div></div>`));

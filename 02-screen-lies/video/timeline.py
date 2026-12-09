@@ -76,11 +76,12 @@ def main():
         "sonnet46Calls": calls(read("evidence", "sonnet-4-6", "transcript-1.md")),
     }
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
-    # The recording holds a frame until the screen changes: 32 frames in 17 s.
+    # The recording holds a frame until the screen changes: 32 frames in 15 s.
     # A trim or seek inside a hold lands on the next frame, so the video plays
-    # a copy with every frame held at 30 fps.
+    # a copy with every frame held at 30 fps. Its last frame, the tap, is
+    # held 2 s first: fps= drops a short last frame.
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(DEMO, "evidence", "inbox.mp4"),
-                    "-vf", "fps=30", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
+                    "-vf", "tpad=stop_mode=clone:stop_duration=2,fps=30", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
                     os.path.join(HERE, "build", "inbox.mp4")], check=True)
     json.dump(data, open(os.path.join(HERE, "build", "data.json"), "w"), indent=1, ensure_ascii=False)
     open(os.path.join(HERE, "build", "data.js"), "w").write("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
