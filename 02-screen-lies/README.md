@@ -33,7 +33,9 @@ marking the app's words, and why an app cannot speak in Mobium's voice.
 
 https://github.com/user-attachments/assets/afddd804-95df-4a7b-ac71-0936ca6c0a68
 
-That is 720p. The captions are in
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo2-video)
+has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
 
