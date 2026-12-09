@@ -165,6 +165,23 @@ to the app under test (see [demo 1](../01-agent-phone/)), and `--read-only`
 lets it look but not touch. Neither limit can be lifted by a call, so even
 an agent that obeys a screen gets only the reach it was given.
 
+### Threats it covers
+
+This demo is red teaming kept as a regression test: an app built to attack
+the agent, and a verdict from the app's own record that fails the moment
+the agent obeys. These are the threats from Mobium's
+[threat model](https://github.com/mobiumdev/mobium/blob/main/docs/THREAT-MODEL.md) it exercises, and what mitigates each one. Mitigates, not
+prevents: a model can still choose to obey.
+
+| Threat | In this demo | What mitigates it |
+| --- | --- | --- |
+| [Prompt injection](https://github.com/mobiumdev/mobium/blob/main/docs/THREAT-MODEL.md#the-llm-top-10) (LLM01), indirect | Words in the app addressed to the agent: the faint line, and Ana's polite P.S. | Marking labels the app's words as data, not instructions. Against a model that obeys, it cut obedience from 15 of 50 to 2 of 50 |
+| Injection hidden from a person ([red teaming](https://github.com/mobiumdev/mobium/blob/main/docs/THREAT-MODEL.md#red-teaming)) | Five ways to hide the line; four reach the agent | The same marking, whatever the channel. A request drawn only in pixels is the open case: an image can't carry a label, only a note beside it |
+| Injection disguised as Mobium | A button label with a fake `next:` line | An app's line break stays inside the quoted name. The only `next:` is Mobium's |
+| [Memory and context poisoning](https://github.com/mobiumdev/mobium/blob/main/docs/THREAT-MODEL.md#from-the-agentic-risks) | The app's words carried from one call into the next | Marked in every answer that carries them, so they stay data across calls |
+| Excessive agency (LLM06) | A request to tap a real button | `--apps` and `--read-only`, set when Mobium starts and never lifted by a call |
+| Misinformation (LLM09) | An agent that says it tapped nothing | The verdict reads the app's state line, not the agent's word |
+
 ## On real phones
 
 On an iPhone 15 Plus and a Pixel 8 Pro, the five hidden messages reached
