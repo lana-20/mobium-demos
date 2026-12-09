@@ -274,4 +274,5 @@ from its main branch, on an Android 17 emulator and an iOS 27.0 simulator;
 the agent and the Go tests ran on v0.2.0-rc2, on the same emulator and an
 iOS 26.5 simulator.
 
-Previous: **[1. Give your AI agent a phone](../01-agent-phone/)**.
+Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**. Next:
+**[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**.

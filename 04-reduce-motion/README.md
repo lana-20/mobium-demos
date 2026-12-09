@@ -15,14 +15,30 @@ Replay the tap arrived:
 
 ```
 $ mobium tap 'label=Replay Honoring'
+tapped label=Replay Honoring at (540, 935)
 $ mobium tap 'label=Honoring target'
+tapped label=Honoring target at (316, 1092)
 $ mobium text testid=honoringResult
-Honoring: tapped 2600ms after replay
+Honoring: tapped 2567ms after replay
 ```
 
 There was no sleep between the two taps. The second one waited for the
 slide to end, and the app's own stopwatch says so. The GIF shows that
 round on the left, then the same round with motion reduced on the right.
+
+## Watch the tutorial
+
+Three minutes, narrated: a tap that waits for a slide, one switch on both
+platforms, an agent that finds which animation honors it, Mobium's Java
+client checking the agent's claim, and what never holds still, refused.
+
+https://github.com/user-attachments/assets/0348258e-508f-4560-862e-13b77e4d64ec
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo4-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
 
 ## One switch, both platforms
 
@@ -36,40 +52,105 @@ $ mobium accessibility reduce_motion on
 reduce_motion on (was off) — put back when the session ends
 ```
 
-On Android this set all three scales to 0, which `adb shell settings get
-global` confirmed. The Motion Demo has two targets: one honors the setting,
-and a control slides in whatever it says. [`run.sh`](run.sh) taps each of
-them five times per condition, from a fresh launch each time, and puts the
-device's setting back however it ends:
+On Android this sets all three scales to 0. The Motion Demo has two
+targets: one honors the setting, and a control slides in whatever it says.
+[`run.sh`](run.sh) taps each of them five times per condition, from a fresh
+launch each time, and puts the device's setting back however it ends:
 
 | Device | reduce_motion | Honoring target | Control | The honoring step, wall clock |
 | --- | --- | --- | --- | --- |
-| Android 17 emulator | off | 2600 ms | 2599 ms | 4.6 s |
-| | **on** | **617 ms** | 2599 ms | **2.6 s** |
-| iOS 27 simulator | off | 2100 ms | 2050 ms | 2.8 s |
-| | **on** | **527 ms** | 2033 ms | **1.2 s** |
+| Android 17 emulator | off | 2600 ms | 2584 ms | 4.5 s |
+| | **on** | **666 ms** | 2584 ms | **2.7 s** |
+| iPhone 17 Pro simulator, iOS 26.5 | off | 2000 ms | 2033 ms | 2.7 s |
+| | **on** | **650 ms** | 2016 ms | **1.4 s** |
 
 Medians of five. Every value is in [`evidence/`](evidence/). The control
 didn't move, which is the point of having it: what changed was the app's
-animation, not the device or Mobium. On Android one honoring tap took
-1,168 ms with motion reduced. Mobium's check that a target is still can
-finish at either of two moments, so a reduced tap lands near 0.25 s or
-near 1.1 s.
+animation, not the device or Mobium.
 
-The same switch works from every client. In Python, for one session:
+## Two layers: an agent explores, Java decides
 
-```python
-with start(device=device, app="dev.mobium.mobiumapp") as d:
-    d.accessibility("reduce_motion", "on")
-    d.scroll_to("label=Motion Demo")
-    d.tap("label=Motion Demo")
-    d.tap("label=Replay Honoring")
-    d.tap("label=Honoring target")
-    print(d.text("testid=honoringResult"))    # Honoring: tapped 1283ms after replay
+Knowing which animations honor the setting is a question you ask once. An
+agent can answer it. [`agent.sh`](agent.sh) gives Claude Code the
+`mobile-check` skill and no tool but the `mobium` command, held to
+MobiumApp, and asks:
+
+> Find out which target honors the system's reduce-motion setting and which
+> ignores it, by turning the setting on and timing taps, not by reading the
+> app's labels or notes. Leave reduce_motion as you found it.
+
+On the Android emulator it took 10 commands and 41 seconds. It turned the
+setting on, replayed each target and timed the tap with `time`, ran the pair
+again in the other order, and turned the setting off to see the honoring
+target slow down again. Then it put the setting back and read it to make
+sure:
+
+```
+| Reduce motion | Target | Tap time |
+|---|---|---|
+| on | Honoring target | 0.27 s, then 0.87 s |
+| on | Ignoring target | 2.58 s, then 2.60 s |
+| off | Honoring target | 2.47 s |
+
+honors: Honoring target
+ignores: Ignoring target
 ```
 
-After [`fast.py`](fast.py) ended, `reduce_motion` read `off` again. Mobium
-had put it back.
+On the simulator it took 7 commands and 55 seconds, and ran both conditions
+twice. The full transcripts are in
+[`evidence/agent-android/`](evidence/agent-android/transcript.md) and
+[`evidence/agent-ios/`](evidence/agent-ios/transcript.md).
+
+An agent's account is a claim. It can time the wrong thing, or say it put a
+setting back when it didn't. So the claim goes to a check that runs the same
+way every time: [`MotionCheck.java`](MotionCheck.java), through Mobium's
+Java client. It turns motion off, taps each target after its Replay, and
+reads the app's own stopwatch:
+
+```java
+try (Mobium d = b.start()) {
+    String was = d.accessibility("reduce_motion");
+    System.out.println("reduce_motion " + d.setAccessibility("reduce_motion", "on") + " (was " + was + ")");
+    d.scrollTo("label=Motion Demo");
+    d.tap("label=Motion Demo");
+    d.waitFor("testid=reduceMotion");
+    int h = tapAfterReplay(d, honors), i = tapAfterReplay(d, ignores);
+    boolean hOk = h >= 0 && h < HONORS_MS, iOk = i >= IGNORES_MS;
+    ...
+    pass = hOk && iOk;
+}
+```
+
+The target claimed to honor the setting must land within 1.5 s of its
+Replay, and the one claimed to ignore it must still take 1.8 s or more:
+
+```
+$ java -cp $JAR MotionCheck.java emulator-5554 "Honoring target" "Ignoring target"
+reduce_motion on (was off)
+Honoring target (claimed to honor it): 251 ms, under 1500
+Ignoring target (claimed to ignore it): 2583 ms, at least 1800
+PASS
+```
+
+A pass only counts if a fail was possible. `agent.sh` runs the check again
+with the claim swapped, and it fails:
+
+```
+$ java -cp $JAR MotionCheck.java emulator-5554 "Ignoring target" "Honoring target"
+reduce_motion on (was off)
+Ignoring target (claimed to honor it): 2549 ms, NOT under 1500
+Honoring target (claimed to ignore it): 251 ms, NOT at least 1800
+FAIL
+```
+
+The simulator gave the same verdicts: 750 ms and 1950 ms, PASS; swapped,
+FAIL. Both runs also read reduce_motion before and after the agent:
+`off` both times.
+
+The check has one rule worth copying. The app redraws its result line a
+moment after the tap returns, so the check waits for the line to say when,
+`waitFor(result, WaitFor.text("ms after replay"))`, rather than reading it
+once.
 
 ## Your app has to honor it
 
@@ -90,7 +171,7 @@ confetti. Each piece can be found, but none of them stops moving:
 
 ```
 $ mobium tap testid=confetti37
-error: testid=confetti37 failed check stable: it is still moving after 5s — it was at [326,957][347,990] and is now at [319,1283][340,1316] — something on this screen animates continuously, so act on it with app_tap x/y if that is expected
+error: testid=confetti37 failed check stable: it is still moving after 5s — it was at [512,1415][533,1448] and is now at [498,1834][519,1868] — something on this screen animates continuously, so act on it with app_tap x/y if that is expected
 ```
 
 Tapping it anyway would mean tapping where it was, which is no longer where
@@ -101,7 +182,8 @@ at all.
 
 ## On real phones
 
-The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five:
+The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five,
+run on 2026-12-01:
 
 | Device | reduce_motion | Honoring target | Control | The honoring step, wall clock |
 | --- | --- | --- | --- | --- |
@@ -115,27 +197,41 @@ a change. Each phone's settings were read before and compared after, and
 matched. See [`evidence/iphone.md`](evidence/iphone.md) and
 [`evidence/android-phone.md`](evidence/android-phone.md).
 
-Running this on a phone found one more trap, in this script. It stopped its
-daemon, and then its exit trap put the setting back with one more command.
-That command started a new daemon, which changed the Pixel's
-`animator_duration_scale` from unset to 1.0 and then held the setting until
-its idle timeout. The trap now stops the daemon last, and Mobium's session
-end leaves the value unset, as it found it.
-
 ## Run it yourself
 
-You need Mobium and MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
-Android emulator or an iOS simulator, ffmpeg for the GIF, and Python with
-Mobium's client for `fast.py`. The scripts change a device-wide setting
-and always put it back, on a phone as well.
+You need an Android emulator or an iOS simulator with MobiumApp
+([its release](https://github.com/mobiumdev/mobium-app/releases) has both
+builds), Java 17 or later, Claude Code for the agent, and ffmpeg for the
+recordings. Mobium comes from pip, and brings the CLI and the skill. The
+Java client isn't on Maven Central yet, so it is built from the same
+release:
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium
+
+git clone --depth 1 --branch v0.2.0-rc2 https://github.com/mobiumdev/mobium.git
+(cd mobium/clients/java && ./mvnw -q install -DskipTests)    # into ~/.m2
+JAR=~/.m2/repository/dev/mobium/mobium/0.1.0-SNAPSHOT/mobium-0.1.0-SNAPSHOT.jar
+
 ./run.sh emulator-5554 5        # the table, Android
 ./run.sh <simulator-udid> 5     # the table, iOS
-./run.sh <phone-id> 5           # the table, on a phone
+./agent.sh emulator-5554        # the agent, then MotionCheck.java on its claim
+./agent.sh <simulator-udid>
 ./record.sh emulator-5554       # the GIF
-python3 fast.py emulator-5554
 ```
 
-Previous: **[3. One test, two platforms](../03-two-platforms/)**.
+The scripts change a device-wide setting and always put it back. `MODEL`
+picks the agent's model (default `claude-opus-5-5`), and `BUDGET_USD` caps
+its spend (default 5; each run above cost about $0.27). `MotionCheck.java`
+runs on its own too:
+
+```sh
+java -cp $JAR MotionCheck.java emulator-5554 "Honoring target" "Ignoring target"
+```
+
+The runs above were on 2026-12-09 with Mobium v0.2.0-rc2 and MobiumApp
+v1.0.0.
+
+Previous: **[3. One test, two platforms](../03-two-platforms/)**. Next:
+**[5. Skip the setup with a deep link](../05-deep-link-setup/)**.
