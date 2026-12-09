@@ -35,7 +35,7 @@ Three minutes, narrated: one store written twice, one test file, both
 platforms at once, one locator vocabulary, an agent with the CLI checked
 from Go, and an ambiguous locator refused.
 
-https://github.com/user-attachments/assets/92fe102a-6812-440b-95ef-c04784bd8bce
+https://github.com/user-attachments/assets/81df107d-e6bd-41f1-a560-49259c4d079d
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo3-video)
