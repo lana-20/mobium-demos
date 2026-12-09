@@ -119,7 +119,9 @@ def main():
     # YouTube reads chapters from the description: the first at 0:00.
     lines = ["0:00 Intro"] + [f"{int(t // 60)}:{int(t % 60):02} {c}" for t, c in chapters]
     open(os.path.join(OUT, "chapters.txt"), "w").write("\n".join(lines) + "\n")
-    ff("-i", os.path.join(B, "thumb.png"), "-vf", "scale=1280:720:flags=lanczos", os.path.join(OUT, f"{NAME}-thumbnail.png"))
+    # The thumbnail is the video's frame 0, the poster scene.
+    ff("-i", os.path.join(OUT, f"{NAME}.mp4"), "-frames:v", "1", "-vf", "scale=1280:720:flags=lanczos",
+       os.path.join(OUT, f"{NAME}-thumbnail.png"))
     # The copies the demo's README shows, kept beside the sources. The video
     # itself is a release asset: GitHub will not show a file this size.
     for src, dst in [(f"{NAME}.srt", "tutorial.srt"), (f"{NAME}-thumbnail.png", "tutorial.png")]:

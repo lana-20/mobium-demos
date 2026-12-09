@@ -34,7 +34,7 @@ CHORDS = {
     "Em": ([55, 59, 62, 66], 40),      # Em9
 }
 # Each scene's chords, in order; a long scene takes several.
-PLAN = {"cold": ["Bm"], "intro": ["D"], "what": ["G"], "setup": ["D", "A"], "prompt": ["Em"],
+PLAN = {"poster": ["Bm"], "cold": ["Bm"], "intro": ["D"], "what": ["G"], "setup": ["D", "A"], "prompt": ["Em"],
         "shop": ["G", "D", "Bm", "A"], "verify": ["Em", "G"], "fence": ["Bm"], "devices": ["G", "A"], "outro": ["D"]}
 FADE = 3.0  # seconds each chord takes to give way to the next
 

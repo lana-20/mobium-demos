@@ -350,6 +350,9 @@ S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
   },
   draw() {} });
 
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
 // A scene whose narration needs more room (voice.py) runs slower by its
 // stretch: its drawing, captions and footage together.
 for (const s of S) {
@@ -394,7 +397,7 @@ window.draw = t => {
   c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
   if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
   const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
-  $('#cover').style.opacity = s.id === 'cold' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
 };
 </script>
 </body></html>
