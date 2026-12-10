@@ -1,0 +1,13 @@
+ok    label=More                         refused: matches 11 elements
+ok    testid=rowMore                     refused: matches 11 elements
+ok    class=android.widget.Button        refused: matches 24 elements
+ok    label=More within "Item 2"         the app got 'More: Item 2'
+ok    label=Delete within text=Item 5    the app got 'Delete: Item 5'
+ok    label=More within "Item 8"         0 found: Item 8 has no More
+ok    label=Delete,nth=3                 the app got 'Delete: Item 3'
+ok    label="Delete",nth=3               the app got 'Delete: Item 3'
+ok    text=Item                          12 titles: a part of every one
+ok    text="Item"                        0 found: the whole of none
+ok    xpath=//*[@text="Item 2"]          refused: unknown locator kind "xpath" (want text, label, testid, role, class or path)
+ok    label=More within "Item 25"        the app got 'More: Item 25'
+12 of 12 ok

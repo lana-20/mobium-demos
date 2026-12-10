@@ -1,0 +1,471 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel';
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence: record.sh on the Android emulator and the
+// iOS simulator. Their outcome line changes at D.times, read off the frames.
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px"></pre></div>`);
+const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+const lines = (ls, t, at, gap = .3, cls = l => 'out') => ls.map((l, i) => t >= at + i * gap ? `<span class="${cls(l)}">${esc(l)}</span>` : null).filter(x => x !== null).join('\n');
+const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:22px 28px;box-sizing:border-box;overflow:hidden">
+  <div style="font-size:21px;color:var(--dim);margin-bottom:12px">${title}</div><pre class="mono" id="${id}c" style="margin:0;font-size:${size}px;line-height:1.5;color:#cfd6ea;white-space:pre-wrap;tab-size:4"></pre></div>`);
+const label = (p, top, sub, id = '') => html(`<div class="abs" ${id ? `id="${id}"` : ''} style="left:${p.x - 40}px;top:${p.y + p.h + 22}px;width:${p.w + 80}px;text-align:center">
+  <div style="font-size:26px;font-weight:600">${top}</div>${sub ? `<div style="font-size:20px;color:var(--dim);margin-top:4px">${sub}</div>` : ''}</div>`);
+const chipAt = (id, p, text) => html(`<div class="abs chip" id="${id}" style="left:${p.x + p.w / 2}px;top:${p.y - 54}px;transform:translateX(-50%);font-size:20px;white-space:nowrap">${text}</div>`);
+const color = h => h.replace(/<span class="out">(error:[^<]*)<\/span>/g, '<span class="err">$1</span>');
+
+const ASP = 1080 / 2400, ISP = 1206 / 2622;
+const vid = { a: '../evidence/android/table.mp4', i: '../evidence/simulator/table.mp4' };
+const TA = D.times.android, TI = D.times.simulator;
+
+// Answers, colored by what they mean: refused (amber), the first match
+// taken quietly or the wrong row (red), the row asked for (green), nothing
+// found (dim).
+const tone = v => /^refused|^error/.test(v) ? '#ffd27a' : /Item [19]$|Item 1;/.test(v) ? 'var(--bad)' : /Item \d+$/.test(v) ? 'var(--ok)' : /^0|not found|none|timeout|NoSuch/.test(v) ? 'var(--dim)' : '#cfd6ea';
+const ansSpan = v => `<span style="color:${tone(v)}">${esc(v)}</span>`;
+const short = o => o.split(';')[0].replace(/^error: /, 'refused: ');
+// A card of [code, answer…] rows; each row's id is <id>r<i>.
+function results(id, x, y, w, title, head, rows, size = 19) {
+  return html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;padding:16px 26px;box-sizing:border-box">
+    <div style="font-size:20px;color:var(--dim);margin-bottom:4px">${title}</div>
+    <table style="width:100%;border-spacing:0 9px;font-size:${size + 1}px">${head ? `<tr style="font-size:16px;color:var(--dim)">${head.map(h => `<td>${h}</td>`).join('')}</tr>` : ''}
+    ${rows.map((r, i) => `<tr id="${id}r${i}"><td class="mono" style="font-size:${size - 2}px;color:#cfd6ea;padding-right:18px">${esc(r[0])}</td>${r.slice(1).map(c => `<td style="white-space:nowrap">${ansSpan(c)}</td>`).join('')}</tr>`).join('')}</table></div>`);
+}
+const glow = (el, on) => { el.style.background = on ? 'rgba(1,203,221,.14)' : ''; };
+
+// The scorecard: web or phones, refuses or picks the first.
+const QUAD = { wr: 'Playwright<br>Vibium, by description', wp: 'Selenium <span class="mono" style="font-size:.8em">find_element</span><br>Vibium, exact locators', pp: 'Appium<br>Mobilewright', pr: 'Mobium' };
+function quadHTML(id, fill, w = 1100) {
+  const cell = k => fill.includes(k)
+    ? `<div id="${id}${k}" style="padding:26px;border-radius:18px;background:#121a30;border:2px solid ${k === 'pr' ? 'transparent;background:linear-gradient(#121a30,#121a30) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box' : 'var(--line)'};font-size:${w > 900 ? 32 : 26}px;line-height:1.35;${k === 'pr' ? 'font-weight:700' : ''}">${QUAD[k]}</div>`
+    : `<div id="${id}${k}" style="padding:26px;border-radius:18px;border:2px dashed var(--line);color:var(--dim);font-size:${w > 900 ? 32 : 26}px">${k === 'pr' ? '?' : '—'}</div>`;
+  return `<div style="width:${w}px;display:grid;grid-template-columns:150px 1fr 1fr;gap:16px;align-items:stretch">
+    <div></div><div class="kicker" style="text-align:center">refuses</div><div class="kicker" style="text-align:center">picks the first</div>
+    <div style="align-self:center;font-size:30px;color:var(--dim)">Web</div>${cell('wr')}${cell('wp')}
+    <div style="align-self:center;font-size:30px;color:var(--dim)">Phones</div>${cell('pr')}${cell('pp')}</div>`;
+}
+const quadOverlay = (id, fill) => html(`<div class="abs" id="${id}" style="left:0;top:0;width:1920px;height:1080px;background:rgba(6,8,16,.95);display:flex;align-items:center;justify-content:center;opacity:0">${quadHTML(id + 'c', fill)}</div>`);
+
+// Cold open: a tap on More, no error, and the row it reached.
+const cP = phone(1240, 110, 840, ASP, 40);
+const appMore = D.appium[0][1].split('; ')[1];
+S.push({ id: 'cold', dur: 9, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:${cP.x}px;top:${cP.y}px;width:${cP.w}px;height:${cP.h}px;border-radius:${cP.r}px;overflow:hidden;box-shadow:0 0 0 12px #05070d,0 40px 120px rgba(80,90,255,.3)"><img src="build/android-start.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:130px;top:230px;width:1000px">
+      <div class="kicker" id="k">Mobium · Demo 11</div>
+      <div class="card" id="cc" style="position:relative;margin-top:34px;padding:26px 32px">
+        <div class="mono" style="font-size:28px;color:#cfd6ea">find_element(ACCESSIBILITY_ID, <span style="color:var(--cyan)">"More"</span>).click()</div>
+        <div class="mono" id="c1" style="font-size:28px;margin-top:20px;color:var(--ok)">✓ no error</div>
+        <div class="mono" id="c2" style="font-size:28px;margin-top:12px;color:#cfd6ea">app: <b style="color:var(--bad)">${esc(appMore)}</b></div></div>
+      <h1 style="margin-top:60px;font-size:84px" class="grad" id="l3">Which row did you mean?</h1></div>`));
+  },
+  draw(t) {
+    set($('#k'), appear(t, .1), 20); set($('#cc'), appear(t, .3), 24);
+    set($('#c1'), appear(t, 1.9), 10); set($('#c2'), appear(t, 3.4), 10); set($('#l3'), appear(t, 5.4), 30);
+  } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Find the one element you mean</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 11 · 4 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+
+
+// 1: what a locator is, the usual advice, and the list that breaks it.
+const ROWS = [1, 2, 3, 4, 5].map(n => `<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:25px">
+  <span style="flex:1">Item ${n}</span><span class="chip" style="margin:0">More</span><span class="chip" style="margin:0">Delete</span></div>`).join('');
+S.push({ id: 'advice', dur: 24, chapter: 'Find before you tap',
+  captions: [[.5, 5.8, 'A locator: a <b>strategy</b> and a <b>selector</b>. How to search, and what for.'],
+             [6, 14.3, 'The usual advice: <b>accessibility ID</b> first. Class names too general. <b>XPath</b>: brittle and slow.'],
+             [14.5, 23.6, 'A list breaks it: <b>every row, the same label and ID.</b>']],
+  holes: [],
+  build(r) {
+    r.append(heading(1, 'Find before you tap'));
+    r.append(html(`<div class="card" id="sx" style="left:110px;top:290px;width:1700px;padding:24px 34px;box-sizing:border-box">
+      <div class="mono" style="font-size:34px">find_element(<span id="sx1" style="color:var(--cyan);border-bottom:3px solid var(--cyan)">ACCESSIBILITY_ID</span>, <span id="sx2" style="color:#ffd27a;border-bottom:3px solid #ffd27a">"More"</span>)</div>
+      <div style="display:flex;gap:60px;margin-top:14px;font-size:22px"><span id="sl1" style="color:var(--cyan)">strategy: how to search</span><span id="sl2" style="color:#ffd27a">selector: what for</span></div></div>`));
+    r.append(html(`<div class="card" style="left:110px;top:480px;width:1100px;padding:16px 30px;box-sizing:border-box" id="adv">
+      <table style="width:100%;font-size:24px;border-spacing:0 12px">${D.advice.map((row, i) =>
+        `<tr id="ad${i}"><td style="color:var(--cyan);width:330px;vertical-align:top">${esc(row[0])}</td><td style="color:#cfd6ea">${esc(row[1])}</td></tr>`).join('')}</table></div>`));
+    r.append(html(`<div class="card" id="ls" style="left:1270px;top:480px;width:540px;padding:18px 30px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim);margin-bottom:6px">A list: one template, many rows</div>${ROWS}</div>`));
+  },
+  draw(t) {
+    set($('#sx'), appear(t, .4), 20); set($('#sl1'), appear(t, 1.6), 8); set($('#sl2'), appear(t, 3.4), 8);
+    set($('#adv'), appear(t, 6), 20);
+    D.advice.forEach((_, i) => set($('#ad' + i), appear(t, 6.2 + i * 1.5), 14));
+    set($('#ls'), appear(t, 14.6), 24);
+    $('#ls').style.borderColor = t > 16.5 ? 'var(--bad)' : '';
+  } });
+
+// 2: the web: Selenium takes the first, BiDi returns all, Playwright and
+// Vibium refuse.
+const SE = D.selenium, PW = D.playwright, V = D.vibium;
+const vibRows = [[V[0].cmd, short(V[0].out[0])], [V[3].cmd + '  →  click', V[7].out[0]], [V[8].cmd, V[10].out[0]]];
+S.push({ id: 'web', dur: 36, chapter: 'The web learned to refuse',
+  captions: [[.5, 8.8, '<b>Selenium</b>: <code>find_element</code> takes the first match. <b>Delete: Item 1.</b>'],
+             [9, 15.8, '<b>WebDriver BiDi</b> returns every match. The choice is yours.'],
+             [16, 24, '<b>Playwright</b>: refused. Ten match, each listed with a locator for its row.'],
+             [24.2, 31.3, '<b>Vibium</b>: a description that fits ten, refused. Exact locators: the first.']],
+  holes: [],
+  build(r) {
+    r.append(heading(2, 'The web learned to refuse'));
+    r.append(results('se', 110, 280, 1700, 'Selenium 4.55.0 · WebDriver BiDi', null, [SE[1], SE[4], SE[7]]));
+    r.append(results('pw', 110, 520, 1700, 'Playwright 1.66.0', null, [PW[1], PW[3], PW[4]]));
+    r.append(results('vb', 110, 760, 1700, 'Vibium 26.11.16', null, vibRows));
+    r.append(quadOverlay('q2', ['wr', 'wp']));
+  },
+  draw(t) {
+    set($('#se'), appear(t, .4), 20); [1, 2.6, 10].forEach((a, i) => set($('#ser' + i), appear(t, a), 10));
+    glow($('#ser1'), t > 9 && t < 16);
+    set($('#pw'), appear(t, 15.6), 20); [16.4, 20, 22].forEach((a, i) => set($('#pwr' + i), appear(t, a), 10));
+    glow($('#pwr0'), t > 16.4 && t < 20);
+    set($('#vb'), appear(t, 23.8), 20); [24.6, 27.4, 29.4].forEach((a, i) => set($('#vbr' + i), appear(t, a), 10));
+    $('#q2').style.opacity = appear(t, 31.5, .6);
+  } });
+
+// 3: phones: the raw tree, Appium, Mobilewright.
+const AP = D.appium, MW = D.mobilewright;
+const hot = (r, t) => t >= .5 && t < 10 && /^ViewGroup/.test(r.cls) && /tableRow/.test(r.attrs);
+S.push({ id: 'mobile', dur: 42, chapter: "Phones didn't",
+  captions: [[.5, 9.8, 'The raw tree an XPath runs against: a row\'s own view is <b>empty</b>.'],
+             [10, 21.8, '<b>Appium</b>: accessibility ID <code>More</code>, ten on Android, none on iOS. The click: <b>Item 1, no error.</b>'],
+             [22, 29.3, 'The XPath for Item 8\'s More: <b>Item 9\'s</b>, on both platforms.'],
+             [29.5, 38.3, '<b>Mobilewright</b> isn\'t strict: 29 matches, and the tap goes to <b>Item 1</b>.']],
+  holes: [],
+  build(r) {
+    r.append(heading(3, "Phones didn't"));
+    r.append(codeCard('tr', 110, 290, 660, 680, 'mobium source · Android · Items 7 to 9', 17));
+    r.append(results('ap', 810, 290, 1000, 'Appium 4.1.0', ['Strategy', 'Android', 'iOS'], [AP[0], AP[1], AP[6]], 18));
+    r.append(results('mw', 810, 650, 1000, 'Mobilewright 1.1.0', ['Locator', 'Android', 'iOS'], [MW[0], MW[1], MW[3]], 18));
+    r.append(quadOverlay('q3', ['wr', 'wp', 'pp']));
+  },
+  draw(t) {
+    set($('#tr'), appear(t, .3), 20);
+    $('#trc').innerHTML = D.tree.map(r => `<span style="${hot(r, t) ? 'color:#fff;background:rgba(1,203,221,.18)' : ''}">${'  '.repeat(r.depth)}<span style="color:var(--cyan)">${r.cls}</span> ${esc(r.attrs)}</span>`).join('\n');
+    set($('#ap'), appear(t, 9.8), 20); [10.6, 14.5, 22].forEach((a, i) => set($('#apr' + i), appear(t, a), 10));
+    glow($('#apr2'), t > 22 && t < 29.5);
+    set($('#mw'), appear(t, 29.3), 20); [30, 32.5, 35].forEach((a, i) => set($('#mwr' + i), appear(t, a), 10));
+    $('#q3').style.opacity = appear(t, 38.6, .6);
+  } });
+
+// 4: Mobium on the emulator, the terminal beside the recording.
+const mA = phone(1430, 210, 720, ASP, 34);
+const W4 = D.within, order = [0, 1, 3, 4, 5, 6, 2], at4 = [14.2, 15.6, 18.3, 19.6, 21.4, 25.2, 28];
+const mob = [{ ...D.refused[0], at: 8.2 }, ...order.map((k, i) => ({ ...W4[k], at: at4[i] }))].map(s => ({ ...s, cps: 48 }));
+S.push({ id: 'mobium', dur: 36, chapter: 'One match, or a refusal',
+  captions: [[.5, 8.2, 'The web\'s strictness, on phones: one vocabulary, matched against <b>Mobium\'s own read</b> of the screen.'],
+             [8.4, 13.8, '<code>label=More</code>: <b>refused</b>, ten match. Mobium never guesses.'],
+             [14, 18.6, '<code>within</code> names the row: the app says <b>More: Item 2</b>.'],
+             [18.8, 21.6, 'The third Delete, <b>on purpose</b>: <code>nth=3</code>.'],
+             [21.8, 27.6, 'Item 25\'s More: <b>scrolled to, and pressed.</b>'],
+             [27.8, 35.6, 'Within Item 8: <b>nothing.</b> Never the next row\'s.']],
+  holes: [mA],
+  footage: [{ src: vid.a, hole: 0, start: 16 - TA[0], from: 0, to: TA[2] + .2, speed: 1 }],
+  build(r) {
+    r.append(heading(4, 'One match, or a refusal'));
+    r.append(term('mb', 110, 290, 1260, 680, 'mobium · Android emulator', 18));
+    r.append(bezel(mA)); r.append(label(mA, 'Android 15 emulator', 'MobiumApp · Table Demo'));
+  },
+  draw(t) {
+    set($('#mb').parentElement, appear(t, .4), 20);
+    $('#mb').innerHTML = color(typer(mob)(t)).replace(/((?:More|Delete): Item (?:2|3|25))\n/g, '<b style="color:#fff">$1</b>\n');
+  } });
+
+
+
+// 5: a covered target refused, a half-covered one touched where it is
+// clear, and the iOS blind spot a hit test closes.
+const kA = phone(1450, 190, 690, ASP, 34);
+const cov = D.covered.slice(0, 2).map((s, i) => ({ ...s, at: [2, 10.2][i], cps: 46 }));
+const hit = D.hittest.map(s => ({ ...s, at: 15.8, cps: 46 }));
+S.push({ id: 'covered', dur: 24, chapter: 'Found is not enough',
+  captions: [[.5, 9.8, 'A sheet covers the target: <b>refused.</b> A touch there would press the cover.'],
+             [10, 15, 'Half covered: <b>touched at a clear point.</b> The app says so.'],
+             [15.2, 23.6, 'iOS: a hidden view isn\'t in the tree. <b>A hit test asks UIKit.</b>']],
+  holes: [kA],
+  footage: [{ src: '../evidence/android/covered.mp4', hole: 0, start: 10.6 - D.times.covered[0], from: 0, to: 11.5, speed: 1 }],
+  build(r) {
+    r.append(heading(5, 'Found is not enough'));
+    r.append(term('cv', 110, 290, 1260, 430, 'covered.sh · Android emulator', 19));
+    r.append(term('ht', 110, 745, 1260, 225, 'covered.sh · iOS simulator', 19));
+    r.append(bezel(kA)); r.append(label(kA, 'Android 15 emulator', 'MobiumApp · Obstruction Demo'));
+  },
+  draw(t) {
+    set($('#cv').parentElement, appear(t, .4), 20);
+    $('#cv').innerHTML = color(typer(cov)(t));
+    set($('#ht').parentElement, appear(t, 15.2), 20);
+    $('#ht').innerHTML = color(typer(hit)(t));
+  } });
+
+// 6: two traps, and what Mobium refuses.
+const pick = re => D.android.find(l => re.test(l)) || '';
+S.push({ id: 'traps', dur: 26, chapter: 'Two traps',
+  captions: [[.5, 8.3, 'Unquoted is <b>a part</b> of the words. Quoted is <b>the whole.</b>'],
+             [8.5, 17.8, 'On iOS the app\'s line <code>Delete: Item 5</code> counts as a Delete. <b>Quote it.</b>'],
+             [18, 25.6, 'XPath: <b>refused by name.</b> A platform\'s own query would skip the checks.']],
+  holes: [],
+  build(r) {
+    r.append(heading(6, 'Two traps'));
+    r.append(term('q1', 110, 290, 1700, 150, 'locators.py · Android', 19));
+    r.append(term('q2', 110, 460, 1700, 150, 'locators.py · iOS simulator', 19));
+    r.append(term('q3', 110, 630, 1700, 190, '~ — zsh', 19));
+    r.append(html(`<div class="card" id="np" style="left:110px;top:845px;width:1700px;padding:18px 28px;box-sizing:border-box;font-size:24px">
+      Not planned: <span class="mono" style="color:var(--cyan)">iOS predicate</span> · <span class="mono" style="color:var(--cyan)">class chain</span> · <span class="mono" style="color:var(--cyan)">UiSelector</span> <span style="color:var(--dim)">— evaluated on the device, they would skip Mobium's checks, and each runs on one platform</span></div>`));
+  },
+  draw(t) {
+    set($('#q1').parentElement, appear(t, .4), 20);
+    $('#q1').innerHTML = lines([pick(/^ok\s+text=Item/), pick(/^ok\s+text="Item"/)], t, 1, 2.5);
+    set($('#q2').parentElement, appear(t, 8.2), 20);
+    $('#q2').innerHTML = lines(D.traps, t, 9, 4, l => /Item 2'/.test(l) ? 'err' : 'ok');
+    set($('#q3').parentElement, appear(t, 17.8), 20);
+    $('#q3').innerHTML = color(typer(D.xpathRefused.map(s => ({ ...s, at: 18.4, cps: 46 })))(t));
+    set($('#np'), appear(t, 21.5), 16);
+  } });
+
+
+
+// 7: proof: Python on four devices, and the phones' recordings.
+const PA = 1008 / 2244, PI = 1290 / 2796;
+const fA = phone(1250, 250, 600, PA, 30), fI = phone(1560, 250, 600, PI, 30);
+const vp = { a: '../evidence/android-phone/table.mp4', i: '../evidence/iphone/table.mp4' };
+const cell = v => /^refused/.test(v) ? `<span style="color:#ffd27a">${esc(v)}</span>` : /none/.test(v) ? `<span style="color:var(--dim)">${esc(v)}</span>` : `<span style="color:var(--ok)">${esc(v)}</span>`;
+const chip = (id, x, y, name, v) => html(`<div class="abs chip" id="${id}" style="left:${x}px;top:${y}px;font-size:22px;border-color:var(--ok)">${name} · <b style="color:var(--ok)">${esc(v)}</b></div>`);
+S.push({ id: 'proof', dur: 36, chapter: 'Proof: four devices',
+  captions: [[.5, 11, 'Mobium\'s <b>Python client</b>: a refusal is a <b>typed error</b>; then <b>wait for the app\'s line</b>.'],
+             [11.3, 15.8, '<b>12 of 12</b> on the emulator and the simulator.'],
+             [16, 24.8, 'A <b>Pixel 8 Pro</b> and an <b>iPhone 15 Plus</b>: <b>12 of 12</b> on each.'],
+             [25, 35.6, 'Taller screens, more rows: the counts differ. <b>The presses don\'t.</b>']],
+  holes: [fA, fI],
+  footage: [{ src: vp.a, hole: 0, start: 16, from: 0, to: D.times.pixel[2] + .2, speed: 2 }, { src: vp.i, hole: 1, start: 16, from: 0, to: D.times.iphone[2] + .5, speed: 2 }],
+  build(r) {
+    r.append(heading(7, 'Proof: four devices'));
+    r.append(codeCard('py', 110, 290, 1080, 250, 'locators.py', 17));
+    r.append(chip('p1', 110, 565, 'Android emulator', D.android.at(-1))); r.append(chip('p2', 590, 565, 'iOS simulator', D.ios.at(-1)));
+    r.append(chip('p3', 110, 625, 'Pixel 8 Pro', D.pixel.at(-1))); r.append(chip('p4', 590, 625, 'iPhone 15 Plus', D.iphone.at(-1)));
+    r.append(html(`<div class="card" id="pt" style="left:110px;top:690px;width:1080px;padding:12px 24px;box-sizing:border-box">
+      <table style="width:100%;font-size:18px;border-spacing:0 5px"><tr style="font-size:15px;color:var(--dim)"><td>Locator</td><td>Pixel 8 Pro</td><td>iPhone 15 Plus</td></tr>
+      ${D.phones.map((row, i) => `<tr id="pt${i}"><td class="mono" style="font-size:16px;color:#cfd6ea">${esc(row[0])}</td><td>${cell(row[1])}</td><td>${row[0] === 'label=Delete,nth=3' ? `<span style="color:var(--bad)">${esc(row[2])}</span>` : cell(row[2])}</td></tr>`).join('')}</table></div>`));
+    r.append(bezel(fA)); r.append(bezel(fI)); r.append(chipAt('f1', fA, 'Pixel 8 Pro · 2×')); r.append(chipAt('f2', fI, 'iPhone 15 Plus · 2×'));
+  },
+  draw(t) {
+    set($('#py'), appear(t, .4), 20);
+    $('#pyc').innerHTML = D.python.map(l => {
+      const on = (t > 1 && t < 6 && /AmbiguousLocatorError|"label=More"/.test(l)) || (t >= 6 && t < 11 && /wait_for|within/.test(l));
+      return `<span style="${on ? 'color:#fff;background:rgba(1,203,221,.16)' : ''}">${esc(l)}</span>`; }).join('\n');
+    set($('#p1'), appear(t, 11.5), 12); set($('#p2'), appear(t, 12.3), 12); set($('#p3'), appear(t, 16.5), 12); set($('#p4'), appear(t, 17.3), 12);
+    set($('#pt'), appear(t, 24.8), 16);
+    D.phones.forEach((_, i) => set($('#pt' + i), appear(t, 25.2 + i * .7), 8));
+    set($('#f1'), appear(t, 15.6), 0, 'translateX(-50%)'); set($('#f2'), appear(t, 15.6), 0, 'translateX(-50%)');
+  } });
+
+S.push({ id: 'outro', dur: 14, chapter: null, chrome: false,
+  holes: [{ x: 120, y: 260, w: 520, h: 520, r: 260 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
+    r.append(html(`<div class="abs" style="left:760px;top:150px;width:1060px">
+      <div class="kicker" id="o0">Strict locators, on both platforms</div>
+      <div id="o1" style="margin-top:28px">${quadHTML('oq', ['wr', 'wp', 'pp', 'pr'], 1040)}</div>
+      <div id="o2" style="margin-top:44px;font-size:28px;color:var(--dim)">Name the row, not the position. Try it yourself</div>
+      <div id="o3" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) {
+    set($('#ring'), appear(t, .2, .8), 0); set($('#o0'), appear(t, .6), 16); set($('#o1'), appear(t, 1.1, .7), 24);
+    const pr = $('#oqpr'); pr.style.transform = `scale(${1 + .08 * Math.sin(Math.PI * clamp((t - 2) / 1.2))})`;
+    set($('#o2'), appear(t, 3.4), 16); set($('#o3'), appear(t, 4.2), 16);
+  } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:120px;top:170px;width:1000px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 11</span></div>
+      <h1 style="font-size:116px;margin-top:40px;line-height:1.02">Ten buttons.<br>One label.<br><span class="grad">Which one?</span></h1>
+      <div style="margin-top:36px;font-size:38px;color:var(--dim)">Locators, XPath, and the row you mean</div></div>`));
+    r.append(html(`<div class="abs" style="left:1170px;top:110px;width:320px;height:711px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(-4deg)"><img src="build/android-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1520px;top:170px;width:320px;height:696px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(4deg)"><img src="build/simulator-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1120px;top:900px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid #ffd27a;font-size:34px;font-weight:700;color:#ffd27a;box-shadow:0 20px 60px rgba(0,0,0,.5)">10 match: refused</div>`));
+    r.append(html(`<div class="abs" style="left:1530px;top:900px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:34px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">within: one</div>`));
+  },
+  draw() {} });
+
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · Find the one element you mean</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>

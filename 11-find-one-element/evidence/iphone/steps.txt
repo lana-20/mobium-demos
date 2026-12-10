@@ -1,0 +1,6 @@
+2.0	tap label=More	error: label=More matches 29 elements (19 of them iOS reports hidden — behind a sheet or another screen, or off screen — and app_map lists only what is shown) — use a ref from app_map; in a script, label=More,nth=1 is the first shown, and "within" names a row	nothing yet
+8.8	tap label=More within "Item 2"	tapped label=More within "Item 2" at (895, 918)	More: Item 2
+15.4	find label=More within "Item 8"	No element matches label=More within text="Item 8"	More: Item 2
+20.1	tap label="Delete",nth=3	tapped label="Delete",nth=3 at (1129, 1110)	Delete: Item 3
+26.8	scroll-to label=More within "Item 25"	label=More within text="Item 25" is on screen after 2 scrolls down — @e13 More (button)	Delete: Item 3
+39.1	tap label=More within "Item 25"	tapped label=More within "Item 25" at (895, 1590)	More: Item 25

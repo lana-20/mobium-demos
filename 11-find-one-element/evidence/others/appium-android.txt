@@ -1,0 +1,21 @@
+# Appium on Android emulator, the app's line: 'nothing yet'
+find_elements(ACCESSIBILITY_ID, "More")
+  10 elements
+find_element(ACCESSIBILITY_ID, "More").click()
+  More: Item 1
+find_elements(ACCESSIBILITY_ID, "rowMore")
+  0 elements
+find_elements(ID, "rowMore")
+  0 elements
+find_element(ID, "rowDelete").click()
+  error: NoSuchElementException: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/trou
+find_element(ANDROID_PREDICATE, "resource-id == 'rowDelete'").click()
+  Delete: Item 1
+find_elements(CLASS_NAME, "android.widget.Button")
+  22 elements
+find_element(ANDROID_CLASS_CHAIN, "**/*[`content-desc == 'Delete'`][3]").click()
+  Delete: Item 3
+find_element(ANDROID_PREDICATE, "content-desc == 'More'").click()
+  More: Item 1
+find_element(XPATH, "//*[@text='Item 8']/following-sibling::*[@content-desc='More'][1]").click()
+  More: Item 9

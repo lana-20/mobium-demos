@@ -1,0 +1,18 @@
+getByTestId('rowMore').count()
+  10
+getByTestId('rowMore').tap()
+  More: Item 1
+getByLabel('Delete').tap()
+  Delete: Item 1
+getByRole('button', { name: 'More' }).tap()
+  More: Item 1
+getByLabel('Delete').nth(2).tap()
+  Delete: Item 3
+getByText('Item').count()
+  0
+getByText('Item', { exact: true }).count()
+  0
+getByTestId('tableRow2').getByTestId('rowMore').tap()
+  More: Item 2
+getByText('Item 8').getByTestId('rowMore').count()
+  0

@@ -156,3 +156,4 @@ pip install --pre mobium          # the CLI, the MCP server and the Python clien
 
 Previous: **[9. Test the bad network, not just the good
 one](../09-bad-network/)**.
+Next: **[11. Find the one element you mean](../11-find-one-element/)**.

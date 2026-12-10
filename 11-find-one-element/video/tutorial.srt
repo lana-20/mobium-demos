@@ -1,0 +1,127 @@
+1
+00:00:01,800 --> 00:00:06,125
+The test tapped More. No error. The app says: More, Item one.
+
+2
+00:00:06,900 --> 00:00:08,725
+Which row did you mean?
+
+3
+00:00:10,500 --> 00:00:15,025
+This is Mobium. Find the one element you mean, or be told why not.
+
+4
+00:00:18,000 --> 00:00:22,700
+A locator is a strategy and a selector: how to search, and what for.
+
+5
+00:00:23,500 --> 00:00:31,200
+The usual advice: prefer the accessibility ID. Class names are too general. X path is brittle and slow.
+
+6
+00:00:32,000 --> 00:00:38,225
+But a list breaks it. Every row has a More and a Delete, with the same label and the same ID.
+
+7
+00:00:42,000 --> 00:00:48,550
+The same list, as a web page. Selenium's find element takes the first match: Delete, Item one.
+
+8
+00:00:50,500 --> 00:00:56,025
+The new standard, WebDriver BiDi, returns every match, and leaves the choice to you.
+
+9
+00:00:57,500 --> 00:01:03,400
+Playwright refuses. Ten elements match, and it lists each one, with a locator for its row.
+
+10
+00:01:05,700 --> 00:01:12,225
+Vibium refuses a description that fits ten. Its exact locators take the first, as written.
+
+11
+00:01:13,000 --> 00:01:15,075
+The web learned to refuse.
+
+12
+00:01:18,000 --> 00:01:26,550
+Phones didn't. Here is the raw tree an X path runs against. A row's own view is empty: its title and buttons sit beside it.
+
+13
+00:01:27,500 --> 00:01:37,900
+Appium's accessibility ID More finds ten on Android, and none on iOS, where More is the label. Click it, and Android says More, Item one. No error.
+
+14
+00:01:39,500 --> 00:01:44,625
+The X path for Item eight's More finds Item nine's, on both platforms.
+
+15
+00:01:47,000 --> 00:01:55,325
+Mobilewright reads like Playwright, but it isn't strict. Twenty-nine matches on iOS, and the tap goes to Item one, without a word.
+
+16
+00:02:00,000 --> 00:02:07,200
+Mobium brings that strictness to phones: one vocabulary for both, matched against its own read of the screen.
+
+17
+00:02:07,900 --> 00:02:12,750
+Tap label More, and it's refused: ten match. Mobium never guesses.
+
+18
+00:02:13,500 --> 00:02:17,100
+Within names the row. The app says More, Item two.
+
+19
+00:02:18,300 --> 00:02:20,625
+The third Delete, on purpose.
+
+20
+00:02:21,300 --> 00:02:24,850
+Item twenty-five's More: scrolled to, and pressed.
+
+21
+00:02:27,300 --> 00:02:31,200
+And within Item eight finds nothing. Never the next row's.
+
+22
+00:02:36,000 --> 00:02:42,925
+Found is not enough. A sheet covers this target, and Mobium refuses: a touch there would press the cover.
+
+23
+00:02:45,500 --> 00:02:49,725
+Half covered: Mobium touches a clear point, and the app says so.
+
+24
+00:02:50,700 --> 00:02:58,500
+On iOS, a view hidden from accessibility isn't in the tree. Mobium's hit test asks UIKit, and names it.
+
+25
+00:03:00,000 --> 00:03:07,225
+Two traps. Unquoted is a part of the words: text Item matches every title. Quoted, it matches none.
+
+26
+00:03:08,000 --> 00:03:15,475
+On iOS, the app's line, Delete, Item five, counts as a Delete, so the third Delete is Item two's. Quote it.
+
+27
+00:03:17,500 --> 00:03:23,575
+And X path is refused by name: a platform's own query language would skip these checks.
+
+28
+00:03:26,000 --> 00:03:36,075
+Locators dot pie runs every locator through Mobium's Python client. A refusal is a typed error, and after each press it waits for the app's own line.
+
+29
+00:03:36,800 --> 00:03:40,350
+Twelve of twelve on the emulator and the simulator.
+
+30
+00:03:41,500 --> 00:03:47,600
+And on real phones, a Pixel eight Pro and an iPhone fifteen Plus: twelve of twelve on each.
+
+31
+00:03:50,500 --> 00:03:58,125
+Taller screens show more rows, so the counts differ. The presses don't: Item two, Item three, Item twenty-five.
+
+32
+00:04:01,500 --> 00:04:07,275
+Strict locators, on both platforms. Name the row, not the position. Try it yourself.

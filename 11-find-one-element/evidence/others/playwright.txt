@@ -1,0 +1,22 @@
+getByRole('button', { name: 'Delete' }).count()
+  10
+getByRole('button', { name: 'Delete' }).click()
+  error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Delete' }) resolved to 10 elements: |     1) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 1MoreDelete' }).getByTestId('deleteBtn') |     2) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 2MoreDelete' }).getByTestId('deleteBtn') |     3) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 3MoreDelete' }).getByTestId('deleteBtn')
+getByTestId('deleteBtn').click()
+  error: locator.click: Error: strict mode violation: getByTestId('deleteBtn') resolved to 10 elements: |     1) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 1MoreDelete' }).getByTestId('deleteBtn') |     2) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 2MoreDelete' }).getByTestId('deleteBtn') |     3) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 3MoreDelete' }).getByTestId('deleteBtn')
+locator('xpath=//button').first().click()
+  More: Item 1
+$('[data-testid=deleteBtn]') then click
+  Delete: Item 1
+getByRole('listitem').filter({ hasText: 'Item 5' }).getByRole('button', { name: 'Delete' }).click()
+  Delete: Item 5
+getByRole('listitem').filter({ hasText: 'Item 1' }).getByRole('button', { name: 'Delete' }).click()
+  error: locator.click: Error: strict mode violation: getByRole('listitem').filter({ hasText: 'Item 1' }).getByRole('button', { name: 'Delete' }) resolved to 2 elements: |     1) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka getByRole('listitem').filter({ hasText: 'Item 1MoreDelete' }).getByTestId('deleteBtn') |     2) <button aria-label="Delete" data-testid="deleteBtn">Delete</button> aka locator('li:nth-child(10) > button:nth-child(3)') | 
+getByRole('listitem').filter({ hasText: 'Item 8' }).getByRole('button', { name: 'More' }).click()
+  error: locator.click: Timeout 3000ms exceeded. | Call log: |   - waiting for getByRole('listitem').filter({ hasText: 'Item 8' }).getByRole('button', { name: 'More' }) | 
+getByRole('button', { name: 'Delete' }).nth(2).click()
+  Delete: Item 3
+getByText('Item', { exact: true }).count()
+  0
+getByText('Item').count()
+  11
