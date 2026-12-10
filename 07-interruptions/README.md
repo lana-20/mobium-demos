@@ -31,7 +31,9 @@ caused on purpose; the checkout that lost the address, and why; `run.sh`
 with the bugs off and with `config-reset` on; the same check from Python;
 what Mobium refuses; and the same bug on real phones.
 
-The
+https://github.com/user-attachments/assets/495104b1-7d56-481f-b2eb-fd9938b8c243
+
+That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo7-video)
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
