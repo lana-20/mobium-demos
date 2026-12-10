@@ -190,7 +190,7 @@ The answer says seven characters, and the page agrees, `passwordLength: 7`.
 
 ## On real phones
 
-<img src="evidence/agent-phones.gif" width="420" alt="The same agent fills the Web form on a Pixel 8 Pro and an iPhone 15 Plus side by side, at four times their speed, labeled 'Pixel 8 Pro, 90 s' and 'iPhone 15 Plus, 27 s': from the app's first screen to WebViews, then the form, where the text, its mirror line, the email, the password's dots and the ticked box appear. Each phone's status bar is blurred">
+<img src="evidence/agent-phones.gif" width="420" alt="The same agent fills the Web form on a Pixel 8 Pro and an iPhone 15 Plus side by side, at four times their speed, labeled 'Pixel 8 Pro, 90 s' and 'iPhone 15 Plus, 27 s': from the app's first screen to WebViews, then the form, where the text, its mirror line, the email, the password's dots and the ticked box appear.">
 
 On an iPhone 15 Plus and a Pixel 8 Pro, every line inside the page matched
 the emulator and the simulator, tap coordinates aside: the same `map`, the
@@ -201,9 +201,7 @@ with nothing to install for the page.
 
 Natively, the iPhone listed the checkbox, as a switch, which the simulator
 left out. The Pixel listed the same fields as the emulator. Inside the page,
-`testid=` and `css=` didn't care. Each phone's recording has its status
-bar blurred by [`mask-status-bar.sh`](mask-status-bar.sh): its icons say
-which apps the phone's owner uses. See
+`testid=` and `css=` didn't care. See
 [`evidence/iphone.txt`](evidence/iphone.txt) and
 [`evidence/android-phone.txt`](evidence/android-phone.txt).
 
@@ -228,7 +226,7 @@ pip install --pre mobium          # the CLI, the MCP server and the Python clien
 ./run.sh <phone-id>               # a Pixel or an iPhone
 ./agent.sh <emulator-serial>      # the agent, between two runs of check_form.py
 ./agent.sh <simulator-udid>
-./agent.sh <phone-id>             # a Pixel or an iPhone, status bar blurred
+./agent.sh <phone-id>             # a Pixel or an iPhone
 SKIP_IOS=18.8 ./gif.sh "Android emulator · 24 s, at 4×" "iOS simulator · 44 s, at 4×"
 PHONES=1 ./gif.sh "Pixel 8 Pro · 90 s, at 4×" "iPhone 15 Plus · 27 s, at 4×"
 ```
