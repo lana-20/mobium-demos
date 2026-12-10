@@ -1,10 +1,11 @@
 # Demo 5 as a video tutorial
 
-A walkthrough of this demo, about two and a half minutes: two deep links
-that set the store up, how much they save against tapping, why a link can
-wait for another app and when Mobium knows it needn't, an agent that sets the
-store up over MCP fenced to the store, Mobium's .NET client checking its
-work on four devices, and what a link can't do. Narrated by Kokoro's
+A walkthrough of this demo, about four minutes, one chapter per section of
+the demo's page: why tapping into place costs a test most of its time, two
+deep links that set the store up and how much they save, why a link can wait
+for another app and when Mobium knows it needn't, an agent that sets the
+store up over MCP fenced to the store, Mobium's .NET client checking its work
+on four devices, the traps, what Mobium refuses, and the real phones. Narrated by Kokoro's
 `af_heart` voice (Apache-2.0, run locally) from [`voiceover.md`](voiceover.md),
 with captions on screen and the narration in an SRT file. Music plays under
 the voice, ducked while it speaks.
@@ -20,6 +21,8 @@ Every frame comes from something that ran:
 - **The agent's phones and calls** are `evidence/agent-android/` and
   `evidence/agent-ios/`: both recordings at twice the speed, and the
   Android transcript's calls. The MCP arguments are the README's.
+- **The real phones** are drawn from the README's phone table and each
+  phone's saved transcript and checks. The phones were not recorded.
 - **The .NET code and its verdicts** are `Check.cs` and each device's saved
   `check-before.txt` and `check.txt`; the agents' words are quoted from
   their transcripts.

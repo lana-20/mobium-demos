@@ -26,10 +26,10 @@ opened mobiumshop://reset
 
 ## Watch the tutorial
 
-Two and a half minutes, narrated: the two setup links and what they save,
-when a link waits for another app, an agent that sets the store up over MCP,
-Mobium's .NET client checking its work on four devices, and what a link
-can't do.
+Four minutes, narrated: why setup by tapping costs a test most of its time,
+the two setup links and what they save, when a link waits for another app,
+an agent that sets the store up over MCP, Mobium's .NET client checking its
+work on four devices, the traps, what Mobium refuses, and the real phones.
 
 [![Skip the setup with a deep link: the video tutorial](video/tutorial.png)](https://github.com/lana-20/mobium-demos/releases/download/demo5-video/mobium-demo5-deep-link-setup.mp4)
 
