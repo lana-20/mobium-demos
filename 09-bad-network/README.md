@@ -121,16 +121,27 @@ hand on the phone.
 
 ## Run it yourself
 
-You need Mobium, an Android emulator with MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)), Python 3,
-ffmpeg for the picture, and Mobium's Python client for `slow.py`. Every
-script puts the network back when it ends.
+You need:
+
+- An Android emulator with MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases)); `airplane.sh`
+  takes an Android phone.
+- adb (Android's platform tools), ffmpeg for the picture, and Python 3.
+- Mobium from pip, in a venv: the CLI and the Python client `slow.py` uses.
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium          # the CLI, the MCP server and the Python client
+
 ./run.sh emulator-5554 3        # the table
 ./airplane.sh <phone-serial>    # airplane mode, on a phone
 ./shots.sh emulator-5554        # the picture
 python3 slow.py emulator-5554
 ```
 
-Previous: **[8. Face ID and fingerprint](../08-biometrics/)**.
+Every script puts the network back when it ends. [`evidence/`](evidence/)
+holds the emulator's and the phone's tables, and the picture.
+
+Previous: **[8. Face ID and fingerprint, without a face or a
+finger](../08-biometrics/)**. Next: **[10. Can your test
+hear?](../10-can-your-test-hear/)**.

@@ -193,10 +193,13 @@ on both. See [`evidence/iphone/`](evidence/iphone/) and
 
 ## Run it yourself
 
-You need an Android emulator with MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)), Node.js,
-and Claude Code. Mobium comes from pip, and brings the CLI and the MCP
-server. The verdict's client comes from npm:
+You need:
+
+- An Android emulator with MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases)).
+- Claude Code (logged in), Node.js and Python 3.
+- Mobium from pip, in a venv: the CLI and the MCP server. Mobium's
+  JavaScript client from npm, for the verdict.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate

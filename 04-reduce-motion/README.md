@@ -199,12 +199,16 @@ matched. See [`evidence/iphone.md`](evidence/iphone.md) and
 
 ## Run it yourself
 
-You need an Android emulator or an iOS simulator with MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases) has both
-builds), Java 17 or later, Claude Code for the agent, and ffmpeg for the
-recordings. Mobium comes from pip, and brings the CLI and the skill. The
-Java client isn't on Maven Central yet, so it is built from the same
-release:
+You need:
+
+- An Android emulator or an iOS simulator with MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases) has both
+  builds).
+- Claude Code (logged in) for the agent, ffmpeg for the recordings, Java 17
+  or later, and Python 3.
+- Mobium from pip, in a venv: the CLI and the skill. Mobium's Java client
+  isn't on Maven Central yet, so it is built from a clone at the same
+  release.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate

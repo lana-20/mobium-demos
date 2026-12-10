@@ -130,16 +130,31 @@ which nothing outside the phone can read. See [`evidence/iphone.md`](evidence/ip
 
 ## Run it yourself
 
-You need Mobium and Morpho Market with the `config-reset` bug (built from
-`main`) on an Android emulator or an iOS simulator, ffmpeg for the GIF, and
-Python with Mobium's client for `survive.py`. The scripts put the
-orientation, dark mode and the bugs back when they end.
+You need:
+
+- An Android emulator or an iOS simulator with Morpho Market built from its
+  `main` branch ([the
+  repository](https://github.com/mobiumdev/morpho-market)): the
+  `config-reset` bug came after its release.
+- ffmpeg for the GIF, and Python 3.
+- Mobium from pip, in a venv: the CLI and the Python client `survive.py`
+  uses.
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium          # the CLI, the MCP server and the Python client
+
 ./run.sh emulator-5554          # the table, Android
 ./run.sh <simulator-udid>       # the table, iOS
 ./record.sh emulator-5554       # the GIF
 python3 survive.py emulator-5554
 ```
 
+The scripts put the orientation, dark mode and the bugs back when they end.
+[`evidence/`](evidence/) holds each device's table, on an Android emulator
+and phone, an iOS simulator and an iPhone, and the rotation recordings with
+the bug off and on.
+
 Previous: **[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
+Next: **[8. Face ID and fingerprint, without a face or a
+finger](../08-biometrics/)**.

@@ -257,9 +257,13 @@ and the agent's screenshots are of the whole screen, banners included.
 
 ## Run it yourself
 
-You need a device with Morpho Market installed, Claude Code (logged in),
-ffmpeg, and the venv from the setup above. Its one `pip install` gave you
-both the `mobium` command and the Python client that reads the verdict:
+You need:
+
+- An Android emulator or phone, or an iOS simulator or iPhone, with Morpho
+  Market on it, as in the setup above.
+- Claude Code (logged in), ffmpeg and Python 3.
+- Mobium, from the venv in the setup above: its one `pip install` brought
+  the `mobium` command and the Python client that reads the verdict.
 
 ```sh
 . .venv/bin/activate
@@ -278,6 +282,7 @@ stops the recording and Mobium's daemons before it exits.
 
 [`evidence/`](evidence/) holds the run shown here: the screen recording
 (`run.mp4`), the GIF, the store's last screen as text and as an image, the
-transcript and the verdict.
+transcript and the verdict. The runs above were on 2026-12-07 with Mobium
+v0.1.0.
 
-Next in the series: **2. When the screen lies to your agent**.
+Next: **[2. When the screen lies to your agent](../02-screen-lies/)**.

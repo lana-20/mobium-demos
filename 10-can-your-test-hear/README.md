@@ -134,15 +134,25 @@ USB audio, which silences the phone while it runs.
 
 ## Run it yourself
 
-You need Mobium and MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
-Android emulator booted with `mobium boot`, which starts it without host
-audio that would otherwise break up a captured tone, or on an iOS
-simulator, with System Audio Recording allowed for your terminal.
+You need:
+
+- MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases)) on an Android
+  emulator booted with `mobium boot`, which starts it without host audio
+  that would otherwise break up a captured tone, or on an iOS simulator,
+  with System Audio Recording allowed for your terminal.
+- Python 3, for the venv.
+- Mobium from pip, in a venv: the CLI.
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium          # the CLI, the MCP server and the Python client
+
 ./run.sh emulator-5554
 ./run.sh <simulator-udid>
 ```
 
-[`evidence/`](evidence/) holds the transcript and every WAV.
+[`evidence/`](evidence/) holds each platform's transcript and every WAV.
+
+Previous: **[9. Test the bad network, not just the good
+one](../09-bad-network/)**.
