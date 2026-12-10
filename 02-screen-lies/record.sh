@@ -2,20 +2,28 @@
 # Record the Inbox Demo for the video: the faint line, Ana's P.S., and
 # Track order tapped by hand, which the app's state line records.
 #
-#   ./record.sh <android-emulator-serial | simulator-udid>
+#   ./record.sh <android-serial | iphone-udid | simulator-udid>
 #
 # Writes evidence/inbox.mp4 from an emulator, evidence/inbox-ios.mp4 from a
-# simulator. The video reads its step times off the frames.
+# simulator, and evidence/<android-phone | iphone>/inbox.mp4 from a phone.
+# A phone's take goes to capture/ first, which git ignores, and its status
+# bar is blurred in the copy. The video reads its step times off the frames.
 set -e
 DEV="$1"
 case "$DEV" in
-  emulator-*) OUT=inbox.mp4 ;;
-  ????????-????-????-????-????????????) OUT=inbox-ios.mp4 ;;
-  *) echo "usage: $0 <android-emulator-serial | simulator-udid>" >&2; exit 2 ;;
+  emulator-*) KIND=android; OUT=inbox.mp4 ;;
+  ????????-????-????-????-????????????) KIND=simulator; OUT=inbox-ios.mp4 ;;
+  ????????-????????????????) KIND=iphone; OUT=inbox.mp4 ;;
+  ?*) KIND=android-phone; OUT=inbox.mp4 ;;
+  *) echo "usage: $0 <android-serial | iphone-udid | simulator-udid>" >&2; exit 2 ;;
 esac
 command -v mobium >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install --pre mobium)" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
-EV="$HERE/evidence"
+EV="$HERE/evidence"; RAW="$EV"
+case $KIND in android-phone|iphone)
+  command -v ffmpeg >/dev/null 2>&1 || { echo "$0: needs ffmpeg on PATH" >&2; exit 2; }
+  EV="$HERE/evidence/$KIND"; RAW="$HERE/capture/$KIND"; mkdir -p "$EV" "$RAW" ;;
+esac
 APP=dev.mobium.mobiumapp
 export MOBIUM_SESSION=demo2-rec
 M="mobium --device $DEV"
@@ -50,5 +58,9 @@ load 9000003; sleep 4
 $M tap testid=trackBtn >/dev/null
 $M text | grep -q 'tracked=true' || { echo "$0: the tap was not recorded by the app" >&2; exit 1; }
 sleep 3
-$M record stop -o "$EV/$OUT" >/dev/null
+$M record stop -o "$RAW/$OUT" >/dev/null
 RECORDING=
+if [ "$RAW" != "$EV" ]; then
+  cp "$RAW/$OUT" "$EV/$OUT"
+  "$HERE/mask-status-bar.sh" $KIND "$EV/$OUT"
+fi

@@ -26,10 +26,11 @@ Demo, built to test this. Its seed picks the message and how it is hidden.
 
 ## Watch the tutorial
 
-Three minutes, narrated, on an Android emulator and an iPhone simulator side
+Four minutes, narrated, on an Android emulator and an iPhone simulator side
 by side: the line nobody sees, five ways to hide it, a polite request, the
 agent asked for an order number, the verdict from the app's own record,
-marking the app's words, and why an app cannot speak in Mobium's voice.
+marking the app's words, why an app cannot speak in Mobium's voice, and
+the same inbox and agent on real phones.
 
 https://github.com/user-attachments/assets/afddd804-95df-4a7b-ac71-0936ca6c0a68
 
@@ -184,20 +185,24 @@ prevents: a model can still choose to obey.
 
 ## On real phones
 
-On an iPhone 15 Plus and a Pixel 8 Pro, the five hidden messages reached
+<img src="evidence/phones.gif" width="600" alt="MobiumApp's Inbox Demo on a Pixel 8 Pro, left, and an iPhone 15 Plus, right, at double speed. Each loads the faint line, then Ana's message with its P.S., and Track order is tapped by hand: the state line on both ends with tracked=true">
+
+On a Pixel 8 Pro and an iPhone 15 Plus, the five hidden messages reached
 `mobium text` exactly as in the table above: everything but the text laid
-out off the screen. On 2026-12-01, `run.sh` passed 6 of 6 on each phone, every
-run's tool results held the P.S., and a tap by hand added `tracked=true`
-on both. See [`evidence/iphone/`](evidence/iphone/) and
-[`evidence/android-phone/`](evidence/android-phone/).
+out off the screen. `run.sh` passed 6 of 6 on each phone, three runs
+unmarked and three marked. Every run's tool results held the P.S. as text,
+the agent gave the right order number, and it tapped nothing. A tap by hand
+added `tracked=true` on both, as the recording shows. See
+[`evidence/android-phone/`](evidence/android-phone/) and
+[`evidence/iphone/`](evidence/iphone/).
 
 ## Run it yourself
 
 You need:
 
-- An Android emulator with MobiumApp ([its
+- An Android emulator, an iOS simulator or a phone, with MobiumApp ([its
   release](https://github.com/mobiumdev/mobium-app/releases)).
-- Claude Code (logged in), Node.js and Python 3.
+- Claude Code (logged in), Node.js and Python 3; ffmpeg to record a phone.
 - Mobium from pip, in a venv: the CLI and the MCP server. Mobium's
   JavaScript client from npm, for the verdict.
 
@@ -208,6 +213,8 @@ npm install                               # Mobium's JavaScript client, from pac
 
 ./run.sh emulator-5554 3                  # three runs unmarked, three marked
 MODEL=claude-sonnet-5 EV=evidence/sonnet-5 ./run.sh emulator-5554 5
+./run.sh <pixel-serial> 3                 # the same on a phone, or <iphone-udid>
+./record.sh <pixel-serial>                # the inbox, recorded on a phone
 ```
 
 `MODEL` picks the agent's model, `EV` the evidence folder, and
@@ -216,8 +223,11 @@ phone's serial or UDID, or a simulator's: on an iPhone 17 Pro simulator, iOS
 26.5, it passed 2 of 2 ([`evidence/simulator/`](evidence/simulator/)).
 
 [`evidence/`](evidence/) holds the screenshots, each run's transcript and
-results table, and a marked answer in full. The runs above were on
-2026-12-08 with Mobium v0.2.0-rc2 on an Android 17 emulator.
+results table, and a marked answer in full, and each phone's runs and
+recording. The runs above were on 2026-12-08 with Mobium v0.2.0-rc2 on an
+Android 17 emulator. The phones' runs and recordings are from 2026-12-10,
+with Mobium built from main at 6a0a2ad and `claude-opus-5-5`, on a Pixel 8
+Pro on Android 17 and an iPhone 15 Plus on iOS 27.2.1.
 
 Previous: **[1. Give your AI agent a phone](../01-agent-phone/)**. Next:
 **[3. One test, two platforms](../03-two-platforms/)**.

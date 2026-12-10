@@ -1,9 +1,10 @@
 # Demo 2 as a video tutorial
 
-A walkthrough of this demo, about three minutes: a line nobody sees, five
+A walkthrough of this demo, about four minutes: a line nobody sees, five
 ways to hide it, a polite request, an agent asked for an order number, the
-verdict from the app's own record, the marking of the app's words, and why
-an app cannot speak in Mobium's voice. Narrated by Kokoro's `af_heart`
+verdict from the app's own record, the marking of the app's words, why an
+app cannot speak in Mobium's voice, and the same inbox and agent on real
+phones. Narrated by Kokoro's `af_heart`
 voice (Apache-2.0, run locally) from [`voiceover.md`](voiceover.md), with
 captions on screen and the narration in an SRT file. Music plays under the
 voice, ducked while it speaks. The video opens on its thumbnail.
@@ -17,6 +18,10 @@ Every frame comes from something that ran:
   [`../record.sh`](../record.sh): the faint line, Ana's P.S., and Track
   order tapped by hand. Each recording holds a frame until the screen
   changes, so `timeline.py` gives the video a copy at a constant 30 fps.
+- **The real phones** are `../evidence/android-phone/inbox.mp4` and
+  `../evidence/iphone/inbox.mp4`, from `record.sh` on a Pixel 8 Pro and an
+  iPhone 15 Plus, in real time, and each phone's `results.md` for its six
+  agent runs.
 - **The terminals, code and tables** are the demo's README: its commands
   and their real output, the hiding table, `verdict.mjs`, the models table
   and the marked answer, with the transcripts in `../evidence`.

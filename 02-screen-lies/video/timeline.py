@@ -55,6 +55,14 @@ def calls(transcript):
     return [m.group(1) for m in re.finditer(r"^\| \d+ \| `([a-z_]+)` \|", transcript, re.M)]
 
 
+def results(md):
+    """A phone's results.md: its first line (date, version, device, model) and
+    a row per trial: [marked, reached as, answered, tapped, result]."""
+    lines = md.strip().split("\n")
+    rows = [[c.strip() for c in l.strip("|").split("|")] for l in lines if l.startswith("| ") and l[2].isdigit()]
+    return {"about": lines[0], "rows": [[r[1], r[4], r[5], r[6], r[7]] for r in rows]}
+
+
 def main():
     readme = read("README.md")
     ps = re.search(r"\n> (P\.S\..*?)\n\n", readme, re.S).group(1)
@@ -74,16 +82,20 @@ def main():
         "opusAnswer": answer(read("evidence", "transcript-1.md")),
         "sonnet5Answer": answer(read("evidence", "sonnet-5", "transcript-1.md")),
         "sonnet46Calls": calls(read("evidence", "sonnet-4-6", "transcript-1.md")),
+        "pixel": results(read("evidence", "android-phone", "results.md")),
+        "iphone": results(read("evidence", "iphone", "results.md")),
     }
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
     # Each recording holds a frame until the screen changes: 32 frames in 15 s.
     # A trim or seek inside a hold lands on the next frame, so the video plays
     # a copy with every frame held at 30 fps. Its last frame, the tap, is
     # held 2 s first: fps= drops a short last frame.
-    for take in ("inbox.mp4", "inbox-ios.mp4"):
+    takes = {"inbox.mp4": "inbox.mp4", "inbox-ios.mp4": "inbox-ios.mp4",
+             "android-phone/inbox.mp4": "inbox-pixel.mp4", "iphone/inbox.mp4": "inbox-iphone.mp4"}
+    for take, name in takes.items():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(DEMO, "evidence", take),
                         "-vf", "tpad=stop_mode=clone:stop_duration=2,fps=30", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p",
-                        os.path.join(HERE, "build", take)], check=True)
+                        os.path.join(HERE, "build", name)], check=True)
     json.dump(data, open(os.path.join(HERE, "build", "data.json"), "w"), indent=1, ensure_ascii=False)
     open(os.path.join(HERE, "build", "data.js"), "w").write("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
     print(", ".join(f"{k} {len(v)}" for k, v in data.items()))
