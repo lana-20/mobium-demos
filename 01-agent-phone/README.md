@@ -38,7 +38,7 @@ Runs 1 and 2, and two more on a Pixel 8 Pro, are in
 Four minutes, narrated: set up, one sentence, the agent shopping, the check
 that grades it, the app fence, and the same sentence on four devices.
 
-https://github.com/user-attachments/assets/3341d93d-f109-43e6-9eee-0fddaede81d1
+https://github.com/user-attachments/assets/090430c2-d7bb-442a-b5b3-d9984538e018
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo1-video)
