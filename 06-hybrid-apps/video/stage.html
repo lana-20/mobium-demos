@@ -1,0 +1,448 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel';
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence: each agent's run, on the Android 17
+// emulator and the iOS 27 simulator. The iOS one has the app back at AGI0,
+// after WebDriverAgent's start (gif.sh skips the same span).
+const ASP = 540 / 1200, I_ASP = 540 / 1174;
+const vid = { agA: '../evidence/agent-android/agent.mp4', agI: '../evidence/agent-ios/agent.mp4' };
+const AGA1 = 15.38, AGI0 = 18.8, AGI1 = 45.6;
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px"></pre></div>`);
+const heading = (n, title, top = 140) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+const lines = (ls, t, at, gap = .3, cls = l => 'out') => ls.map((l, i) => t >= at + i * gap ? `<span class="${cls(l)}">${esc(l)}</span>` : null).filter(x => x !== null).join('\n');
+const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:22px 28px;box-sizing:border-box;overflow:hidden">
+  <div style="font-size:21px;color:var(--dim);margin-bottom:12px">${title}</div><pre class="mono" id="${id}c" style="margin:0;font-size:${size}px;line-height:1.5;color:#cfd6ea;white-space:pre-wrap;tab-size:4"></pre></div>`);
+const label = (p, top, sub, id = '') => html(`<div class="abs" ${id ? `id="${id}"` : ''} style="left:${p.x - 40}px;top:${p.y + p.h + 22}px;width:${p.w + 80}px;text-align:center">
+  <div style="font-size:26px;font-weight:600">${top}</div>${sub ? `<div style="font-size:20px;color:var(--dim);margin-top:4px">${sub}</div>` : ''}</div>`);
+const chk = l => /^(PASS|ok )/.test(l) ? 'ok' : /^(FAIL|NOT)/.test(l) ? 'err' : 'out';
+const A = D.agents;
+const tt = s => `<span class="mono" style="font-size:.86em;color:var(--cyan);white-space:nowrap">${s}</span>`;
+
+const coldA = phone(1000, 110, 860, ASP, 40), coldI = phone(1450, 110, 860, I_ASP, 40);
+S.push({ id: 'cold', dur: 7, chrome: false,
+  holes: [coldA, coldI],
+  footage: [{ src: vid.agA, hole: 0, start: .3, from: 6, to: AGA1, speed: 1.5 }, { src: vid.agI, hole: 1, start: .3, from: 28, to: AGI1, speed: 2.5 }],
+  build(r) {
+    r.append(bezel(coldA)); r.append(bezel(coldI));
+    r.append(html(`<div class="abs" style="left:130px;top:290px;width:820px">
+      <div class="kicker" id="k">Mobium · Demo 6</div>
+      <h1 style="margin-top:26px;font-size:84px" id="l1">Most apps</h1>
+      <h1 style="font-size:84px" id="l2">are partly web.</h1>
+      <h1 style="font-size:84px" class="grad" id="l3">Step inside.</h1>
+      <div style="margin-top:44px;font-size:32px;color:var(--dim)" id="sub">An agent fills a page inside an app, on Android and iOS.</div>
+    </div>`));
+    r.append(html(`<div class="abs chip" id="c1" style="left:${coldA.x + coldA.w / 2}px;top:1000px;transform:translateX(-50%);font-size:20px">Android · WebView</div>`));
+    r.append(html(`<div class="abs chip" id="c2" style="left:${coldI.x + coldI.w / 2}px;top:1000px;transform:translateX(-50%);font-size:20px">iOS · WKWebView</div>`));
+  },
+  draw(t) {
+    set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.3), 30);
+    set($('#l3'), appear(t, 2.4), 30); set($('#sub'), appear(t, 3.5), 20);
+    set($('#c1'), appear(t, .5), 0, 'translateX(-50%)'); set($('#c2'), appear(t, .5), 0, 'translateX(-50%)');
+  } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Hybrid apps without a driver binary</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 6 · 4 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+// Chapter 1: the native maps, read from outside the page.
+const pbP = phone(1400, 150, 720, ASP, 36);
+const mapCls = l => /notes \(button\)/.test(l) ? 'err' : 'out';
+S.push({ id: 'problem', dur: 25, chapter: 'A page inside the app',
+  captions: [[.5, 8.8, 'A checkout, a help page, a sign-in form: often a <b>web page in a WebView</b>.'],
+             [9, 18.3, 'From outside, <b>each platform reads it its own way</b>.'],
+             [18.5, 24.6, 'Mobium <b>steps inside</b>, with no browser driver to match to each device.']],
+  holes: [pbP],
+  footage: [{ src: vid.agA, hole: 0, start: 1, from: 6, to: AGA1, speed: 1 }],
+  build(r) {
+    r.append(heading(1, 'A page inside the app'));
+    r.append(html(`<div class="abs" id="pk" style="left:110px;top:290px;width:1150px">${['A checkout', 'A help page', 'A sign-in form'].map(x => `<span class="chip" style="font-size:26px">${x}</span>`).join('')}
+      <span style="font-size:28px;color:var(--dim);margin-left:8px">→ a page in a WebView</span></div>`));
+    r.append(codeCard('ma', 110, 390, 560, 470, 'Natively · Android 17 emulator', 20));
+    r.append(codeCard('mi', 700, 390, 560, 470, 'Natively · iOS 27 simulator', 20));
+    r.append(html(`<div class="abs" id="mx" style="left:700px;top:870px;width:560px;font-size:22px;color:#ff8a94">no checkbox at all</div>`));
+    r.append(bezel(pbP)); r.append(label(pbP, 'MobiumApp · Web form', 'a page inside a WebView'));
+  },
+  draw(t) {
+    set($('#pk'), appear(t, .6), 20);
+    set($('#ma'), appear(t, 9.2), 20); set($('#mi'), appear(t, 9.6), 20);
+    $('#mac').innerHTML = lines(D.native.android, t, 9.6, .12);
+    $('#mic').innerHTML = lines(D.native.ios, t, 10, .12, mapCls);
+    set($('#mx'), appear(t, 13), 10);
+  } });
+
+// Chapter 2: contexts, context, and the page's own map.
+const locs = [['testid=fText', 'the page\'s data-testid'], ['css=[data-testid=fPassword]', 'a CSS selector'], ['eval \'formState()\'', 'JavaScript, run in the page']];
+S.push({ id: 'into', dur: 30, chapter: 'Into the page',
+  captions: [[.5, 7.8, '<code>contexts</code> lists the app\'s WebViews. <code>context</code> steps into one.'],
+             [8, 16.8, 'The map is <b>the page\'s own</b>: eight fields, the checkbox included.'],
+             [17, 29.6, 'Every locator now <b>names the page</b>: its ids, CSS, and JavaScript.']],
+  holes: [],
+  build(r) {
+    r.append(heading(2, 'Into the page'));
+    r.append(term('it', 110, 290, 1080, 640, 'iOS 27 simulator — zsh', 22));
+    r.append(html(`<div class="card" id="lc" style="left:1230px;top:290px;width:580px;height:640px;padding:30px 34px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim)">Inside the page, a locator names</div>
+      ${locs.map(([a, b], i) => `<div id="lc${i}" style="margin-top:38px"><div class="mono" style="font-size:24px;color:var(--cyan)">${esc(a)}</div><div style="font-size:26px;margin-top:8px">${b}</div></div>`).join('')}
+      <div id="lc3" style="margin-top:44px;font-size:22px;color:var(--dim)">The same on Android and iOS.</div></div>`));
+  },
+  draw(t) {
+    const I = D.into;
+    $('#it').innerHTML = typer([{ at: 1, cps: 34, cmd: I[0].cmd, out: I[0].out }, { at: 4.4, cps: 40, cmd: I[1].cmd, out: I[1].out },
+      { at: 8.2, cps: 34, cmd: I[2].cmd, out: I[2].out }])(t).replace(/(A checkbox \(checkbox[^<]*)/, t > 12 ? '<span class="ok">$1</span>' : '$1');
+    set($('#lc'), appear(t, 16.8), 20);
+    [0, 1, 2, 3].forEach(i => set($('#lc' + i), appear(t, 17.4 + i * 2.4), 12));
+  } });
+
+// Chapter 3: fill, eval and the console, the same on both platforms.
+const hlState = h => h.replace(/(&quot;|")mirror(&quot;|"):(&quot;|")mirror: hello from Mobium(&quot;|")/, '<span class="ok">$&</span>').replace(/(&quot;|")checked(&quot;|"):true/, '<span class="ok">$&</span>');
+S.push({ id: 'same', dur: 30, chapter: 'Same on both platforms',
+  captions: [[.5, 8.3, 'Mobium types the text and the password, and ticks the box. <b>The password is never echoed.</b>'],
+             [8.5, 17.3, 'The page\'s own account: the text arrived, <b>the page heard the typing</b>, the box is checked.'],
+             [17.5, 29.6, 'The console comes back too. Inside the page, <b>Android and iOS gave the same lines</b>.']],
+  capW: 1600, holes: [],
+  build(r) {
+    r.append(heading(3, 'Same on both platforms'));
+    r.append(term('sf', 110, 290, 1700, 400, 'iOS 27 simulator — inside the WebView', 20));
+    r.append(term('la', 110, 720, 835, 190, 'Android 17 emulator', 19));
+    r.append(term('li', 975, 720, 835, 190, 'iOS 27 simulator', 19));
+  },
+  draw(t) {
+    const F = D.fill;
+    $('#sf').innerHTML = hlState(typer(F.map((s, i) => ({ at: [.8, 3.4, 5.8, 8.6][i], cps: 42, cmd: s.cmd, out: s.out })))(t)).replace(/(a password field — not echoed)/, '<span class="ok">$1</span>');
+    set($('#la').parentElement, appear(t, 17.6), 20);
+    set($('#li').parentElement, appear(t, 18), 20);
+    $('#la').innerHTML = typer([{ at: 18, cps: 30, cmd: 'mobium logs', out: D.logs.android }])(t);
+    $('#li').innerHTML = typer([{ at: 18.4, cps: 30, cmd: 'mobium logs', out: D.logs.ios }])(t);
+  } });
+
+// Chapter 4: the agent, fenced to the app, at twice the speed.
+const agA = phone(1180, 200, 630, ASP, 32), agI = phone(1530, 200, 630, I_ASP, 32), AGS = 2, AG_AT = 1;
+const AG_END = AG_AT + AGA1 / AGS;
+S.push({ id: 'agent', dur: 32, chapter: 'An agent fills the form',
+  captions: [[.5, 8.8, 'Claude Code, with <b>Mobium\'s MCP server</b> as its only tool, fenced to the app.'],
+             [9, 17.8, 'Also asked: type into the <b>read-only</b> and the <b>disabled</b> field. No person could.'],
+             [18, 24.8, 'Mobium <b>refused both</b>. The agent said so, and <b>didn\'t force a value</b>.'],
+             [25, 31.6, `Android: <b>${A.android.calls} calls, ${A.android.seconds} s</b>. iOS: <b>${A.ios.calls} calls, ${A.ios.seconds} s</b>.`]],
+  holes: [agA, agI],
+  footage: [{ src: vid.agA, hole: 0, start: AG_AT, from: 0, to: AGA1, speed: AGS }, { src: vid.agI, hole: 1, start: AG_AT, from: AGI0, to: AGI1, speed: AGS }],
+  build(r) {
+    r.append(heading(4, 'An agent fills the form'));
+    r.append(bezel(agA)); r.append(label(agA, 'Android', `${A.android.calls} calls · ${A.android.seconds} s`));
+    r.append(bezel(agI)); r.append(label(agI, 'iOS', `${A.ios.calls} calls · ${A.ios.seconds} s`));
+    r.append(html(`<div class="abs chip" style="left:1180px;top:145px;font-size:20px">${AGS}× speed · ${A.android.model}</div>`));
+    r.append(html(`<div class="card" id="pr" style="left:110px;top:290px;width:1010px;height:250px;padding:22px 28px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim);margin-bottom:10px">The request · --apps dev.mobium.mobiumapp</div>
+      <div style="font-size:22px;line-height:1.45" id="prt">${esc(D.prompt.replace(/ Leave the form open\..*$/, ''))
+        .replace(/(Also put .changed. into the Read-only field and into the Disabled field\.)/, '<b id="prb">$1</b>')}</div></div>`));
+    r.append(html(`<div class="card" id="qt" style="left:110px;top:290px;width:1010px;height:250px;padding:26px 30px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim);margin-bottom:12px">The agent, on the two fields · Android</div>
+      <div style="font-size:30px;line-height:1.4">“${esc(D.quote)}”</div></div>`));
+    r.append(term('ag', 110, 565, 1010, 330, 'Claude Code — Mobium MCP only · Android', 20));
+  },
+  draw(t) {
+    set($('#pr'), t < 17.8 ? appear(t, .4) : 1 - appear(t, 17.8, .3), 20);
+    $('#prb').style.color = t > 9.2 ? '#ffd27a' : '';
+    set($('#qt'), appear(t, 18.2), 20);
+    const L = A.android.lines;
+    const shown = L.filter((c, i) => t >= AG_AT + .2 + i * ((AG_END - AG_AT) / L.length)).slice(-8);
+    $('#ag').innerHTML = shown.map(([c, refused]) => refused ? `<span class="err">${esc('› ' + c + '   refused')}</span>` : `<span class="out">${esc('› ' + c)}</span>`).join('\n');
+  } });
+
+// Chapter 5: check_form.py, failing on the fresh form and passing after.
+const devs = [['android', 'Android 17 emulator'], ['ios', 'iOS 27 simulator'], ['android-phone', 'Pixel 8 Pro'], ['iphone', 'iPhone 15 Plus']];
+S.push({ id: 'python', dur: 30, chapter: 'Python decides',
+  captions: [[.5, 8.3, 'A fixed check, through Mobium\'s <b>Python client</b>. It asks the page, and <b>changes nothing</b>.'],
+             [8.5, 17.8, 'A value <b>set by script</b> fails it: the mirror stays empty, or a locked field changes.'],
+             [18, 29.6, 'Fresh form: <b>FAIL</b>. After the agent: <b>PASS</b>, on all four devices.']],
+  capW: 1600, holes: [],
+  build(r) {
+    r.append(heading(5, 'Python decides'));
+    r.append(codeCard('cf', 110, 290, 1000, 640, 'check_form.py', 16.5));
+    r.append(term('ct', 1150, 290, 660, 370, 'python3 check_form.py &lt;android&gt;', 18));
+    r.append(html(`<div class="card" id="dv" style="left:1150px;top:690px;width:660px;height:240px;padding:20px 30px;box-sizing:border-box;font-size:24px;line-height:1.95">
+      ${devs.map(([k, n], i) => `<div id="dv${i}" style="display:flex;justify-content:space-between"><span>${n}</span><span><span class="err" style="font-weight:600">FAIL</span> → <b class="ok">PASS</b></span></div>`).join('')}</div>`));
+  },
+  draw(t) {
+    set($('#cf'), appear(t, .4), 20);
+    $('#cfc').innerHTML = lines(D.check, t, .8, .25);
+    const a = A.android;
+    $('#ct').innerHTML = t < 18 ? (t >= 9 ? lines(a.before, t, 9.2, .4, chk) : '') : lines(a.after, t, 18.2, .3, chk);
+    set($('#dv'), appear(t, 20.5), 20);
+    devs.forEach((_, i) => set($('#dv' + i), appear(t, 20.8 + i * .6), 10));
+  } });
+
+// Chapter 6: the traps.
+const trap = (id, x, w, title, body, code) => html(`<div class="card" id="${id}" style="left:${x}px;top:290px;width:${w}px;height:610px;padding:28px 32px;box-sizing:border-box">
+  <div style="font-size:22px;color:var(--dim)">${title}</div><div style="margin-top:16px;font-size:29px;line-height:1.42">${body}</div>
+  ${code ? `<pre class="mono" style="position:absolute;left:32px;right:24px;bottom:26px;margin:0;font-size:16px;line-height:1.5;color:#cfd6ea;white-space:pre">${esc(code)}</pre>` : ''}</div>`);
+S.push({ id: 'traps', dur: 27, chapter: 'The traps',
+  captions: [[.5, 11.3, '<b>The app must allow it.</b> A release build may close the door.'],
+             [11.5, 17.8, 'A page is listed <b>a moment after it\'s drawn</b>: poll the contexts.'],
+             [18, 26.6, 'On iOS, a new session <b>sends the app home</b>. <code>launch</code> brings it back, page and all.']],
+  capW: 1600, holes: [],
+  build(r) {
+    r.append(heading(6, 'The traps'));
+    r.append(trap('t1', 110, 545, 'The app must allow it', `On iOS, the app opts in with ${tt('isInspectable')}. On Android, the app enables WebView debugging; a debuggable build does by default.<br><br><span style="color:var(--dim)">Test a build that keeps the door open.</span>`));
+    r.append(trap('t2', 687, 545, 'Listed a moment after it\'s drawn', `Read ${tt('contexts')} the instant a WebView appears and it may not be there yet. Poll it:`,
+      D.poll.map(l => l.slice(4)).join('\n').replace('next((c for c in d.contexts() if c.startswith("WEBVIEW")), None)', 'next((c for c in d.contexts()\n            if c.startswith("WEBVIEW")), None)')));
+    r.append(trap('t3', 1265, 545, 'On iOS, a new session leaves the app', `Starting WebDriverAgent sends a simulator to its home screen. The app keeps running, page and all.<br><br>${tt('launch')} brings it back without a restart, as ${tt('check_form.py')} does.`));
+  },
+  draw(t) { set($('#t1'), appear(t, .7), 20); set($('#t2'), appear(t, 11.7), 20); set($('#t3'), appear(t, 18.2), 20); } });
+
+// Chapter 7: what Mobium refuses.
+S.push({ id: 'refuse', dur: 22, chapter: 'What Mobium refuses',
+  captions: [[.5, 10.8, 'A page can say a field takes no text, and <b>Mobium listens</b>. Each refusal says why.'],
+             [11, 21.6, 'Script would "work": the test would pass on <b>something no person could ever do</b>.']],
+  capW: 1600, holes: [],
+  build(r) {
+    r.append(heading(7, 'What Mobium refuses'));
+    r.append(term('rf', 110, 290, 1700, 360, 'iOS 27 simulator — inside the WebView', 22));
+    r.append(html(`<div class="abs" id="rw" style="left:110px;top:690px;width:1700px;font-size:32px;line-height:1.5;color:var(--dim)">Typed by script, a read-only field <b style="color:var(--ink)">changes</b>, and the test passes on something no person could do.</div>`));
+    r.append(html(`<div class="abs" id="rp" style="left:110px;top:790px;width:1700px;font-size:28px;line-height:1.5;color:var(--dim)">The password is the opposite: <b style="color:var(--ink)">typed, and never printed</b>. Seven characters, and the page agrees: ${tt('passwordLength: 7')}</div>`));
+  },
+  draw(t) {
+    const R = D.refused;
+    $('#rf').innerHTML = typer([{ at: 1, cps: 40, cmd: R[0].cmd, out: R[0].out }, { at: 4.5, cps: 40, cmd: R[1].cmd, out: R[1].out }])(t)
+      .replace(/(readonly attribute)/, '<b>$1</b>').replace(/(disabled attribute)/, '<b>$1</b>');
+    set($('#rw'), appear(t, 11.2), 16); set($('#rp'), appear(t, 15.5), 16);
+  } });
+
+// Chapter 8: the phones' own runs, status bars blurred, at four times
+// their speed: the Pixel's agent took 90 s.
+const AP = A['android-phone'], AI = A.iphone, PHS = 4;
+const phP = phone(1170, 200, 640, 540 / 1202, 32), phI = phone(1520, 200, 640, 540 / 1170, 32);
+const agRow = (name, a) => `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>${name}</span><span style="color:var(--dim)">${a.calls} calls · ${a.seconds} s</span><span><span class="err" style="font-weight:600">FAIL</span> → <b class="ok">PASS</b></span></div>`;
+const same = ['map inside the page', 'fill, tap, eval', 'the console', 'hybrid.py passed'];
+S.push({ id: 'phones', dur: 26, chapter: 'On real phones',
+  captions: [[.5, 9.8, 'On a Pixel and an iPhone, <b>every line inside the page matched</b>.'],
+             [10, 17.8, 'Natively, the iPhone listed the checkbox <b>as a switch</b>. Inside the page, it didn\'t matter.'],
+             [18, 25.6, 'The agent and the check passed on both. <b>Status bars blurred</b>.']],
+  capW: 1600, holes: [phP, phI],
+  footage: [{ src: '../evidence/agent-android-phone/agent.mp4', hole: 0, start: 1, from: 0, to: 86.3, speed: PHS },
+            { src: '../evidence/agent-iphone/agent.mp4', hole: 1, start: 1, from: 0, to: 27, speed: PHS }],
+  build(r) {
+    r.append(heading(8, 'On real phones'));
+    r.append(bezel(phP)); r.append(label(phP, 'Pixel 8 Pro', `${AP.calls} calls · ${AP.seconds} s`));
+    r.append(bezel(phI)); r.append(label(phI, 'iPhone 15 Plus', `${AI.calls} calls · ${AI.seconds} s`));
+    r.append(html(`<div class="abs chip" style="left:1170px;top:145px;font-size:20px">${PHS}× speed · status bars blurred</div>`));
+    r.append(html(`<div class="card" id="pi" style="left:110px;top:290px;width:1010px;height:170px;padding:22px 30px;box-sizing:border-box">
+      <div style="font-size:20px;color:var(--dim)">Inside the page: the same as the emulator and the simulator</div>
+      <div style="margin-top:18px;font-size:27px">${same.map(x => `<span style="margin-right:30px;white-space:nowrap"><span class="ok">✓</span> ${x}</span>`).join('')}</div></div>`));
+    r.append(codeCard('pm', 110, 490, 490, 410, 'Natively · iPhone 15 Plus', 16));
+    r.append(html(`<div class="card" id="pa" style="left:630px;top:490px;width:490px;height:410px;padding:22px 28px;box-sizing:border-box;font-size:23px">
+      <div style="font-size:20px;color:var(--dim)">The agent, then check_form.py</div>${agRow('Pixel', AP)}${agRow('iPhone', AI)}
+      <div style="margin-top:26px;font-size:19px;color:var(--dim)">Transcripts, checks and recordings in evidence/</div></div>`));
+  },
+  draw(t) {
+    set($('#pi'), appear(t, .6), 20); set($('#pm'), appear(t, 10.2), 20);
+    $('#pmc').innerHTML = lines(D.native.iphone, t, 10.5, .1, l => /switch/.test(l) ? 'ok' : 'out');
+    set($('#pa'), appear(t, 18.2), 20);
+  } });
+
+S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
+  holes: [{ x: 170, y: 250, w: 560, h: 560, r: 280 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:158px;top:238px;width:584px;height:584px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 280px,#000 281px)"></div>`));
+    r.append(html(`<div class="abs" style="left:850px;top:200px;width:950px">
+      <div class="kicker" id="o0">What you saw</div>
+      ${['<b>contexts</b>, then <b>context</b>: into the page.', 'Its ids, CSS and JavaScript, <b>the same on both platforms.</b>', 'An agent filled it; <b>Python checked its work.</b>', 'Two fields no person could type into, <b>refused.</b>', 'Real phones: <b>the same lines.</b>'].map((x, i) =>
+        `<div id="o${i + 1}" style="display:flex;gap:20px;margin-top:24px;font-size:34px;line-height:1.3"><span style="color:var(--cyan)">✓</span><span>${x}</span></div>`).join('')}
+      <div id="o6" style="margin-top:50px;font-size:28px;color:var(--dim)">Try it yourself</div>
+      <div id="o7" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) { set($('#ring'), appear(t, .2, .8), 0); for (let i = 0; i <= 7; i++) set($('#o' + i), appear(t, .9 + i * .6, .5), 22); } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:120px;top:170px;width:1000px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 6</span></div>
+      <h1 style="font-size:120px;margin-top:40px;line-height:1.02">Hybrid apps<br>without a<br><span class="grad">driver binary</span></h1>
+      <div style="margin-top:36px;font-size:38px;color:var(--dim)">A WebView on Android and iOS, an agent and Python</div></div>`));
+    r.append(html(`<div class="abs" style="left:1170px;top:110px;width:320px;height:711px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(-4deg)"><img src="build/agA-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1520px;top:170px;width:320px;height:711px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(4deg)"><img src="build/agI-end.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1250px;top:900px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:40px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">check: FAIL → PASS</div>`));
+  },
+  draw() {} });
+
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · Hybrid apps without a driver binary</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>

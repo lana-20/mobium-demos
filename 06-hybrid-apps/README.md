@@ -17,6 +17,21 @@ Protocol to an Android WebView, and WebKit's own inspector protocol to an
 iOS one, over the connection the device already has. The page is
 [MobiumApp](https://github.com/mobiumdev/mobium-app)'s Web form.
 
+## Watch the tutorial
+
+Four minutes, narrated: how each platform reads a page from outside,
+stepping into it, the same commands and answers on Android and iOS, an
+agent that fills the form over MCP, Mobium's Python client checking its
+work on four devices, the traps, what Mobium refuses, and the real phones.
+
+PLAYER-LINK
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo6-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## Into the page
 
 Natively, each platform reads a WebView through its accessibility tree,
@@ -125,7 +140,7 @@ freshly opened form, where it must fail, and once after the agent.
 | | Android 17 emulator | iOS 27 simulator | Pixel 8 Pro | iPhone 15 Plus |
 | --- | --- | --- | --- | --- |
 | The check, before | FAIL: 5 of 7 | FAIL: 5 of 7 | FAIL: 5 of 7 | FAIL: 5 of 7 |
-| The agent | 15 Mobium calls, 24 s, $0.55 | 17 calls, 44 s, $0.24 | 11 calls, 53 s, $0.19 | 11 calls, 31 s, $0.19 |
+| The agent | 15 Mobium calls, 24 s, $0.55 | 17 calls, 44 s, $0.24 | 15 calls, 90 s, $0.19 | 15 calls, 27 s, $0.20 |
 | The check, after | **PASS**: 7 of 7 | **PASS** | **PASS** | **PASS** |
 
 On every device, Mobium refused typing into the two fields, and the agent
@@ -136,9 +151,8 @@ them. Every transcript and check is in [`evidence/`](evidence/), one folder
 per device: [emulator](evidence/agent-android/transcript.md),
 [simulator](evidence/agent-ios/transcript.md),
 [Pixel](evidence/agent-android-phone/transcript.md) and
-[iPhone](evidence/agent-iphone/transcript.md). The emulator and the
-simulator runs were recorded (`agent.mp4` beside each); the phones were
-not, since a phone's screen is somebody's.
+[iPhone](evidence/agent-iphone/transcript.md), each with its recording,
+`agent.mp4`.
 
 ## The traps
 
@@ -176,6 +190,8 @@ The answer says seven characters, and the page agrees, `passwordLength: 7`.
 
 ## On real phones
 
+<img src="evidence/agent-phones.gif" width="420" alt="The same agent fills the Web form on a Pixel 8 Pro and an iPhone 15 Plus side by side, at four times their speed, labeled 'Pixel 8 Pro, 90 s' and 'iPhone 15 Plus, 27 s': from the app's first screen to WebViews, then the form, where the text, its mirror line, the email, the password's dots and the ticked box appear. Each phone's status bar is blurred">
+
 On an iPhone 15 Plus and a Pixel 8 Pro, every line inside the page matched
 the emulator and the simulator, tap coordinates aside: the same `map`, the
 same `eval`, the same console. [`hybrid.py`](hybrid.py) passed on both, and
@@ -185,7 +201,9 @@ with nothing to install for the page.
 
 Natively, the iPhone listed the checkbox, as a switch, which the simulator
 left out. The Pixel listed the same fields as the emulator. Inside the page,
-`testid=` and `css=` didn't care. See
+`testid=` and `css=` didn't care. Each phone's recording has its status
+bar blurred by [`mask-status-bar.sh`](mask-status-bar.sh): its icons say
+which apps the phone's owner uses. See
 [`evidence/iphone.txt`](evidence/iphone.txt) and
 [`evidence/android-phone.txt`](evidence/android-phone.txt).
 
@@ -210,8 +228,9 @@ pip install --pre mobium          # the CLI, the MCP server and the Python clien
 ./run.sh <phone-id>               # a Pixel or an iPhone
 ./agent.sh <emulator-serial>      # the agent, between two runs of check_form.py
 ./agent.sh <simulator-udid>
-./agent.sh <phone-id>             # a Pixel or an iPhone, not recorded
+./agent.sh <phone-id>             # a Pixel or an iPhone, status bar blurred
 SKIP_IOS=18.8 ./gif.sh "Android emulator · 24 s, at 4×" "iOS simulator · 44 s, at 4×"
+PHONES=1 ./gif.sh "Pixel 8 Pro · 90 s, at 4×" "iPhone 15 Plus · 27 s, at 4×"
 ```
 
 `MOBIUM=<path>` picks the `mobium` binary for `run.sh`. `MODEL` picks the
@@ -224,7 +243,7 @@ python3 check_form.py <device>
 
 [`evidence/`](evidence/) holds each device's transcript, ending with
 `hybrid.py`'s run, and in each `agent-*` folder the agent's transcript and
-both runs of the check, with the recordings and the GIF. Every run shown was
+both runs of the check, with the recordings and the two GIFs. Every run shown was
 on 2026-12-09, with Mobium built from main at 6a0a2ad and MobiumApp 1.0.0, on
 an Android 17 emulator, an iOS 27.0 simulator, a Pixel 8 Pro on Android 17
 and an iPhone 15 Plus on iOS 27.2.1.

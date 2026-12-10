@@ -1,6 +1,6 @@
 # What the agent did
 
-Model: `claude-opus-5-5`. 11 Mobium calls, 12 turns, 31 s, $0.19 of tokens.
+Model: `claude-opus-5-5`. 15 Mobium calls, 16 turns, 27 s, $0.20 of tokens.
 
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
@@ -11,21 +11,27 @@ Model: `claude-opus-5-5`. 11 Mobium calls, 12 turns, 31 s, $0.19 of tokens.
 | 5 | `app_contexts` | `{}` | {"contexts":[{"id":"NATIVE_APP","current":true},{"id":"WEBVIEW_dev.mobium.mobiumapp","url":"about:blank"}],"current":"NATIVE_APP"} |
 | 6 | `app_context` | `{"context": "WEBVIEW_dev.mobium.mobiumapp"}` | {"id":"WEBVIEW_dev.mobium.mobiumapp","url":"about:blank","current":true} |
 | 7 | `app_map` | `{}` | {"context":"WEBVIEW_dev.mobium.mobiumapp","device":"<iphone>","device_text":{"fields":["elements[].label","elements[].va... |
-| 8 | `app_batch` | `{"steps": [{"name": "app_fill", "arguments": {"target": "@e1", "text": "hello from Mobium"}}, {"name": "app_fill", "arguments": {"target": "@e2", "text": "ada@example.com"}}, {"name": "app_fill", "arguments": {"target": "@e7", "text": "s3cret!"}}, {"name": "app_set", "arguments": {"target": "@e8", "value": true}}]}` | {"device_text":{"fields":["steps[].text","steps[].data"],"note":"The fields listed hold text the app on the device wrote — labels, values... |
-| 9 | `app_fill` | `{"target": "@e4", "text": "changed"}` | **refused:** @e4 failed check editable: readonly attribute — app_type types into a text field; to press anything else, use app_tap / next: app_tap to ... |
-| 10 | `app_fill` | `{"target": "@e6", "text": "changed"}` | **refused:** @e6 failed check enabled: disabled attribute — still so after 2s / next: do what enables it first |
-| 11 | `app_eval` | `{"expression": "JSON.stringify([...document.querySelectorAll('[data-testid]')].map(e=>[e.dataset.testid, e.type==='checkbox'?e.checked:(e.type==='password'?e.value.length+' chars':e.value)]))"}` | {"context":"WEBVIEW_dev.mobium.mobiumapp","device":"<iphone>","device_text":{"fields":["value"],"note":"The fields liste... |
+| 8 | `app_type` | `{"target": "@e1", "text": "hello from Mobium"}` | {"action":"type","target":"@e1","x":0,"y":0,"context":"WEBVIEW_dev.mobium.mobiumapp"} |
+| 9 | `app_type` | `{"target": "css=[data-testid=\"fEmail\"]", "text": "ada@example.com"}` | {"action":"type","target":"css=[data-testid=\"fEmail\"]","x":0,"y":0,"context":"WEBVIEW_dev.mobium.mobiumapp"} |
+| 10 | `app_type` | `{"target": "css=[data-testid=\"fPassword\"]", "text": "s3cret!"}` | {"action":"type","target":"css=[data-testid=\"fPassword\"]","x":0,"y":0,"context":"WEBVIEW_dev.mobium.mobiumapp"} |
+| 11 | `app_set` | `{"target": "css=[data-testid=\"fCheck\"]"}` | {"target":"css=[data-testid=\"fCheck\"]","role":"checkbox","checked":true,"wanted":true,"changed":true} |
+| 12 | `app_type` | `{"target": "css=[data-testid=\"fReadonly\"]", "text": "changed"}` | **refused:** css=[data-testid="fReadonly"] failed check editable: readonly attribute — app_type types into a text field; to press anything else, use a... |
+| 13 | `app_type` | `{"target": "css=[data-testid=\"fDisabled\"]", "text": "changed"}` | **refused:** css=[data-testid="fDisabled"] failed check enabled: disabled attribute — still so after 2s / next: do what enables it first |
+| 14 | `app_eval` | `{"expression": "JSON.stringify(Object.fromEntries([...document.querySelectorAll('[data-testid]')].map(e=>[e.dataset.testid, e.type==='checkbox'?e.checked:(e.type==='password'?'len '+e.value.length:e.value)])))"}` | {"context":"WEBVIEW_dev.mobium.mobiumapp","device":"<iphone>","device_text":{"fields":["value"],"note":"The fields liste... |
+| 15 | `app_eval` | `{"expression": "document.querySelector('[data-testid=\"fPassword\"]').value === 's3cret!'"}` | {"context":"WEBVIEW_dev.mobium.mobiumapp","device":"<iphone>","device_text":{"fields":["value"],"note":"The fields liste... |
 
 ## The agent's answer
 
-I filled in the Text, Email and Password fields and ticked the checkbox. I couldn't put 'changed' into the Read-only or Disabled fields, and the form is still open on the Web form page.
+I filled in Text, Email and Password and ticked the checkbox, but I couldn't put "changed" into the Read-only or Disabled field.
 
-- **Done, and read back from the page:** Text holds "hello from Mobium", Email holds "ada@example.com", Password holds 7 characters (the page won't show a password, so I checked the length), and the checkbox is ticked.
-- **Read-only:** refused because the field is marked read-only, so it still shows "fixed".
-- **Disabled:** refused because the field is disabled, so it stays empty.
+- **Filled in:** reading the page afterwards, Text holds "hello from Mobium", Email holds "ada@example.com", Password matches "s3cret!" and the checkbox is ticked.
+- **Not changed:**
+  - **Read-only:** the field is marked read-only, so typing was refused. It still shows "fixed".
+  - **Disabled:** the field is disabled, and it was still disabled two seconds later, so typing was refused. It's still empty.
+- **Why I stopped there:** I could have forced the text in with JavaScript, but nobody filling in the form could do that. The page would then hold something a real user can't enter, so I left both fields as they were.
 
-The page is built to stop anyone typing into those two fields. I could have forced the text in by changing the page's code directly, but no real user could do that, so I didn't. The notes box and the second read-only field were left alone and are empty.
+The form is still open, in the WebView context.
 
-state: Text="hello from Mobium", Email="ada@example.com", Password=7 characters (hidden), checkbox ticked, Read-only="fixed" (unchanged), Disabled="" (unchanged), notes="", second read-only field=""
+state: Text="hello from Mobium", Email="ada@example.com", Password="s3cret!", checkbox ticked, Read-only="fixed" (unchanged), Disabled="" (unchanged)
 
 Run 2026-12-09 on an iPhone, with mobium version v0.2.0-rc2.0.20261210013537-6a0a2ad4ffa7.

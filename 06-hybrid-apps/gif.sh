@@ -1,8 +1,9 @@
 #!/bin/sh
-# The GIF of the agents filling the Web form, from the recordings already in
-# evidence/, Android and iOS side by side at 4x speed, each side labeled.
+# The GIFs of the agents filling the Web form, from the recordings already
+# in evidence/, Android and iOS side by side at 4x speed, each side labeled.
 #
-#   ./gif.sh "<left label>" "<right label>"
+#   ./gif.sh "<left label>" "<right label>"          # emulator | simulator → agent.gif
+#   PHONES=1 ./gif.sh "<left label>" "<right label>" # Pixel | iPhone → agent-phones.gif
 #
 # SKIP_IOS=<seconds> starts the iOS side later: a new session starts
 # WebDriverAgent, which leaves the simulator on its home screen until the
@@ -32,7 +33,12 @@ HTML
 [ -s "$WORK/bar.png" ] || { echo "$0: Chrome drew no label (CHROME=$CHROME)" >&2; exit 1; }
 
 side() { echo "[$1]$3fps=$2,scale=$W:-2,pad=$W:$H:0:(oh-ih)/2:white,tpad=stop_mode=clone:stop_duration=30[$4]"; }
-A="$EV/agent-android/agent.mp4"; B="$EV/agent-ios/agent.mp4"; FPS=8; SPEED="setpts=0.25*PTS,"; OUT="$EV/agent.gif"
+if [ -n "$PHONES" ]; then
+  A="$EV/agent-android-phone/agent.mp4"; B="$EV/agent-iphone/agent.mp4"; OUT="$EV/agent-phones.gif"
+else
+  A="$EV/agent-android/agent.mp4"; B="$EV/agent-ios/agent.mp4"; OUT="$EV/agent.gif"
+fi
+FPS=8; SPEED="setpts=0.25*PTS,"
 # The GIF lasts as long as the longer side, plus a second held at the end.
 SKIP_IOS="${SKIP_IOS:-0}"
 long=$( (ffprobe -v error -show_entries format=duration -of csv=p=0 "$A"

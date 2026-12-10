@@ -9,9 +9,10 @@
 #
 # Needs mobium on PATH and Mobium's Python client (pip install --pre mobium),
 # Claude Code (`claude`, logged in), ffmpeg, and MobiumApp
-# (dev.mobium.mobiumapp) on the device. An emulator's and a simulator's
-# screen is recorded; the transcript, recording and checks are kept in
-# evidence/agent-<platform>/.
+# (dev.mobium.mobiumapp) on the device. The screen is recorded; on a phone
+# the status bar is blurred (mask-status-bar.sh), since its icons say which
+# apps the phone's owner uses. The transcript, recording and checks are kept
+# in evidence/agent-<platform>/.
 #
 # MODEL picks the agent's model (default claude-opus-5-5); BUDGET_USD caps a
 # run's spend (default 2).
@@ -24,9 +25,6 @@ case "$DEV" in
   ?*) KIND=android-phone; DRV= ;;
   *) echo "usage: $0 <android-serial | ios-udid>" >&2; exit 2 ;;
 esac
-# A phone is not recorded: its screen is somebody's, and on an iPhone a
-# second session would take WebDriverAgent from the agent.
-case $KIND in android|ios) RECORD=1 ;; *) RECORD= ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODEL="${MODEL:-claude-opus-5-5}"
 BUDGET_USD="${BUDGET_USD:-2}"
@@ -96,10 +94,12 @@ m daemon stop >/dev/null 2>&1
 
 # Android is recorded from a daemon of its own, through the dump driver,
 # which starts no server. The simulator is recorded by simctl: a second
-# Mobium session would restart WebDriverAgent, which sends the app home.
-if [ -z "$RECORD" ]; then
-  :
-elif [ $KIND = android ]; then
+# Mobium session would restart WebDriverAgent, which sends the app home. An
+# iPhone is recorded by the agent's own session: its MCP server joins the
+# daemon that records (MOBIUM_SESSION, below).
+if [ $KIND = iphone ]; then
+  m record start >/dev/null
+elif [ $KIND = android ] || [ $KIND = android-phone ]; then
   MOBIUM_SESSION=demo6-rec "$MOBIUM_BIN" --device "$DEV" --driver uiautomator record start >/dev/null
 else
   xcrun simctl io "$DEV" recordVideo --codec h264 --force "$WORK/full.mp4" 2>/dev/null &
@@ -121,7 +121,7 @@ followed by what the page holds when you are done."
 echo "asking $MODEL: $PROMPT"
 start=$(date +%s)
 # Mobium's tools only, in an empty directory: nothing to read but the device.
-(cd "$WORK" && env -u CLAUDECODE claude -p "$PROMPT" --model "$MODEL" \
+(cd "$WORK" && env -u CLAUDECODE MOBIUM_SESSION=demo6 claude -p "$PROMPT" --model "$MODEL" \
   --mcp-config "$WORK/mcp.json" --strict-mcp-config --tools "" \
   --max-budget-usd "$BUDGET_USD" --allowedTools "mcp__mobium" \
   --output-format stream-json --verbose < /dev/null > "$WORK/agent.jsonl"
@@ -129,16 +129,18 @@ start=$(date +%s)
 took=$(( $(date +%s) - start ))
 status=$(cat "$WORK/agent.status")
 
-if [ -z "$RECORD" ]; then
-  :
-elif [ $KIND = android ]; then
+if [ $KIND = iphone ]; then
+  m record stop -o "$WORK/full.mp4" >/dev/null
+elif [ $KIND = android ] || [ $KIND = android-phone ]; then
   MOBIUM_SESSION=demo6-rec "$MOBIUM_BIN" --device "$DEV" --driver uiautomator record stop -o "$WORK/full.mp4" >/dev/null
   MOBIUM_SESSION=demo6-rec "$MOBIUM_BIN" daemon stop >/dev/null 2>&1
 else
   kill -INT "$REC"; wait "$REC" 2>/dev/null || true; REC=
 fi
-[ -n "$RECORD" ] && ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# An iPhone's recording is its MJPEG stream: kept as H.264, like the rest.
+ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$EV/agent.mp4"
+case $KIND in android-phone|iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/agent.mp4" ;; esac
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 
 python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
