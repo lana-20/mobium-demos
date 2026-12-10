@@ -24,7 +24,7 @@ stepping into it, the same commands and answers on Android and iOS, an
 agent that fills the form over MCP, Mobium's Python client checking its
 work on four devices, the traps, what Mobium refuses, and the real phones.
 
-https://github.com/user-attachments/assets/5243bf81-5629-4a8e-be9d-6b2f25147d17
+https://github.com/user-attachments/assets/38ba084a-124c-440f-bb02-c4332616dae8
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo6-video)
