@@ -1,16 +1,16 @@
 # Demo 3 as a video tutorial
 
-A walkthrough of this demo, about three minutes: one store written twice,
+A walkthrough of this demo, about four minutes: one store written twice,
 one test file, both platforms running at once, one locator vocabulary, the
-same steps from Go, an agent with the `mobium` CLI checked from Go, and an
-ambiguous locator refused. Narrated
+same steps from Go, an agent with the `mobium` CLI checked from Go, an
+ambiguous locator refused, and the real phones. Narrated
 by Kokoro's `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file. Music plays under the voice, ducked while it speaks.
 
 Every frame comes from something that ran:
 
-- **The two phones** are the recordings in [`../evidence`](../evidence),
+- **The emulator and the simulator** are the recordings in [`../evidence`](../evidence),
   from the run whose report is `evidence/report.txt`, played in real time
   from where each store first shows.
 - **The terminals and code** are the demo's own files and the README's
@@ -20,6 +20,10 @@ Every frame comes from something that ran:
   `evidence/agent/`.
 - **The agent's phones and commands** are `evidence/agent/`: both
   recordings, at five times speed, and the transcript's commands.
+- **The real phones** are `evidence/phones/` and `evidence/agent-phones/`:
+  the test file's run at twice its speed, then the agent's at five times,
+  each from where the store first shows, with the report, the Go test's
+  output and the agent's check.
 
 ## Rebuild it
 

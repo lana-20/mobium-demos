@@ -27,13 +27,14 @@ which platform it is on:
 ```
 
 The store's own suite works the same way: 26 tests in two files, all 26
-passing on each platform in one run. (It has 27 now; see the phones below.)
+passing on each platform in one run.
 
 ## Watch the tutorial
 
-Three minutes, narrated: one store written twice, one test file, both
+Four minutes, narrated: one store written twice, one test file, both
 platforms at once, one locator vocabulary, an agent with the CLI checked
-from Go, and an ambiguous locator refused.
+from Go, an ambiguous locator refused, and the same test and agent on real
+phones.
 
 https://github.com/user-attachments/assets/81df107d-e6bd-41f1-a560-49259c4d079d
 
@@ -159,11 +160,11 @@ next: tell them apart: text="+",nth=1 is the first shown, "within" names a row, 
 
 `text=` finds the words on both platforms, which is why the test uses it.
 
-Writing this demo found a real gap. On Android, `text="Checkout",role=button`
-matched nothing. The words were on the text and the role was on the button,
-and no single element had both. `map` already showed them as one element,
-`Checkout (button)`, so a locator built from what `map` shows has to find
-it. It does now
+In Compose the words of `Checkout` are on a text and the role is on the
+button around it, so no single element has both. `map` shows them as one
+element, `Checkout (button)`, and `text="Checkout",role=button` finds that
+element on Android as on iOS: a locator built from what `map` shows finds
+what `map` shows
 ([CHALLENGES 435](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
 
 ### The steps from Go
@@ -222,30 +223,57 @@ it means should fail where it was written, not later, somewhere else.
 
 ## On real phones
 
-`cart.test.json` passed on an iPhone 15 Plus in 26.3 s and on a Pixel 8
-Pro in 15.6 s, with no change to the test. Morpho Market's own suite, now
-27 tests, passed 27 of 27 on both phones. The 27th, "the address survives
-a change to dark mode", switches the phone to dark mode. On the iPhone that
-goes through Xcode 27.1's devicectl, and Mobium puts the phone back as it
-found it when the session ends. Before Mobium used devicectl, the test
-failed on the iPhone for a reason that wasn't the app's.
+<img src="evidence/phones/both.gif" width="480" alt="The same test on a Pixel 8 Pro, left, and an iPhone 15 Plus, right: two tees and a mug into the cart, each plus button tapped, then on to delivery, shown at double speed">
 
-The test also says `"needs": ["appearance"]`. On a device that can't
-switch, such as an iPhone with an older Xcode, it is skipped with the
-device's reason instead of failing.
+On a Pixel 8 Pro and an iPhone 15 Plus, the same config ran the same test
+file, with no change to the test. `run.sh` takes a pair of phones as it
+takes an emulator and a simulator:
 
-A phone runs the same config with its id:
-
-```sh
-MOBIUM_IOS_DEVICE=<iphone-udid> mobium test --config mobium.config.json --project ios
-MOBIUM_ANDROID_DEVICE=<phone-serial> mobium test --config mobium.config.json --project android
 ```
+$ ./run.sh <pixel> <iphone>
+  ok    [android · Pixel_8_Pro] cart.test.json › the cart's plus buttons, found the same way on both (19.2s)
+  ok    [ios · iPhone 15 Plus] cart.test.json › the cart's plus buttons, found the same way on both (32.4s)
+2 passed (32.4s)
+```
+
+The steps from Go passed on both phones too, in one parallel run:
+
+```
+$ MOBIUM_ANDROID_DEVICE=<pixel> MOBIUM_IOS_DEVICE=<iphone> go test -run 'TestCart$' -v
+    cart_test.go:65: ios: merchandise $80.00
+    cart_test.go:65: android: merchandise $80.00
+--- PASS: TestCart (0.00s)
+    --- PASS: TestCart/ios (28.78s)
+    --- PASS: TestCart/android (55.79s)
+```
+
+And the agent filled both carts, with the same sentence and the same skill:
+18 commands, 67 seconds. `TestAgentCart` read both screens and agreed, and
+failed on a claim of `$70.00`, as on the emulator and the simulator.
+
+<img src="evidence/agent-phones/both.gif" width="480" alt="The agent fills the cart on a Pixel 8 Pro, left, and an iPhone 15 Plus, right: two Logo Tees in size M and two mugs, ending on both carts at $80.00, shown at double speed">
+
+One step differs. `agent.sh` empties each store before the agent starts,
+and a real iPhone can't clear an app's data from outside. Mobium refuses,
+and says what a phone can do instead:
+
+```
+$ mobium --device <iphone> clear-data dev.mobium.shop
+error: a real iPhone cannot clear an app's data in place — devicectl cannot delete from an app's container. Give the app's own .app or .ipa — path in app_clear_data, --bundle on the CLI — and the app is uninstalled and installed again from it, which is the reset a phone has
+```
+
+So on phones `agent.sh` resets the store with its own link,
+`mobiumshop://reset`, the one `cart.test.json` opens before each test.
+Under the app fence a link needs a rule, `MOBIUM_ALLOW_LINKS`, that gives
+it to the store. See [`evidence/phones/`](evidence/phones/) and
+[`evidence/agent-phones/`](evidence/agent-phones/transcript.md).
 
 ## Run it yourself
 
 You need:
 
-- An Android emulator and an iOS simulator, each with Morpho Market ([its
+- An Android emulator and an iOS simulator, or a Pixel and an iPhone, each
+  with Morpho Market ([its
   release](https://github.com/mobiumdev/morpho-market/releases) has both
   builds), and Xcode.
 - Claude Code (logged in) for the agent, ffmpeg for the recordings, Go 1.24
@@ -266,6 +294,11 @@ MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> \
 ./agent.sh emulator-5554 <udid>    # the agent, both screens recorded, then TestAgentCart
 EVIDENCE=$PWD/evidence/agent ./gif.sh 3.5 3.5
 
+./run.sh <phone-serial> <iphone-udid>      # the same on phones, into evidence/phones/
+./agent.sh <phone-serial> <iphone-udid>    # into evidence/agent-phones/
+EVIDENCE=$PWD/evidence/phones ./gif.sh 0 0
+EVIDENCE=$PWD/evidence/agent-phones ./gif.sh 0 0
+
 cd go                              # go.mod names the client, so go test fetches it
 MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -run 'TestCart$' -v
 ```
@@ -273,10 +306,14 @@ MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -run 'TestC
 [`evidence/`](evidence/) holds the runs shown here: the test file's report
 and recordings, the Go test's output, passing and with the wrong total, and
 in [`evidence/agent/`](evidence/agent/) the agent's transcript, recordings
-and check. The test file's run was recorded on 2026-12-01, with Mobium built
-from its main branch, on an Android 17 emulator and an iOS 27.0 simulator;
-the agent and the Go tests ran on v0.2.0-rc2, on the same emulator and an
-iOS 26.5 simulator.
+and check; [`evidence/phones/`](evidence/phones/) and
+[`evidence/agent-phones/`](evidence/agent-phones/) hold the same for the
+phones. On phones the recordings start where the store first shows. The test
+file's run was recorded on 2026-12-01, with Mobium built from its main
+branch, on an Android 17 emulator and an iOS 27.0 simulator; the agent and
+the Go tests ran on v0.2.0-rc2, on the same emulator and an iOS 26.5
+simulator. The phone runs were on 2026-12-09, with Mobium built from main at
+6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on iOS 27.2.1.
 
 Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**.
 Next: **[4. Turn off animations, and your taps stop

@@ -73,6 +73,12 @@ def main():
         "go": between(read("go", "cart_test.go"), "d, err := mobium.Start", 'wait("testid=sumMerch"'),
         "goPass": [udid(l) for l in read("evidence", "go-test.txt").rstrip("\n").split("\n")],
         "goFail": read("evidence", "go-test-wrong-total.txt").rstrip("\n").split("\n"),
+        # The phones: the same test file, the steps from Go, and the agent.
+        "phoneReport": read("evidence", "phones", "report.txt").rstrip("\n").split("\n"),
+        "phoneGo": [l for l in read("evidence", "phones", "go-test.txt").rstrip("\n").split("\n")
+                    if l.startswith(("    cart_test", "--- ", "    --- "))],
+        "phoneAgent": re.search(r"(\d+) commands, \d+ turns, (\d+) s", read("evidence", "agent-phones", "transcript.md")).groups(),
+        "phoneAgentPass": [l for l in read("evidence", "agent-phones", "check.txt").split("\n") if "agent_test.go:55" in l],
     }
     os.makedirs(os.path.join(HERE, "build"), exist_ok=True)
     json.dump(data, open(os.path.join(HERE, "build", "data.json"), "w"), indent=1, ensure_ascii=False)
