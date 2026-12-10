@@ -92,9 +92,11 @@ else
   REC=$!
 fi
 
+# The rule gives the store's links to the store. Under --apps alone, iOS
+# refuses them: it cannot say which app a link opens in before it opens.
 cat > "$WORK/mcp.json" <<JSON
 {"mcpServers": {"mobium": {"command": "$MOBIUM_BIN",
-  "args": ["mcp", "--device", "$DEV"$( [ $KIND = ios ] && printf ', "--driver", "wda"'), "--apps", "$APP"]}}}
+  "args": ["mcp", "--device", "$DEV"$( [ $KIND = ios ] && printf ', "--driver", "wda"'), "--apps", "$APP", "--allow-link", "mobiumshop://*=$APP"]}}}
 JSON
 
 PROMPT="Morpho Market is open on $DEV. Before a test runs, put the store in \
