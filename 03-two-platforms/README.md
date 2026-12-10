@@ -243,12 +243,16 @@ MOBIUM_ANDROID_DEVICE=<phone-serial> mobium test --config mobium.config.json --p
 
 ## Run it yourself
 
-You need Go 1.24 or later, an Android emulator and an iOS simulator with
-Morpho Market on each ([its release](https://github.com/mobiumdev/morpho-market/releases)
-has both builds), Xcode, ffmpeg for the recordings, and Claude Code for the
-agent. Mobium comes from Go: Mobium's Go client installs the `mobium`
-command, which fetches the matching release binary on first use. The
-command brings the CLI, the MCP server and the skill.
+You need:
+
+- An Android emulator and an iOS simulator, each with Morpho Market ([its
+  release](https://github.com/mobiumdev/morpho-market/releases) has both
+  builds), and Xcode.
+- Claude Code (logged in) for the agent, ffmpeg for the recordings, Go 1.24
+  or later, and Python 3.
+- Mobium from Go: Mobium's Go client installs the `mobium` command, which
+  fetches the matching release binary on first use. The command brings the
+  CLI, the MCP server and the skill.
 
 ```sh
 go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2
@@ -274,5 +278,6 @@ from its main branch, on an Android 17 emulator and an iOS 27.0 simulator;
 the agent and the Go tests ran on v0.2.0-rc2, on the same emulator and an
 iOS 26.5 simulator.
 
-Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**. Next:
-**[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**.
+Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**.
+Next: **[4. Turn off animations, and your taps stop
+waiting](../04-reduce-motion/)**.

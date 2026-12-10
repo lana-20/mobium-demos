@@ -156,16 +156,26 @@ release build is not one, so these phones would still refuse.
 
 ## Run it yourself
 
-You need Mobium and MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
-Android emulator or an iOS simulator, and Python with Mobium's client for
-`signin.py`.
+You need:
+
+- An Android emulator or an iOS simulator with MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases)).
+- Python 3, and macOS for `shots.sh`, which uses `sips`.
+- Mobium from pip, in a venv: the CLI and the Python client `signin.py`
+  uses.
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium          # the CLI, the MCP server and the Python client
+
 ./run.sh emulator-5554          # the transcript, Android
 ./run.sh <simulator-udid>       # the transcript, iOS
 ./shots.sh <simulator-udid>     # the picture
 python3 signin.py <simulator-udid>
 ```
 
-Previous: **[7. Interrupt your app](../07-interruptions/)**.
+[`evidence/`](evidence/) holds each platform's transcript and the picture.
+
+Previous: **[7. Interrupt your app: a call, a text, a turn of the
+phone](../07-interruptions/)**. Next: **[9. Test the bad network, not just
+the good one](../09-bad-network/)**.

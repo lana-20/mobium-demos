@@ -142,16 +142,27 @@ care. See [`evidence/iphone.txt`](evidence/iphone.txt) and
 
 ## Run it yourself
 
-You need Mobium and MobiumApp
-([its release](https://github.com/mobiumdev/mobium-app/releases)) on an
-Android emulator or an iOS simulator, ffmpeg for the screenshot, and Python
-with Mobium's client for `hybrid.py`.
+You need:
+
+- An Android emulator or an iOS simulator with MobiumApp ([its
+  release](https://github.com/mobiumdev/mobium-app/releases)).
+- ffmpeg for the screenshot, and Python 3.
+- Mobium from pip, in a venv: the CLI and the Python client `hybrid.py`
+  uses.
 
 ```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre mobium          # the CLI, the MCP server and the Python client
+
 ./run.sh emulator-5554                 # the transcript, Android
 ./run.sh <simulator-udid>              # the transcript, iOS
 ./shots.sh emulator-5554 <simulator-udid>
 python3 hybrid.py emulator-5554
 ```
 
+[`evidence/`](evidence/) holds each device's transcript, on an Android
+emulator and phone, an iOS simulator and an iPhone, and the screenshot.
+
 Previous: **[5. Skip the setup with a deep link](../05-deep-link-setup/)**.
+Next: **[7. Interrupt your app: a call, a text, a turn of the
+phone](../07-interruptions/)**.
