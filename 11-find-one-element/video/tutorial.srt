@@ -1,127 +1,127 @@
 1
-00:00:01,500 --> 00:00:05,450
-Ten buttons, one label. Which one did your test just press?
+00:00:01,800 --> 00:00:06,125
+The test tapped More. No error. The app says: More, Item one.
 
 2
-00:00:08,500 --> 00:00:13,025
-This is Mobium. Find the one element you mean, or be told why not.
+00:00:06,900 --> 00:00:08,725
+Which row did you mean?
 
 3
-00:00:16,000 --> 00:00:21,225
-Before a test taps anything, it finds it. The usual advice comes from Appium.
+00:00:10,500 --> 00:00:15,025
+This is Mobium. Find the one element you mean, or be told why not.
 
 4
-00:00:22,000 --> 00:00:31,675
-Prefer the accessibility ID: one line for both platforms. Class names are too general. X path finds anything, but it's brittle and slow.
+00:00:18,000 --> 00:00:22,700
+A locator is a strategy and a selector: how to search, and what for.
 
 5
-00:00:32,500 --> 00:00:42,150
-And it assumes each element has an ID of its own. A list breaks that. Every row has a More and a Delete, with the same label and the same ID.
+00:00:23,500 --> 00:00:31,200
+The usual advice: prefer the accessibility ID. Class names are too general. X path is brittle and slow.
 
 6
-00:00:44,027 --> 00:00:50,102
-This is the raw tree, the X M L an X path runs against. Ten buttons answer to More.
+00:00:32,000 --> 00:00:38,225
+But a list breaks it. Every row has a More and a Delete, with the same label and the same ID.
 
 7
-00:00:51,932 --> 00:00:59,707
-The row's own view is empty. Its title and buttons sit beside it, not inside it. So there is no parent to anchor on.
+00:00:42,000 --> 00:00:48,550
+The same list, as a web page. Selenium's find element takes the first match: Delete, Item one.
 
 8
-00:01:02,472 --> 00:01:10,372
-The query names the title and takes the next More. Item eight has no More. The query doesn't fail. It finds Item nine's.
+00:00:50,500 --> 00:00:56,025
+The new standard, WebDriver BiDi, returns every match, and leaves the choice to you.
 
 9
-00:01:13,012 --> 00:01:18,437
-And on iOS, the same button's name is row More. One string can't name it on both.
+00:00:57,500 --> 00:01:03,400
+Playwright refuses. Ten elements match, and it lists each one, with a locator for its row.
 
 10
-00:01:19,838 --> 00:01:24,188
-Vibium drives a browser. Here is the same list as a web page.
+00:01:05,700 --> 00:01:12,225
+Vibium refuses a description that fits ten. Its exact locators take the first, as written.
 
 11
-00:01:24,858 --> 00:01:33,933
-Ask for the Delete button by description, and Vibium refuses: ten match equally. A selector passed as a description is refused too.
+00:01:13,000 --> 00:01:15,075
+The web learned to refuse.
 
 12
-00:01:34,898 --> 00:01:42,948
-An exact locator is taken as written. Text Delete is the first of ten. Click it, and the page says Delete, Item one.
+00:01:18,000 --> 00:01:26,550
+Phones didn't. Here is the raw tree an X path runs against. A row's own view is empty: its title and buttons sit beside it.
 
 13
-00:01:43,934 --> 00:01:49,559
-On the web, the row is a real parent, so an X path can name it: Item five's Delete.
+00:01:27,500 --> 00:01:37,900
+Appium's accessibility ID More finds ten on Android, and none on iOS, where More is the label. Click it, and Android says More, Item one. No error.
 
 14
-00:01:50,980 --> 00:01:58,130
-Mobium's locators are one vocabulary for both platforms, matched against Mobium's own read of the screen.
+00:01:39,500 --> 00:01:44,625
+The X path for Item eight's More finds Item nine's, on both platforms.
 
 15
-00:01:58,780 --> 00:02:03,630
-Tap label More, and it's refused: ten match. Mobium never guesses.
+00:01:47,000 --> 00:01:55,325
+Mobilewright reads like Playwright, but it isn't strict. Twenty-nine matches on iOS, and the tap goes to Item one, without a word.
 
 16
-00:02:05,020 --> 00:02:08,620
-Within names the row. The app says More, Item two.
+00:02:00,000 --> 00:02:07,200
+Mobium brings that strictness to phones: one vocabulary for both, matched against its own read of the screen.
 
 17
-00:02:10,012 --> 00:02:12,337
-The third Delete, on purpose.
+00:02:07,900 --> 00:02:12,750
+Tap label More, and it's refused: ten match. Mobium never guesses.
 
 18
-00:02:13,132 --> 00:02:16,682
-Item twenty-five's More: scrolled to, and pressed.
+00:02:13,500 --> 00:02:17,100
+Within names the row. The app says More, Item two.
 
 19
-00:02:19,372 --> 00:02:23,272
-And within Item eight finds nothing. Never the next row's.
+00:02:18,300 --> 00:02:20,625
+The third Delete, on purpose.
 
 20
-00:02:28,400 --> 00:02:31,725
-The same locators, on Android and on iOS.
+00:02:21,300 --> 00:02:24,850
+Item twenty-five's More: scrolled to, and pressed.
 
 21
-00:02:32,400 --> 00:02:40,725
-Every repeated label, test ID and class: refused, with the count. iOS also counts rows it holds but hasn't drawn.
+00:02:27,300 --> 00:02:31,200
+And within Item eight finds nothing. Never the next row's.
 
 22
-00:02:41,400 --> 00:02:45,625
-Within and en-th: the same press, the same row, on both.
+00:02:36,000 --> 00:02:42,925
+Found is not enough. A sheet covers this target, and Mobium refuses: a touch there would press the cover.
 
 23
-00:02:50,400 --> 00:02:57,000
-Locators dot pie runs each one through Mobium's Python client. A refusal is a typed error.
+00:02:45,500 --> 00:02:49,725
+Half covered: Mobium touches a clear point, and the app says so.
 
 24
-00:02:57,900 --> 00:03:03,300
-After every press, it reads the app's own line, and waits for it to say the right row.
+00:02:50,700 --> 00:02:58,500
+On iOS, a view hidden from accessibility isn't in the tree. Mobium's hit test asks UIKit, and names it.
 
 25
-00:03:04,400 --> 00:03:08,950
-Twelve of twelve on the emulator. Twelve of twelve on the simulator.
+00:03:00,000 --> 00:03:07,225
+Two traps. Unquoted is a part of the words: text Item matches every title. Quoted, it matches none.
 
 26
-00:03:13,402 --> 00:03:20,476
-An unquoted value is a part of the words. Text Item matches every title. Quoted, it matches none.
+00:03:08,000 --> 00:03:15,475
+On iOS, the app's line, Delete, Item five, counts as a Delete, so the third Delete is Item two's. Quote it.
 
 27
-00:03:21,125 --> 00:03:32,250
-After a press, the app's line says Delete, Item five. On iOS that line counts as a Delete, so the third Delete is Item two's. Quoted, it's Item three's on both.
+00:03:17,500 --> 00:03:23,575
+And X path is refused by name: a platform's own query language would skip these checks.
 
 28
-00:03:33,462 --> 00:03:41,786
-And X path is refused by name. A platform's own query language would skip Mobium's checks, and run on one platform.
+00:03:26,000 --> 00:03:36,075
+Locators dot pie runs every locator through Mobium's Python client. A refusal is a typed error, and after each press it waits for the app's own line.
 
 29
-00:03:43,490 --> 00:03:49,790
-On real phones: a Pixel eight Pro and an iPhone fifteen Plus. Twelve of twelve on each.
+00:03:36,800 --> 00:03:40,350
+Twelve of twelve on the emulator and the simulator.
 
 30
-00:03:52,990 --> 00:04:00,790
-A taller screen shows more rows, so the counts differ. The presses don't: Item two, Item three, Item twenty-five.
+00:03:41,500 --> 00:03:47,600
+And on real phones, a Pixel eight Pro and an iPhone fifteen Plus: twelve of twelve on each.
 
 31
-00:04:03,990 --> 00:04:12,340
-The iPhone meets the same trap as the simulator. Unquoted, the third Delete is Item two's. Quoted, it's Item three's.
+00:03:50,500 --> 00:03:58,125
+Taller screens show more rows, so the counts differ. The presses don't: Item two, Item three, Item twenty-five.
 
 32
-00:04:14,990 --> 00:04:18,165
-Name the row, not the position. Try it yourself.
+00:04:01,500 --> 00:04:07,275
+Strict locators, on both platforms. Name the row, not the position. Try it yourself.

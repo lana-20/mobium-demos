@@ -76,8 +76,9 @@ def tree_rows():
 
 
 def outcome_times():
-    """When each recording's outcome line changes, read off its frames."""
-    return {"android": [6.70, 10.25, 17.10], "simulator": [9.19, 17.32, 31.52],
+    """When each recording's outcome line changes, read off its frames.
+    covered: the Obstruction Demo's line changing to target halfTarget."""
+    return {"covered": [6.95], "android": [6.70, 10.25, 17.10], "simulator": [9.19, 17.32, 31.52],
             "pixel": [8.34, 14.52, 24.61], "iphone": [12.47, 23.70, 42.25]}
 
 
@@ -114,12 +115,20 @@ def main():
         "pixel": [l for l in run("android-phone.txt") if " of " in l and not l.startswith("ok")],
         "iphone": [l for l in run("iphone.txt") if " of " in l and not l.startswith("ok")],
         "times": outcome_times(),
+        "selenium": table(readme, "Selenium call"),
+        "playwright": table(readme, "Playwright locator"),
+        "appium": table(readme, "Appium strategy"),
+        "mobilewright": table(readme, "Mobilewright locator"),
+        "covered": steps(block_with(readme, "$ mobium tap testid=fullTarget")),
+        "hittest": steps(block_with(readme, "$ mobium hit-test")),
     }
     os.makedirs(B, exist_ok=True)
     json.dump(data, open(os.path.join(B, "data.json"), "w"), indent=1, ensure_ascii=False)
     open(os.path.join(B, "data.js"), "w").write("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
     last_frame("evidence/android/table.mp4", "android-end.png")
     last_frame("evidence/simulator/table.mp4", "simulator-end.png")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(DEMO, "evidence/android/table.mp4"),
+                    "-frames:v", "1", os.path.join(B, "android-start.png")], check=True)
     print(", ".join(f"{k} {len(v)}" for k, v in data.items()))
 
 

@@ -1,11 +1,14 @@
 # Demo 11 as a video tutorial
 
-A walkthrough of this demo, about four minutes: the usual locator advice;
-what the raw tree says, and the XPath that finds the wrong row; the same
-list on a web page through Vibium; how Mobium refuses a locator that
-matches ten and names the row with `within`; both platforms side by side;
-the same check from Python; the traps, with what Mobium refuses; and the
-same locators on a Pixel and an iPhone.
+A walkthrough of this demo, about four minutes: a tap that reached the
+wrong row without an error; what a locator is and the usual advice; the
+same list on a web page, where Selenium takes the first match, WebDriver
+BiDi returns them all, and Playwright and Vibium refuse; the phones, where
+the raw tree is flat, and Appium and Mobilewright take the first match;
+how Mobium refuses a locator that matches ten and names the row with
+`within`; a covered target refused, and the iOS hit test; two traps; and
+the same check from Python on an emulator, a simulator, a Pixel and an
+iPhone.
 Narrated by Kokoro's `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file. Music plays under the voice, ducked while it speaks.
@@ -17,7 +20,13 @@ Every frame comes from something that ran:
   emulator and the iOS 26.5 simulator. The seconds at which the app's line
   changes were read off their frames (`timeline.py`, `outcome_times`).
 - **The terminals and the tables** are the README's commands, their real
-  output and its tables, and `evidence/vibium.txt`.
+  output and its tables, and `evidence/vibium.txt`. The other tools'
+  answers are the README's tables, from `evidence/others/`.
+- **The covered target** is `evidence/android/covered.mp4` from
+  `covered.sh`; the second its line changes was read off its frames.
+- **The cold open's phone** is the first frame of
+  `evidence/android/table.mp4`, and its answer Appium's, from
+  `evidence/others/appium-android.txt`.
 - **The tree** is `evidence/android-tree.xml`, Items 7 to 9, with each
   node's class and the attributes that name it.
 - **The Python output** is `evidence/android.txt` and `evidence/ios.txt`.

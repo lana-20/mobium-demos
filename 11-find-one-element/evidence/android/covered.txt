@@ -1,0 +1,12 @@
+2.0	$ mobium tap testid=fullTarget
+error: testid=fullTarget failed check receivesEvents: it is covered by "full cover" (button), and was for 2.3s — a touch there would press that instead; wait for it to go, dismiss it, or tap its own ref from app_map if it is what you meant
+app: 0: nothing yet
+5.9	$ mobium tap testid=halfTarget
+tapped testid=halfTarget at (650, 975); its center is covered by "half cover", so it was touched at a clear point
+app: 1: target halfTarget
+7.7	$ mobium tap testid=hiddenTarget
+error: testid=hiddenTarget failed check receivesEvents: it is covered by "hidden overlay" (button), and was for 2.2s — a touch there would press that instead; wait for it to go, dismiss it, or tap its own ref from app_map if it is what you meant
+app: 1: target halfTarget
+11.6	$ mobium hit-test testid=hiddenTarget
+error: Android needs no hit test from outside: its hierarchy lists a view that accessibility hides — the Obstruction Demo's hidden overlay is a clickable, unnamed view there — and app_tap already refuses a control drawn over its target. The hit test is for iOS
+app: 1: target halfTarget

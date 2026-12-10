@@ -1,0 +1,12 @@
+2.0	$ mobium tap testid=fullTarget
+error: testid=fullTarget failed check receivesEvents: it is covered by "full cover" (button), and was for 2.1s — a touch there would press that instead; wait for it to go, dismiss it, or tap its own ref from app_map if it is what you meant
+app: 0: nothing yet
+5.9	$ mobium tap testid=halfTarget
+tapped testid=halfTarget at (726, 1104); its center is covered by "half cover", so it was touched at a clear point
+app: 1: target halfTarget
+8.2	$ mobium tap testid=hiddenTarget
+tapped testid=hiddenTarget at (603, 2280)
+app: 2: cover hidden overlay
+10.6	$ mobium hit-test testid=hiddenTarget
+error: testid=hiddenTarget failed check receivesEvents: UIKit would give a touch at (603, 2280) to "hidden overlay" (RCTParagraphComponentView, at [470,2256][735,2303]), which is hidden from accessibility — so no map, tree or hittable check shows it — a tap there would reach that instead
+app: 2: cover hidden overlay

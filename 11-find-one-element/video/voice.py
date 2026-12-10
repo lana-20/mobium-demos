@@ -19,7 +19,7 @@ from kokoro import KPipeline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, "build")
-SCENES = ["cold", "intro", "advice", "tree", "vibium", "mobium", "both", "python", "traps", "phones", "outro"]
+SCENES = ["cold", "intro", "advice", "web", "mobile", "mobium", "covered", "traps", "proof", "outro"]
 LEAD, GAP, TAIL = 0.3, 0.35, 0.6  # before a cue, between cues, before the scene ends
 # The outro's footage is the logo animation, which keeps its own speed.
 FIXED = {"outro"}

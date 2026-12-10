@@ -131,25 +131,51 @@ const ASP = 1080 / 2400, ISP = 1206 / 2622;
 const vid = { a: '../evidence/android/table.mp4', i: '../evidence/simulator/table.mp4' };
 const TA = D.times.android, TI = D.times.simulator;
 
-// Cold open: the press reaching Item 2, on both platforms.
-const cA = phone(1030, 120, 820, ASP, 40), cI = phone(1460, 120, 820, ISP, 40);
-S.push({ id: 'cold', dur: 7, chrome: false,
-  holes: [cA, cI],
-  footage: [{ src: vid.a, hole: 0, start: 0, from: TA[0] - 3.4, to: TA[0] + 3.6, speed: 1 },
-            { src: vid.i, hole: 1, start: 0, from: TI[0] - 3.4, to: TI[0] + 3.6, speed: 1 }],
+// Answers, colored by what they mean: refused (amber), the first match
+// taken quietly or the wrong row (red), the row asked for (green), nothing
+// found (dim).
+const tone = v => /^refused|^error/.test(v) ? '#ffd27a' : /Item [19]$|Item 1;/.test(v) ? 'var(--bad)' : /Item \d+$/.test(v) ? 'var(--ok)' : /^0|not found|none|timeout|NoSuch/.test(v) ? 'var(--dim)' : '#cfd6ea';
+const ansSpan = v => `<span style="color:${tone(v)}">${esc(v)}</span>`;
+const short = o => o.split(';')[0].replace(/^error: /, 'refused: ');
+// A card of [code, answer…] rows; each row's id is <id>r<i>.
+function results(id, x, y, w, title, head, rows, size = 19) {
+  return html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;padding:16px 26px;box-sizing:border-box">
+    <div style="font-size:20px;color:var(--dim);margin-bottom:4px">${title}</div>
+    <table style="width:100%;border-spacing:0 9px;font-size:${size + 1}px">${head ? `<tr style="font-size:16px;color:var(--dim)">${head.map(h => `<td>${h}</td>`).join('')}</tr>` : ''}
+    ${rows.map((r, i) => `<tr id="${id}r${i}"><td class="mono" style="font-size:${size - 2}px;color:#cfd6ea;padding-right:18px">${esc(r[0])}</td>${r.slice(1).map(c => `<td style="white-space:nowrap">${ansSpan(c)}</td>`).join('')}</tr>`).join('')}</table></div>`);
+}
+const glow = (el, on) => { el.style.background = on ? 'rgba(1,203,221,.14)' : ''; };
+
+// The scorecard: web or phones, refuses or picks the first.
+const QUAD = { wr: 'Playwright<br>Vibium, by description', wp: 'Selenium <span class="mono" style="font-size:.8em">find_element</span><br>Vibium, exact locators', pp: 'Appium<br>Mobilewright', pr: 'Mobium' };
+function quadHTML(id, fill, w = 1100) {
+  const cell = k => fill.includes(k)
+    ? `<div id="${id}${k}" style="padding:26px;border-radius:18px;background:#121a30;border:2px solid ${k === 'pr' ? 'transparent;background:linear-gradient(#121a30,#121a30) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box' : 'var(--line)'};font-size:${w > 900 ? 32 : 26}px;line-height:1.35;${k === 'pr' ? 'font-weight:700' : ''}">${QUAD[k]}</div>`
+    : `<div id="${id}${k}" style="padding:26px;border-radius:18px;border:2px dashed var(--line);color:var(--dim);font-size:${w > 900 ? 32 : 26}px">${k === 'pr' ? '?' : '—'}</div>`;
+  return `<div style="width:${w}px;display:grid;grid-template-columns:150px 1fr 1fr;gap:16px;align-items:stretch">
+    <div></div><div class="kicker" style="text-align:center">refuses</div><div class="kicker" style="text-align:center">picks the first</div>
+    <div style="align-self:center;font-size:30px;color:var(--dim)">Web</div>${cell('wr')}${cell('wp')}
+    <div style="align-self:center;font-size:30px;color:var(--dim)">Phones</div>${cell('pr')}${cell('pp')}</div>`;
+}
+const quadOverlay = (id, fill) => html(`<div class="abs" id="${id}" style="left:0;top:0;width:1920px;height:1080px;background:rgba(6,8,16,.95);display:flex;align-items:center;justify-content:center;opacity:0">${quadHTML(id + 'c', fill)}</div>`);
+
+// Cold open: a tap on More, no error, and the row it reached.
+const cP = phone(1240, 110, 840, ASP, 40);
+const appMore = D.appium[0][1].split('; ')[1];
+S.push({ id: 'cold', dur: 9, chrome: false, holes: [],
   build(r) {
-    r.append(bezel(cA)); r.append(bezel(cI));
-    r.append(html(`<div class="abs" style="left:130px;top:300px;width:860px">
+    r.append(html(`<div class="abs" style="left:${cP.x}px;top:${cP.y}px;width:${cP.w}px;height:${cP.h}px;border-radius:${cP.r}px;overflow:hidden;box-shadow:0 0 0 12px #05070d,0 40px 120px rgba(80,90,255,.3)"><img src="build/android-start.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:130px;top:230px;width:1000px">
       <div class="kicker" id="k">Mobium · Demo 11</div>
-      <h1 style="margin-top:26px;font-size:84px" id="l1">Ten buttons.</h1>
-      <h1 style="font-size:84px" id="l2">One label.</h1>
-      <h1 style="font-size:84px" class="grad" id="l3">Which one did you press?</h1>
-    </div>`));
-    r.append(chipAt('c1', cA, 'Android')); r.append(chipAt('c2', cI, 'iOS'));
+      <div class="card" id="cc" style="position:relative;margin-top:34px;padding:26px 32px">
+        <div class="mono" style="font-size:28px;color:#cfd6ea">find_element(ACCESSIBILITY_ID, <span style="color:var(--cyan)">"More"</span>).click()</div>
+        <div class="mono" id="c1" style="font-size:28px;margin-top:20px;color:var(--ok)">✓ no error</div>
+        <div class="mono" id="c2" style="font-size:28px;margin-top:12px;color:#cfd6ea">app: <b style="color:var(--bad)">${esc(appMore)}</b></div></div>
+      <h1 style="margin-top:60px;font-size:84px" class="grad" id="l3">Which row did you mean?</h1></div>`));
   },
   draw(t) {
-    set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.2), 30); set($('#l3'), appear(t, 2.2), 30);
-    set($('#c1'), appear(t, .5), 0, 'translateX(-50%)'); set($('#c2'), appear(t, .5), 0, 'translateX(-50%)');
+    set($('#k'), appear(t, .1), 20); set($('#cc'), appear(t, .3), 24);
+    set($('#c1'), appear(t, 1.9), 10); set($('#c2'), appear(t, 3.4), 10); set($('#l3'), appear(t, 5.4), 30);
   } });
 
 S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
@@ -170,82 +196,93 @@ S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
     set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
   } });
 
-// 1: the usual advice, and the list that breaks its first rule.
-const ROWS = [1, 2, 3, 4, 5].map(n => `<div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:26px">
+
+
+// 1: what a locator is, the usual advice, and the list that breaks it.
+const ROWS = [1, 2, 3, 4, 5].map(n => `<div style="display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:25px">
   <span style="flex:1">Item ${n}</span><span class="chip" style="margin:0">More</span><span class="chip" style="margin:0">Delete</span></div>`).join('');
-S.push({ id: 'advice', dur: 28, chapter: 'The usual advice',
-  captions: [[.5, 6.3, 'Find before you tap. The usual advice comes from <b>Appium</b>.'],
-             [6.5, 16.8, '<b>Accessibility ID</b> first. Class names too general. <b>XPath</b>: brittle and slow.'],
-             [17, 27.6, 'A list breaks the first rule: <b>every row, the same label and ID.</b>']],
+S.push({ id: 'advice', dur: 24, chapter: 'Find before you tap',
+  captions: [[.5, 5.8, 'A locator: a <b>strategy</b> and a <b>selector</b>. How to search, and what for.'],
+             [6, 14.3, 'The usual advice: <b>accessibility ID</b> first. Class names too general. <b>XPath</b>: brittle and slow.'],
+             [14.5, 23.6, 'A list breaks it: <b>every row, the same label and ID.</b>']],
   holes: [],
   build(r) {
-    r.append(heading(1, 'The usual advice'));
-    r.append(html(`<div class="card" style="left:110px;top:310px;width:1100px;padding:20px 30px;box-sizing:border-box">
-      <table style="width:100%;font-size:25px;border-spacing:0 14px">${D.advice.map((row, i) =>
+    r.append(heading(1, 'Find before you tap'));
+    r.append(html(`<div class="card" id="sx" style="left:110px;top:290px;width:1700px;padding:24px 34px;box-sizing:border-box">
+      <div class="mono" style="font-size:34px">find_element(<span id="sx1" style="color:var(--cyan);border-bottom:3px solid var(--cyan)">ACCESSIBILITY_ID</span>, <span id="sx2" style="color:#ffd27a;border-bottom:3px solid #ffd27a">"More"</span>)</div>
+      <div style="display:flex;gap:60px;margin-top:14px;font-size:22px"><span id="sl1" style="color:var(--cyan)">strategy: how to search</span><span id="sl2" style="color:#ffd27a">selector: what for</span></div></div>`));
+    r.append(html(`<div class="card" style="left:110px;top:480px;width:1100px;padding:16px 30px;box-sizing:border-box" id="adv">
+      <table style="width:100%;font-size:24px;border-spacing:0 12px">${D.advice.map((row, i) =>
         `<tr id="ad${i}"><td style="color:var(--cyan);width:330px;vertical-align:top">${esc(row[0])}</td><td style="color:#cfd6ea">${esc(row[1])}</td></tr>`).join('')}</table></div>`));
-    r.append(html(`<div class="card" id="ls" style="left:1270px;top:310px;width:540px;padding:20px 30px;box-sizing:border-box">
+    r.append(html(`<div class="card" id="ls" style="left:1270px;top:480px;width:540px;padding:18px 30px;box-sizing:border-box">
       <div style="font-size:21px;color:var(--dim);margin-bottom:6px">A list: one template, many rows</div>${ROWS}</div>`));
   },
   draw(t) {
-    D.advice.forEach((_, i) => set($('#ad' + i), appear(t, 6.5 + i * 1.6), 14));
-    set($('#ls'), appear(t, 17.2), 24);
-    $('#ls').style.borderColor = t > 19 ? 'var(--bad)' : '';
+    set($('#sx'), appear(t, .4), 20); set($('#sl1'), appear(t, 1.6), 8); set($('#sl2'), appear(t, 3.4), 8);
+    set($('#adv'), appear(t, 6), 20);
+    D.advice.forEach((_, i) => set($('#ad' + i), appear(t, 6.2 + i * 1.5), 14));
+    set($('#ls'), appear(t, 14.6), 24);
+    $('#ls').style.borderColor = t > 16.5 ? 'var(--bad)' : '';
   } });
 
-// 2: the Android tree around Item 8, then the XPaths against it.
-const hot = (r, t) => (t >= .5 && t < 8 && /content-desc="More"/.test(r.attrs)) || (t >= 8 && t < 18 && /^ViewGroup/.test(r.cls + ' ' + r.attrs) && /tableRow/.test(r.attrs));
-S.push({ id: 'tree', dur: 34, chapter: 'What the tree says',
-  captions: [[.5, 7.8, 'The raw tree an XPath runs against: <b>ten buttons answer to More.</b>'],
-             [8, 17.8, 'The row\'s own view is <b>empty</b>: its title and buttons sit beside it.'],
-             [18, 27.8, 'Item 8 has no More. The query doesn\'t fail: <b>it finds Item 9\'s.</b>'],
-             [28, 33.6, 'On iOS the same button\'s name is <code>rowMore</code>. <b>One string, two answers.</b>']],
+// 2: the web: Selenium takes the first, BiDi returns all, Playwright and
+// Vibium refuse.
+const SE = D.selenium, PW = D.playwright, V = D.vibium;
+const vibRows = [[V[0].cmd, short(V[0].out[0])], [V[3].cmd + '  →  click', V[7].out[0]], [V[8].cmd, V[10].out[0]]];
+S.push({ id: 'web', dur: 36, chapter: 'The web learned to refuse',
+  captions: [[.5, 8.8, '<b>Selenium</b>: <code>find_element</code> takes the first match. <b>Delete: Item 1.</b>'],
+             [9, 15.8, '<b>WebDriver BiDi</b> returns every match. The choice is yours.'],
+             [16, 24, '<b>Playwright</b>: refused. Ten match, each listed with a locator for its row.'],
+             [24.2, 31.3, '<b>Vibium</b>: a description that fits ten, refused. Exact locators: the first.']],
   holes: [],
   build(r) {
-    r.append(heading(2, 'What the tree says'));
-    r.append(codeCard('tr', 110, 290, 760, 680, 'mobium source · Android · Items 7 to 9', 19));
-    r.append(term('xp', 910, 290, 900, 420, './xpath.sh emulator-5554', 17));
-    r.append(html(`<div class="card" id="pl" style="left:910px;top:740px;width:900px;padding:22px 30px;box-sizing:border-box;font-size:24px">
-      <div class="mono" style="font-size:21px;line-height:1.7"><span style="color:var(--dim)">Android</span>  content-desc="<b style="color:#fff">More</b>"  resource-id="rowMore"<br>
-      <span style="color:var(--dim)">iOS    </span>  label="More"  name="<b style="color:#fff">rowMore</b>"</div></div>`));
+    r.append(heading(2, 'The web learned to refuse'));
+    r.append(results('se', 110, 280, 1700, 'Selenium 4.55.0 · WebDriver BiDi', null, [SE[1], SE[4], SE[7]]));
+    r.append(results('pw', 110, 520, 1700, 'Playwright 1.66.0', null, [PW[1], PW[3], PW[4]]));
+    r.append(results('vb', 110, 760, 1700, 'Vibium 26.11.16', null, vibRows));
+    r.append(quadOverlay('q2', ['wr', 'wp']));
+  },
+  draw(t) {
+    set($('#se'), appear(t, .4), 20); [1, 2.6, 10].forEach((a, i) => set($('#ser' + i), appear(t, a), 10));
+    glow($('#ser1'), t > 9 && t < 16);
+    set($('#pw'), appear(t, 15.6), 20); [16.4, 20, 22].forEach((a, i) => set($('#pwr' + i), appear(t, a), 10));
+    glow($('#pwr0'), t > 16.4 && t < 20);
+    set($('#vb'), appear(t, 23.8), 20); [24.6, 27.4, 29.4].forEach((a, i) => set($('#vbr' + i), appear(t, a), 10));
+    $('#q2').style.opacity = appear(t, 31.5, .6);
+  } });
+
+// 3: phones: the raw tree, Appium, Mobilewright.
+const AP = D.appium, MW = D.mobilewright;
+const hot = (r, t) => t >= .5 && t < 10 && /^ViewGroup/.test(r.cls) && /tableRow/.test(r.attrs);
+S.push({ id: 'mobile', dur: 42, chapter: "Phones didn't",
+  captions: [[.5, 9.8, 'The raw tree an XPath runs against: a row\'s own view is <b>empty</b>.'],
+             [10, 21.8, '<b>Appium</b>: accessibility ID <code>More</code>, ten on Android, none on iOS. The click: <b>Item 1, no error.</b>'],
+             [22, 29.3, 'The XPath for Item 8\'s More: <b>Item 9\'s</b>, on both platforms.'],
+             [29.5, 38.3, '<b>Mobilewright</b> isn\'t strict: 29 matches, and the tap goes to <b>Item 1</b>.']],
+  holes: [],
+  build(r) {
+    r.append(heading(3, "Phones didn't"));
+    r.append(codeCard('tr', 110, 290, 660, 680, 'mobium source · Android · Items 7 to 9', 17));
+    r.append(results('ap', 810, 290, 1000, 'Appium 4.1.0', ['Strategy', 'Android', 'iOS'], [AP[0], AP[1], AP[6]], 18));
+    r.append(results('mw', 810, 650, 1000, 'Mobilewright 1.1.0', ['Locator', 'Android', 'iOS'], [MW[0], MW[1], MW[3]], 18));
+    r.append(quadOverlay('q3', ['wr', 'wp', 'pp']));
   },
   draw(t) {
     set($('#tr'), appear(t, .3), 20);
-    $('#trc').innerHTML = D.tree.map(r => {
-      const on = hot(r, t);
-      return `<span style="${on ? 'color:#fff;background:rgba(1,203,221,.18)' : ''}">${'  '.repeat(r.depth)}<span style="color:var(--cyan)">${r.cls}</span> ${esc(r.attrs)}</span>`; }).join('\n');
-    set($('#xp').parentElement, appear(t, 17.6), 20);
-    $('#xp').innerHTML = D.xpath.slice(1).map((l, i) => t >= 18.2 + i * .45 ? `<span class="${/Item 9/.test(l) ? 'err' : 'out'}">${esc(l)}</span>` : null).filter(Boolean).join('\n');
-    set($('#pl'), appear(t, 28), 20);
-  } });
-
-// 3: the same list on a web page, through Vibium.
-const V = D.vibium;
-const vib1 = [{ ...V[0], at: 6 }, { ...V[1], at: 11 }].map(s => ({ ...s, cps: 40 }));
-const vib2 = [{ ...V[3], at: 15.7 }, { ...V[6], at: 18 }, { ...V[7], at: 20.1 }, { ...V[8], at: 24.7 }, { ...V[9], at: 27.2 }, { ...V[10], at: 28.6 }].map(s => ({ ...s, cps: 44 }));
-S.push({ id: 'vibium', dur: 31, chapter: 'The same list in Vibium',
-  captions: [[.5, 5.3, '<b>Vibium</b> drives a browser. The same list, as a web page.'],
-             [5.5, 15.3, 'By description: <b>refused</b>, ten match equally. A selector as a description: <b>refused.</b>'],
-             [15.5, 24.3, 'An exact locator is <b>taken as written</b>: the first of ten, <b>Item 1</b>.'],
-             [24.5, 30.6, 'On the web the row is <b>a real parent</b>, so an XPath can name it.']],
-  holes: [],
-  build(r) {
-    r.append(heading(3, 'The same list in Vibium'));
-    r.append(term('v1', 110, 290, 1700, 300, 'vibium/run.sh · Chrome', 19));
-    r.append(term('v2', 110, 610, 1700, 360, 'vibium/run.sh · Chrome', 19));
-  },
-  draw(t) {
-    set($('#v1').parentElement, appear(t, .4), 20); set($('#v2').parentElement, appear(t, 15.1), 20);
-    $('#v1').innerHTML = color(typer(vib1)(t));
-    $('#v2').innerHTML = color(typer(vib2)(t)).replace(/(Delete: Item [15])/g, '<b style="color:#fff">$1</b>');
+    $('#trc').innerHTML = D.tree.map(r => `<span style="${hot(r, t) ? 'color:#fff;background:rgba(1,203,221,.18)' : ''}">${'  '.repeat(r.depth)}<span style="color:var(--cyan)">${r.cls}</span> ${esc(r.attrs)}</span>`).join('\n');
+    set($('#ap'), appear(t, 9.8), 20); [10.6, 14.5, 22].forEach((a, i) => set($('#apr' + i), appear(t, a), 10));
+    glow($('#apr2'), t > 22 && t < 29.5);
+    set($('#mw'), appear(t, 29.3), 20); [30, 32.5, 35].forEach((a, i) => set($('#mwr' + i), appear(t, a), 10));
+    $('#q3').style.opacity = appear(t, 38.6, .6);
   } });
 
 // 4: Mobium on the emulator, the terminal beside the recording.
 const mA = phone(1430, 210, 720, ASP, 34);
 const W4 = D.within, order = [0, 1, 3, 4, 5, 6, 2], at4 = [14.2, 15.6, 18.3, 19.6, 21.4, 25.2, 28];
-const mob = [{ ...D.refused[0], at: 7.6 }, ...order.map((k, i) => ({ ...W4[k], at: at4[i] }))].map(s => ({ ...s, cps: 48 }));
-S.push({ id: 'mobium', dur: 36, chapter: 'How Mobium finds one',
-  captions: [[.5, 7.6, 'One vocabulary for both platforms, matched against <b>Mobium\'s own read</b> of the screen.'],
-             [7.8, 13.8, '<code>label=More</code>: <b>refused</b>, ten match. Mobium never guesses.'],
+const mob = [{ ...D.refused[0], at: 8.2 }, ...order.map((k, i) => ({ ...W4[k], at: at4[i] }))].map(s => ({ ...s, cps: 48 }));
+S.push({ id: 'mobium', dur: 36, chapter: 'One match, or a refusal',
+  captions: [[.5, 8.2, 'The web\'s strictness, on phones: one vocabulary, matched against <b>Mobium\'s own read</b> of the screen.'],
+             [8.4, 13.8, '<code>label=More</code>: <b>refused</b>, ten match. Mobium never guesses.'],
              [14, 18.6, '<code>within</code> names the row: the app says <b>More: Item 2</b>.'],
              [18.8, 21.6, 'The third Delete, <b>on purpose</b>: <code>nth=3</code>.'],
              [21.8, 27.6, 'Item 25\'s More: <b>scrolled to, and pressed.</b>'],
@@ -253,7 +290,7 @@ S.push({ id: 'mobium', dur: 36, chapter: 'How Mobium finds one',
   holes: [mA],
   footage: [{ src: vid.a, hole: 0, start: 16 - TA[0], from: 0, to: TA[2] + .2, speed: 1 }],
   build(r) {
-    r.append(heading(4, 'How Mobium finds one'));
+    r.append(heading(4, 'One match, or a refusal'));
     r.append(term('mb', 110, 290, 1260, 680, 'mobium · Android emulator', 18));
     r.append(bezel(mA)); r.append(label(mA, 'Android 15 emulator', 'MobiumApp · Table Demo'));
   },
@@ -262,59 +299,41 @@ S.push({ id: 'mobium', dur: 36, chapter: 'How Mobium finds one',
     $('#mb').innerHTML = color(typer(mob)(t)).replace(/((?:More|Delete): Item (?:2|3|25))\n/g, '<b style="color:#fff">$1</b>\n');
   } });
 
-// 5: the same locators on both platforms, both recordings at double speed.
-const bA = phone(1250, 250, 600, ASP, 30), bI = phone(1560, 250, 600, ISP, 30);
-const cell = v => /^refused/.test(v) ? `<span style="color:#ffd27a">${esc(v)}</span>` : /none/.test(v) ? `<span style="color:var(--dim)">${esc(v)}</span>` : `<span style="color:var(--ok)">${esc(v)}</span>`;
-S.push({ id: 'both', dur: 22, chapter: 'Both platforms',
-  captions: [[.5, 4.3, 'The same locators, on <b>Android</b> and <b>iOS</b>.'],
-             [4.5, 13.3, 'Repeated label, test ID, class: <b>refused, with the count.</b>'],
-             [13.5, 21.6, '<code>within</code> and <code>nth</code>: <b>the same press, the same row, on both.</b>']],
-  holes: [bA, bI],
-  footage: [{ src: vid.a, hole: 0, start: 3, from: 0, to: TA[2] + .2, speed: 2 }, { src: vid.i, hole: 1, start: 3, from: 0, to: TI[2], speed: 2 }],
+
+
+// 5: a covered target refused, a half-covered one touched where it is
+// clear, and the iOS blind spot a hit test closes.
+const kA = phone(1450, 190, 690, ASP, 34);
+const cov = D.covered.slice(0, 2).map((s, i) => ({ ...s, at: [2, 10.2][i], cps: 46 }));
+const hit = D.hittest.map(s => ({ ...s, at: 15.8, cps: 46 }));
+S.push({ id: 'covered', dur: 24, chapter: 'Found is not enough',
+  captions: [[.5, 9.8, 'A sheet covers the target: <b>refused.</b> A touch there would press the cover.'],
+             [10, 15, 'Half covered: <b>touched at a clear point.</b> The app says so.'],
+             [15.2, 23.6, 'iOS: a hidden view isn\'t in the tree. <b>A hit test asks UIKit.</b>']],
+  holes: [kA],
+  footage: [{ src: '../evidence/android/covered.mp4', hole: 0, start: 10.6 - D.times.covered[0], from: 0, to: 11.5, speed: 1 }],
   build(r) {
-    r.append(heading(5, 'Both platforms'));
-    r.append(bezel(bA)); r.append(bezel(bI)); r.append(chipAt('b1', bA, 'Android · 2×')); r.append(chipAt('b2', bI, 'iOS · 2×'));
-    r.append(html(`<div class="card" style="left:110px;top:290px;width:1080px;padding:18px 26px;box-sizing:border-box">
-      <table style="width:100%;font-size:21px;border-spacing:0 11px"><tr style="font-size:18px;color:var(--dim)"><td>Locator</td><td>Android</td><td>iOS</td></tr>
-      ${D.both.map((row, i) => `<tr id="bt${i}"><td class="mono" style="font-size:18px;color:#cfd6ea">${esc(row[0])}</td><td>${cell(row[1])}</td><td>${cell(row[2])}</td></tr>`).join('')}</table></div>`));
+    r.append(heading(5, 'Found is not enough'));
+    r.append(term('cv', 110, 290, 1260, 430, 'covered.sh · Android emulator', 19));
+    r.append(term('ht', 110, 745, 1260, 225, 'covered.sh · iOS simulator', 19));
+    r.append(bezel(kA)); r.append(label(kA, 'Android 15 emulator', 'MobiumApp · Obstruction Demo'));
   },
   draw(t) {
-    set($('#b1'), appear(t, 2.6), 0, 'translateX(-50%)'); set($('#b2'), appear(t, 2.6), 0, 'translateX(-50%)');
-    D.both.forEach((_, i) => set($('#bt' + i), appear(t, i < 3 ? 4.7 + i * 1.2 : 13.7 + (i - 3) * 1.2), 12));
+    set($('#cv').parentElement, appear(t, .4), 20);
+    $('#cv').innerHTML = color(typer(cov)(t));
+    set($('#ht').parentElement, appear(t, 15.2), 20);
+    $('#ht').innerHTML = color(typer(hit)(t));
   } });
 
-// 6: locators.py, and what it printed on both platforms.
-S.push({ id: 'python', dur: 23, chapter: 'The client decides',
-  captions: [[.5, 7.8, 'Mobium\'s <b>Python client</b>: a refusal is a <b>typed error</b>.'],
-             [8, 14.3, 'After every press, <b>wait for the app\'s own line</b> to name the row.'],
-             [14.5, 22.6, '<b>12 of 12</b> on the emulator. <b>12 of 12</b> on the simulator.']],
-  holes: [],
-  build(r) {
-    r.append(heading(6, 'The client decides'));
-    r.append(codeCard('py', 110, 290, 1700, 250, 'locators.py', 20));
-    r.append(term('po', 110, 560, 1700, 420, 'python3 locators.py emulator-5554', 16));
-    r.append(html(`<div class="abs chip" id="ia" style="left:1270px;top:390px;font-size:24px;border-color:var(--ok)">Android emulator · <b style="color:var(--ok)">${esc(D.android.at(-1))}</b></div>`));
-    r.append(html(`<div class="abs chip" id="ii" style="left:1270px;top:450px;font-size:24px;border-color:var(--ok)">iOS simulator · <b style="color:var(--ok)">${esc(D.ios.at(-1))}</b></div>`));
-  },
-  draw(t) {
-    set($('#py'), appear(t, .4), 20);
-    $('#pyc').innerHTML = D.python.map(l => {
-      const on = (t > 1 && t < 8 && /AmbiguousLocatorError|"label=More"/.test(l)) || (t >= 8 && t < 14.5 && /wait_for|within/.test(l));
-      return `<span style="${on ? 'color:#fff;background:rgba(1,203,221,.16)' : ''}">${esc(l)}</span>`; }).join('\n');
-    set($('#po').parentElement, appear(t, 7.8), 20);
-    $('#po').innerHTML = lines(D.android, t, 8.2, .45, l => /^\d+ of \d+/.test(l) ? 'ok' : 'out');
-    set($('#ia'), appear(t, 14.7), 14); set($('#ii'), appear(t, 17), 14);
-  } });
-
-// 7: the traps, and what Mobium refuses.
+// 6: two traps, and what Mobium refuses.
 const pick = re => D.android.find(l => re.test(l)) || '';
-S.push({ id: 'traps', dur: 30, chapter: 'The traps, and what Mobium refuses',
-  captions: [[.5, 8, 'Unquoted is <b>a part</b> of the words. Quoted is <b>the whole.</b>'],
-             [8.2, 20.3, 'On iOS the app\'s line <code>Delete: Item 5</code> counts as a Delete. <b>Quote it.</b>'],
-             [20.5, 29.6, 'XPath: <b>refused by name.</b> A platform\'s own query would skip the checks.']],
+S.push({ id: 'traps', dur: 26, chapter: 'Two traps',
+  captions: [[.5, 8.3, 'Unquoted is <b>a part</b> of the words. Quoted is <b>the whole.</b>'],
+             [8.5, 17.8, 'On iOS the app\'s line <code>Delete: Item 5</code> counts as a Delete. <b>Quote it.</b>'],
+             [18, 25.6, 'XPath: <b>refused by name.</b> A platform\'s own query would skip the checks.']],
   holes: [],
   build(r) {
-    r.append(heading(7, 'The traps, and what Mobium refuses'));
+    r.append(heading(6, 'Two traps'));
     r.append(term('q1', 110, 290, 1700, 150, 'locators.py · Android', 19));
     r.append(term('q2', 110, 460, 1700, 150, 'locators.py · iOS simulator', 19));
     r.append(term('q3', 110, 630, 1700, 190, '~ — zsh', 19));
@@ -326,51 +345,65 @@ S.push({ id: 'traps', dur: 30, chapter: 'The traps, and what Mobium refuses',
     $('#q1').innerHTML = lines([pick(/^ok\s+text=Item/), pick(/^ok\s+text="Item"/)], t, 1, 2.5);
     set($('#q2').parentElement, appear(t, 8.2), 20);
     $('#q2').innerHTML = lines(D.traps, t, 9, 4, l => /Item 2'/.test(l) ? 'err' : 'ok');
-    set($('#q3').parentElement, appear(t, 20.3), 20);
-    $('#q3').innerHTML = color(typer(D.xpathRefused.map(s => ({ ...s, at: 20.9, cps: 46 })))(t));
-    set($('#np'), appear(t, 25), 16);
+    set($('#q3').parentElement, appear(t, 17.8), 20);
+    $('#q3').innerHTML = color(typer(D.xpathRefused.map(s => ({ ...s, at: 18.4, cps: 46 })))(t));
+    set($('#np'), appear(t, 21.5), 16);
   } });
 
-// 8: the phones, their table, and both recordings at double speed.
+
+
+// 7: proof: Python on four devices, and the phones' recordings.
 const PA = 1008 / 2244, PI = 1290 / 2796;
 const fA = phone(1250, 250, 600, PA, 30), fI = phone(1560, 250, 600, PI, 30);
 const vp = { a: '../evidence/android-phone/table.mp4', i: '../evidence/iphone/table.mp4' };
-S.push({ id: 'phones', dur: 32, chapter: 'On real phones',
-  captions: [[.5, 9.8, 'A <b>Pixel 8 Pro</b> and an <b>iPhone 15 Plus</b>: <b>12 of 12</b> on each.'],
-             [10, 20.8, 'Taller screens, more rows: the counts differ. <b>The presses don\'t.</b>'],
-             [21, 31.6, 'The iPhone meets <b>the same trap</b>: unquoted, Item 2. Quoted, Item 3.']],
+const cell = v => /^refused/.test(v) ? `<span style="color:#ffd27a">${esc(v)}</span>` : /none/.test(v) ? `<span style="color:var(--dim)">${esc(v)}</span>` : `<span style="color:var(--ok)">${esc(v)}</span>`;
+const chip = (id, x, y, name, v) => html(`<div class="abs chip" id="${id}" style="left:${x}px;top:${y}px;font-size:22px;border-color:var(--ok)">${name} · <b style="color:var(--ok)">${esc(v)}</b></div>`);
+S.push({ id: 'proof', dur: 36, chapter: 'Proof: four devices',
+  captions: [[.5, 11, 'Mobium\'s <b>Python client</b>: a refusal is a <b>typed error</b>; then <b>wait for the app\'s line</b>.'],
+             [11.3, 15.8, '<b>12 of 12</b> on the emulator and the simulator.'],
+             [16, 24.8, 'A <b>Pixel 8 Pro</b> and an <b>iPhone 15 Plus</b>: <b>12 of 12</b> on each.'],
+             [25, 35.6, 'Taller screens, more rows: the counts differ. <b>The presses don\'t.</b>']],
   holes: [fA, fI],
-  footage: [{ src: vp.a, hole: 0, start: 3, from: 0, to: D.times.pixel[2] + .2, speed: 2 }, { src: vp.i, hole: 1, start: 3, from: 0, to: D.times.iphone[2] + .5, speed: 2 }],
+  footage: [{ src: vp.a, hole: 0, start: 16, from: 0, to: D.times.pixel[2] + .2, speed: 2 }, { src: vp.i, hole: 1, start: 16, from: 0, to: D.times.iphone[2] + .5, speed: 2 }],
   build(r) {
-    r.append(heading(8, 'On real phones'));
+    r.append(heading(7, 'Proof: four devices'));
+    r.append(codeCard('py', 110, 290, 1080, 250, 'locators.py', 17));
+    r.append(chip('p1', 110, 565, 'Android emulator', D.android.at(-1))); r.append(chip('p2', 590, 565, 'iOS simulator', D.ios.at(-1)));
+    r.append(chip('p3', 110, 625, 'Pixel 8 Pro', D.pixel.at(-1))); r.append(chip('p4', 590, 625, 'iPhone 15 Plus', D.iphone.at(-1)));
+    r.append(html(`<div class="card" id="pt" style="left:110px;top:690px;width:1080px;padding:12px 24px;box-sizing:border-box">
+      <table style="width:100%;font-size:18px;border-spacing:0 5px"><tr style="font-size:15px;color:var(--dim)"><td>Locator</td><td>Pixel 8 Pro</td><td>iPhone 15 Plus</td></tr>
+      ${D.phones.map((row, i) => `<tr id="pt${i}"><td class="mono" style="font-size:16px;color:#cfd6ea">${esc(row[0])}</td><td>${cell(row[1])}</td><td>${row[0] === 'label=Delete,nth=3' ? `<span style="color:var(--bad)">${esc(row[2])}</span>` : cell(row[2])}</td></tr>`).join('')}</table></div>`));
     r.append(bezel(fA)); r.append(bezel(fI)); r.append(chipAt('f1', fA, 'Pixel 8 Pro · 2×')); r.append(chipAt('f2', fI, 'iPhone 15 Plus · 2×'));
-    r.append(html(`<div class="card" style="left:110px;top:290px;width:1080px;padding:18px 26px;box-sizing:border-box">
-      <table style="width:100%;font-size:21px;border-spacing:0 11px"><tr style="font-size:18px;color:var(--dim)"><td>Locator</td><td>Pixel 8 Pro</td><td>iPhone 15 Plus</td></tr>
-      ${D.phones.map((row, i) => `<tr id="ft${i}"><td class="mono" style="font-size:18px;color:#cfd6ea">${esc(row[0])}</td><td>${cell(row[1])}</td><td>${row[0] === 'label=Delete,nth=3' ? `<span style="color:var(--bad)">${esc(row[2])}</span>` : cell(row[2])}</td></tr>`).join('')}</table></div>`));
-    r.append(html(`<div class="abs chip" id="fa" style="left:110px;top:690px;font-size:24px">Pixel 8 Pro · <b style="color:var(--ok)">${esc(D.pixel.at(-1))}</b></div>`));
-    r.append(html(`<div class="abs chip" id="fb" style="left:520px;top:690px;font-size:24px">iPhone 15 Plus · <b style="color:var(--ok)">${esc(D.iphone.at(-1))}</b></div>`));
   },
   draw(t) {
-    set($('#f1'), appear(t, 2.6), 0, 'translateX(-50%)'); set($('#f2'), appear(t, 2.6), 0, 'translateX(-50%)');
-    set($('#fa'), appear(t, 5), 12); set($('#fb'), appear(t, 6), 12);
-    D.phones.forEach((row, i) => set($('#ft' + i), appear(t, /nth/.test(row[0]) ? 21.5 + (i - 4) * 1.5 : 10.5 + i * .9), 12));
+    set($('#py'), appear(t, .4), 20);
+    $('#pyc').innerHTML = D.python.map(l => {
+      const on = (t > 1 && t < 6 && /AmbiguousLocatorError|"label=More"/.test(l)) || (t >= 6 && t < 11 && /wait_for|within/.test(l));
+      return `<span style="${on ? 'color:#fff;background:rgba(1,203,221,.16)' : ''}">${esc(l)}</span>`; }).join('\n');
+    set($('#p1'), appear(t, 11.5), 12); set($('#p2'), appear(t, 12.3), 12); set($('#p3'), appear(t, 16.5), 12); set($('#p4'), appear(t, 17.3), 12);
+    set($('#pt'), appear(t, 24.8), 16);
+    D.phones.forEach((_, i) => set($('#pt' + i), appear(t, 25.2 + i * .7), 8));
+    set($('#f1'), appear(t, 15.6), 0, 'translateX(-50%)'); set($('#f2'), appear(t, 15.6), 0, 'translateX(-50%)');
   } });
 
-S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
-  holes: [{ x: 170, y: 250, w: 560, h: 560, r: 280 }],
+S.push({ id: 'outro', dur: 14, chapter: null, chrome: false,
+  holes: [{ x: 120, y: 260, w: 520, h: 520, r: 260 }],
   // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
   footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
   build(r) {
-    r.append(html(`<div class="abs" id="ring" style="left:158px;top:238px;width:584px;height:584px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 280px,#000 281px)"></div>`));
-    r.append(html(`<div class="abs" style="left:850px;top:200px;width:950px">
-      <div class="kicker" id="o0">What you saw</div>
-      ${['A repeated locator: <b>refused, with the count.</b>', '<code>within</code> names the row; <b>none is borrowed.</b>', 'An XPath on a flat tree, and <b>Vibium</b> on the web.', 'Quoted means whole; <b>nth on purpose.</b>', 'Checked from Python, <b>on both platforms and two phones.</b>'].map((x, i) =>
-        `<div id="o${i + 1}" style="display:flex;gap:20px;margin-top:24px;font-size:36px;line-height:1.3"><span style="color:var(--cyan)">✓</span><span>${x.replace(/<code>/g, '<span class="mono" style="color:var(--cyan)">').replace(/<\/code>/g, '</span>')}</span></div>`).join('')}
-      <div id="o6" style="margin-top:50px;font-size:28px;color:var(--dim)">Try it yourself</div>
-      <div id="o7" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
+    r.append(html(`<div class="abs" style="left:760px;top:150px;width:1060px">
+      <div class="kicker" id="o0">Strict locators, on both platforms</div>
+      <div id="o1" style="margin-top:28px">${quadHTML('oq', ['wr', 'wp', 'pp', 'pr'], 1040)}</div>
+      <div id="o2" style="margin-top:44px;font-size:28px;color:var(--dim)">Name the row, not the position. Try it yourself</div>
+      <div id="o3" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
     </div>`));
   },
-  draw(t) { set($('#ring'), appear(t, .2, .8), 0); for (let i = 0; i <= 7; i++) set($('#o' + i), appear(t, .9 + i * .6, .5), 22); } });
+  draw(t) {
+    set($('#ring'), appear(t, .2, .8), 0); set($('#o0'), appear(t, .6), 16); set($('#o1'), appear(t, 1.1, .7), 24);
+    const pr = $('#oqpr'); pr.style.transform = `scale(${1 + .08 * Math.sin(Math.PI * clamp((t - 2) / 1.2))})`;
+    set($('#o2'), appear(t, 3.4), 16); set($('#o3'), appear(t, 4.2), 16);
+  } });
 
 S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
   build(r) {

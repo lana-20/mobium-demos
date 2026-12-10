@@ -1,0 +1,20 @@
+find_elements(By.CSS_SELECTOR, "[data-testid=deleteBtn]")
+  10 elements
+find_element(By.CSS_SELECTOR, "[data-testid=deleteBtn]").click()
+  Delete: Item 1
+find_element(By.XPATH, "//button[.='More']").click()
+  More: Item 1
+find_element(By.XPATH, "//li[span='Item 5']/button[.='Delete']").click()
+  Delete: Item 5
+find_element(By.XPATH, "//li[span='Item 8']/button[.='More']").click()
+  error: NoSuchElementException: Message: no such element: Unable to locate element: {"method":"xpath","selector":"//li[span='Item 8']/button[.='More']"}
+locateNodes {type: "css", value: "[data-testid=deleteBtn]"}
+  10 nodes
+locateNodes {type: "accessibility", value: {role: "button", name: "Delete"}}
+  10 nodes
+locateNodes {type: "innerText", value: "Item"}  (matchType full)
+  0 nodes
+locateNodes {type: "innerText", value: "Item", matchType: "partial"}
+  12 nodes
+locateNodes {type: "xpath", value: "//button[.='More']"}, maxNodeCount: 1
+  1 nodes
