@@ -1,0 +1,6 @@
+call: the form kept the name
+sms: the form kept the name
+notification: the form kept the name
+background: the form kept the name
+rotation: the form kept the name
+dark mode: the form kept the name

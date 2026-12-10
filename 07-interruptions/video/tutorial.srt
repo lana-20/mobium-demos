@@ -1,0 +1,103 @@
+1
+00:00:01,500 --> 00:00:05,925
+A call. A text. A turn of the phone. Does your checkout survive?
+
+2
+00:00:08,500 --> 00:00:13,125
+This is Mobium. Interrupt your app on purpose, and ask it what it kept.
+
+3
+00:00:16,000 --> 00:00:25,650
+People don't use an app in one sitting. A call comes in halfway through a form. The phone turns sideways. The screen switches to dark mode at sunset.
+
+4
+00:00:26,500 --> 00:00:31,350
+Mobium causes each of these on purpose. Ring a call, answer it, hang up.
+
+5
+00:00:33,500 --> 00:00:35,725
+Then ask the form what it kept.
+
+6
+00:00:40,000 --> 00:00:46,925
+Morpho Market's address form, with a name and a city typed in. Six interruptions, one after another.
+
+7
+00:00:48,000 --> 00:00:54,275
+A call, a text, a notification, and five seconds in the background: the form kept all of it.
+
+8
+00:00:56,500 --> 00:01:04,450
+Turn the phone, or switch on dark mode, and the shopper is back on the catalog. The address is gone. Four times in four.
+
+9
+00:01:08,028 --> 00:01:15,153
+Android recreates an activity when its configuration changes. Rotation, dark mode, a new language.
+
+10
+00:01:17,004 --> 00:01:22,754
+Anything the activity holds itself is thrown away. Morpho Market kept its checkout there.
+
+11
+00:01:25,452 --> 00:01:34,052
+The fix keeps it in a view model, which outlives the activity. The old behavior is kept as a bug you can switch on: config reset.
+
+12
+00:01:35,456 --> 00:01:42,531
+So run.sh runs the same interruptions twice. First with the bugs off, then with config reset on.
+
+13
+00:01:43,956 --> 00:01:50,806
+With the bugs off, the form keeps everything. With config reset on, rotation and dark mode lose it.
+
+14
+00:01:53,956 --> 00:02:01,156
+On iOS, dark mode loses it too. Rotation is refused: the store's iPhone app is portrait only.
+
+15
+00:02:05,456 --> 00:02:10,681
+The same check, from Mobium's Python client. Each interruption is one line.
+
+16
+00:02:13,456 --> 00:02:20,781
+After each one, wait for the name field to still hold Ada Lovelace. If it doesn't, the wait fails and says why.
+
+17
+00:02:22,956 --> 00:02:26,131
+All six printed: the form kept the name.
+
+18
+00:02:31,475 --> 00:02:34,425
+What can't be caused, Mobium refuses.
+
+19
+00:02:37,703 --> 00:02:41,403
+A simulator has no telephony: no call to ring.
+
+20
+00:02:44,450 --> 00:02:48,850
+A portrait-only app can't be turned. Mobium takes the request back.
+
+21
+00:02:51,716 --> 00:02:59,116
+And iOS posts only for an app that asked. A pass on a notification that never came is a pass on nothing.
+
+22
+00:03:00,520 --> 00:03:10,395
+On a Pixel, the bug reproduced. Turn the phone with config reset on, and the store forgets the checkout. With it off, the form keeps the name and the city.
+
+23
+00:03:13,020 --> 00:03:18,245
+A real phone can't be made to ring from outside, so calls and texts were refused.
+
+24
+00:03:20,020 --> 00:03:27,870
+The iPhone can't turn this app, so it shows dark mode. With config reset on, the form is lost. With it off, it's kept.
+
+25
+00:03:31,020 --> 00:03:35,870
+Each phone's orientation and appearance were read first, and put back after.
+
+26
+00:03:40,020 --> 00:03:43,770
+Interrupt your app before your users do. Try it yourself.

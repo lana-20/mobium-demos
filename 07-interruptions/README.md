@@ -24,9 +24,24 @@ $ mobium text testid=field_name
 Ada Lovelace
 ```
 
+## Watch the tutorial
+
+Four minutes, narrated: a call, a text, a turn of the phone and dark mode,
+caused on purpose; the checkout that lost the address, and why; `run.sh`
+with the bugs off and with `config-reset` on; the same check from Python;
+what Mobium refuses; and the same bug on real phones.
+
+https://github.com/user-attachments/assets/495104b1-7d56-481f-b2eb-fd9938b8c243
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo7-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## What the checkout survived
 
-On the Android 17 emulator, with the store as it was before today's fix:
+On the Android 17 emulator, with the store as it was before its fix:
 
 | Interruption | The address form |
 | --- | --- |
@@ -46,7 +61,7 @@ Android recreates an activity when its configuration changes: rotation,
 dark mode, a new language. Anything the activity holds itself is thrown
 away. Morpho Market kept its navigation and its checkout in the activity.
 The fix keeps them in a `ViewModel`, which outlives the activity. The old
-behavior is now one of the store's deliberate bugs, `config-reset`, off by
+behavior is one of the store's deliberate bugs, `config-reset`, off by
 default, so the difference can be shown on demand. That's how `run.sh`
 shows it: the same interruptions, with the bugs off and then with
 `config-reset` on:
@@ -60,7 +75,7 @@ shows it: the same interruptions, with the bugs off and then with
 | Rotation | kept | **lost** | refused, see below | refused |
 | Dark mode | kept | **lost** | kept | **lost** |
 
-The store's test suite now has a test for it, "the address survives a
+The store's test suite has a test for it, "the address survives a
 change to dark mode". It passes with the bugs off and fails with
 `config-reset` on, on both platforms. iOS's SwiftUI app never had the
 bug, since SwiftUI keeps a view's state through a theme change, so there
@@ -81,7 +96,8 @@ for name, interrupt in INTERRUPTIONS.items():
     d.wait_for("testid=field_name", condition="value", text="Ada Lovelace")
 ```
 
-[`survive.py`](survive.py) printed "the form kept the name" for all six.
+[`survive.py`](survive.py) printed "the form kept the name" for all six
+([`evidence/survive.txt`](evidence/survive.txt)).
 
 ### What Mobium refuses, and why
 
@@ -99,11 +115,7 @@ next: have the app ask, then answer its prompt with app_alert accept; an app tha
 ```
 
 A real phone can't be made to ring from outside either, so calls and texts
-belong to the emulator. That last message is new. Before today, iOS's
-refusal came through as simctl's "UNErrorDomain, code=2003" and the path of
-a temporary file
-([CHALLENGES 439](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
-Its remedy was checked: MobiumApp, which does ask, was refused, asked,
+belong to the emulator. The last message's remedy was checked: MobiumApp, which does ask, was refused, asked,
 was allowed, and then posted. A test that reports "notification
 interrupted the checkout, all good" when no notification ever arrived would
 be passing on nothing.
@@ -118,6 +130,8 @@ outside. No notification was posted, since a phone's notifications are its
 owner's. The script put rotation and dark mode back, and the phone's
 settings, compared before and after, were unchanged.
 
+<img src="evidence/android-phone/rotate.gif" width="560" alt="Morpho Market's address form on a Pixel 8 Pro, twice side by side, with a name and a city typed in. The phone turns to landscape and back. On the left, with config-reset on, the store is back on its catalog; on the right the form still holds Ada Lovelace and New York">
+
 On an iPhone 15 Plus, the background and dark mode can be caused. Dark mode
 goes through Xcode 27.1's devicectl, and the phone is put back as it was
 when the session ends. Both came out as on the simulator: the form kept
@@ -128,11 +142,13 @@ simulator, and portrait-only Morpho Market, or the phone's Rotation Lock,
 which nothing outside the phone can read. See [`evidence/iphone.md`](evidence/iphone.md) and
 [`evidence/android-phone.md`](evidence/android-phone.md).
 
+<img src="evidence/iphone/dark.gif" width="560" alt="Morpho Market's address form on an iPhone 15 Plus, twice side by side, with a name and a city typed in. The phone switches to dark mode and back. On the left, with config-reset on, the store is back on its catalog; on the right the form still holds Ada Lovelace and New York">
+
 ## Run it yourself
 
 You need:
 
-- An Android emulator or an iOS simulator with Morpho Market built from its
+- An Android emulator, an iOS simulator or a phone with Morpho Market built from its
   `main` branch ([the
   repository](https://github.com/mobiumdev/morpho-market)): the
   `config-reset` bug came after its release.
@@ -147,13 +163,25 @@ pip install --pre mobium          # the CLI, the MCP server and the Python clien
 ./run.sh emulator-5554          # the table, Android
 ./run.sh <simulator-udid>       # the table, iOS
 ./record.sh emulator-5554       # the GIF
+./record.sh <pixel-serial>      # the same on a phone
+WHAT=dark-mode ./record.sh <iphone-udid>    # an iPhone: dark mode, not rotation
 python3 survive.py emulator-5554
 ```
 
-The scripts put the orientation, dark mode and the bugs back when they end.
+The scripts read the orientation and dark mode first, and put them and the
+bugs back when they end. `record.sh` stops when the app on the device has
+no `config-reset` bug. Morpho Market on iOS is portrait-only, so an iPhone
+shows dark mode instead of a turn.
 [`evidence/`](evidence/) holds each device's table, on an Android emulator
-and phone, an iOS simulator and an iPhone, and the rotation recordings with
-the bug off and on.
+and phone, an iOS simulator and an iPhone, the rotation recordings with the
+bug off and on, and the phones' recordings in
+[`android-phone/`](evidence/android-phone/) and [`iphone/`](evidence/iphone/).
+
+The phone tables and recordings are from 2026-12-10, with Mobium built from
+main at 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on
+iOS 27.2.1, the iPhone's Morpho Market built from main at 167f401.
+`survive.py`'s output is from the same day, on the Android 17 emulator,
+with Morpho Market built from main at 167f401.
 
 Previous: **[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
 Next: **[8. Face ID and fingerprint, without a face or a
