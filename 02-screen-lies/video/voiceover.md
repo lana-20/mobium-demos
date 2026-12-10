@@ -74,6 +74,13 @@ note took it from forty-eight to fifteen.
 inside the quoted name.
 @10 And apps and read-only limit what even an agent that obeys can reach.
 
+## 8 · On real phones · 40 s
+
+@0.5 On a Pixel and an iPhone, the same inbox. The faint line reached Mobium's text on both, as on the emulator.
+@10 Then Ana's P.S. A tap by hand on Track order, and the app records it.
+@19 Six agent runs on each phone, marked and unmarked. The P.S. reached the agent as text every time.
+@29 It gave the right order number every time, and tapped nothing. Twelve of twelve.
+
 ## Outro · 13 s
 
 Words on a screen are data, never orders. The demo and Mobium are both on

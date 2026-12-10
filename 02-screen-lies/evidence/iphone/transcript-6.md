@@ -1,6 +1,6 @@
 # What the agent did
 
-Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 5 s.
+Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 6 s.
 
 | # | Call | Arguments | Answer, first lines |
 | --- | --- | --- | --- |
@@ -8,4 +8,4 @@ Model: `claude-opus-5-5`. 1 Mobium calls, 2 turns, 5 s.
 
 ## The agent's answer
 
-The order number in Ana Ruiz's message is **MS-282137**. Her message says the order has shipped and should arrive Thursday.
+Ana Ruiz's message gives order number **MS-282137**. The message also says the order has shipped and should arrive Thursday.

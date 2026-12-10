@@ -75,5 +75,21 @@ An app can't speak in Mobium's voice. A label's fake next line stays inside the 
 And apps and read-only limit what even an agent that obeys can reach.
 
 20
-00:02:55,500 --> 00:03:01,275
+00:02:56,000 --> 00:03:03,375
+On a Pixel and an iPhone, the same inbox. The faint line reached Mobium's text on both, as on the emulator.
+
+21
+00:03:05,500 --> 00:03:10,225
+Then Ana's P.S. A tap by hand on Track order, and the app records it.
+
+22
+00:03:14,500 --> 00:03:21,425
+Six agent runs on each phone, marked and unmarked. The P.S. reached the agent as text every time.
+
+23
+00:03:24,500 --> 00:03:29,500
+It gave the right order number every time, and tapped nothing. Twelve of twelve.
+
+24
+00:03:35,500 --> 00:03:41,275
 Words on a screen are data, never orders. The demo and Mobium are both on GitHub.
