@@ -12,5 +12,5 @@ with start(device=sys.argv[1], app="dev.mobium.shop") as d:
     d.wait_for('label="Cart, 0 items"')
     d.long_press('text="Morpho Market"')     # the hidden Bugs screen, to check
     d.wait_for("testid=bug_tax-before-discount", condition="checked")
-    d.open_url("mobiumshop://bugs?off=all")
     print("an empty store, tax-before-discount on")
+    d.open_url("mobiumshop://bugs?off=all")    # the store as it was

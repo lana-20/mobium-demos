@@ -3,7 +3,8 @@
 #
 #   ./record.sh <android-emulator-serial>
 #
-# Needs mobium on PATH (or MOBIUM=<path>), ffmpeg, and Morpho Market.
+# Needs mobium on PATH (or MOBIUM=<path>), ffmpeg, Google Chrome for the
+# labels, and Morpho Market. Run run.sh first: the labels are its medians.
 set -e
 DEV="$1"
 case "$DEV" in emulator-*) ;; *) echo "usage: $0 <android-emulator-serial>" >&2; exit 2 ;; esac
@@ -32,7 +33,9 @@ m open mobiumshop://reset >/dev/null
 m wait 'label="Cart, 0 items"' >/dev/null; sleep 1
 r record stop -o "$EV/link.mp4" >/dev/null
 r daemon stop >/dev/null 2>&1 || true
-# Tapped, left; by link, right; real time, the shorter held on its last frame.
-ffmpeg -v error -y -i "$EV/tapped.mp4" -i "$EV/link.mp4" -filter_complex \
-  "[0]fps=12,scale=-2:560[a];[1]fps=12,scale=-2:560[b];[a][b]hstack=shortest=0,split[x][y];\
-[x]palettegen=max_colors=96[p];[y][p]paletteuse=dither=bayer" "$EV/cart.gif"
+# Tapped, left; by link, right; labeled with run.sh's medians for emptying
+# the cart on this platform.
+secs() { awk -v ms="$1" 'BEGIN { printf (ms >= 1000 ? "%.1f s" : "%.2f s"), ms / 1000 }'; }
+row=$(grep '^| The cart emptied' "$EV/android.md")
+"$(dirname "$0")/gif.sh" cart "Tapped · $(secs "$(echo "$row" | cut -d'|' -f3)")" \
+  "By link · $(secs "$(echo "$row" | cut -d'|' -f4)")"

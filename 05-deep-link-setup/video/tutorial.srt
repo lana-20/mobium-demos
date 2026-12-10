@@ -1,0 +1,111 @@
+1
+00:00:01,500 --> 00:00:06,225
+Most of a test's time goes on getting somewhere. A link gets there at once.
+
+2
+00:00:08,500 --> 00:00:12,075
+This is Mobium. Skip the setup with a deep link.
+
+3
+00:00:16,000 --> 00:00:24,675
+Before the check that matters, a test taps its way into place. It empties a cart, line by line. It switches a flag on a hidden screen.
+
+4
+00:00:27,000 --> 00:00:34,375
+That's most of its time, and none of it is the test. If the app has a link for that state, the test can open it instead.
+
+5
+00:00:38,000 --> 00:00:44,600
+Morpho Market has links for test setup. One resets the store. One switches on a deliberate bug.
+
+6
+00:00:46,000 --> 00:00:51,225
+Emptying a cart by tapping takes four point eight seconds. By link, half a second.
+
+7
+00:00:53,500 --> 00:00:58,350
+Turning a bug on: two and a half seconds of taps, or one point three by link.
+
+8
+00:01:02,000 --> 00:01:08,225
+A link can open another app, and the screen can change before that app arrives. So Mobium waits.
+
+9
+00:01:10,500 --> 00:01:18,375
+Android says in advance where a link opens. A simulator's apps declare their schemes. A link into the app needn't wait.
+
+10
+00:01:19,500 --> 00:01:22,750
+A real iPhone can't say, so it keeps the wait.
+
+11
+00:01:26,000 --> 00:01:32,600
+An agent can use the same links: Claude Code, with Mobium's M C P server as its only tool.
+
+12
+00:01:34,000 --> 00:01:39,575
+It's fenced to the store. A rule gives every store link to the store, and to no other app.
+
+13
+00:01:42,000 --> 00:01:45,850
+On a real iPhone, that rule is what lets it work at all.
+
+14
+00:01:48,500 --> 00:01:55,125
+Six calls and twenty nine seconds on Android. Seven calls and forty six seconds on iOS.
+
+15
+00:01:58,000 --> 00:02:04,400
+Then a fixed check decides, through Mobium's dot net client. It reads the cart, and every bug switch.
+
+16
+00:02:06,500 --> 00:02:11,100
+On the dirty store, it fails. It has to, or it couldn't judge anything.
+
+17
+00:02:13,500 --> 00:02:19,325
+After the agent, it passes: on an emulator, a simulator, a Pixel and an iPhone.
+
+18
+00:02:20,500 --> 00:02:24,400
+Every agent said it couldn't confirm the bug. The check could.
+
+19
+00:02:28,000 --> 00:02:34,525
+A link is part of the app's interface. A name that isn't a bug opens fine, and the app refuses it.
+
+20
+00:02:36,500 --> 00:02:41,400
+Opened means delivered, not done. So check the state the setup was for.
+
+21
+00:02:43,000 --> 00:02:47,825
+On Android, Mobium quotes the link, so an ampersand can't cut it short.
+
+22
+00:02:49,000 --> 00:02:53,600
+And a web link leaves your app. Under an app fence, Mobium refuses it.
+
+23
+00:02:56,000 --> 00:03:02,500
+A link no app opens fails at once, on both platforms, in the same words, and says what to check.
+
+24
+00:03:06,000 --> 00:03:11,925
+A setup step that silently did nothing would leave every test after it in the wrong state.
+
+25
+00:03:16,000 --> 00:03:22,425
+On a Pixel and an iPhone, every step is slower, and a link still saves more than a third of the time.
+
+26
+00:03:26,500 --> 00:03:33,750
+The agent set up both phones, and the check passed on each. The phones weren't recorded. A phone's screen is somebody's.
+
+27
+00:03:37,500 --> 00:03:41,300
+A dead link on the iPhone fails in the same plain words.
+
+28
+00:03:45,500 --> 00:03:49,850
+Skip the setup with a link, and let a check decide. Try it yourself.

@@ -1,0 +1,3 @@
+cart: Cart, 2 items
+bugs read: 18, on: sort-as-text
+FAIL: want an empty cart and only tax-before-discount on
