@@ -1,0 +1,5 @@
+starting WebDriverAgent on iPhone 15 Plus...
+reduce_motion on (was off)
+Honoring target (claimed to honor it): 666 ms, under 1500
+Ignoring target (claimed to ignore it): 3295 ms, at least 1800
+PASS

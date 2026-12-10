@@ -71,13 +71,33 @@ The control is the warning. An animation on its own clock keeps your test waitin
 So check the setting in the app. It's the one people turn on because motion makes them sick.
 
 19
-00:02:23,042 --> 00:02:29,642
-Confetti never holds still. After five seconds, Mobium refuses, and shows both positions.
+00:02:21,042 --> 00:02:24,642
+Mobium flips the switch. Only your app can honor it.
 
 20
-00:02:30,542 --> 00:02:34,017
-Tapping a moving thing on purpose? Ask for a point.
+00:02:27,042 --> 00:02:33,642
+Confetti never holds still. After five seconds, Mobium refuses, and shows both positions.
 
 21
-00:02:38,542 --> 00:02:42,517
+00:02:34,542 --> 00:02:38,017
+Tapping a moving thing on purpose? Ask for a point.
+
+22
+00:02:43,042 --> 00:02:51,067
+On a Pixel and an iPhone, the honoring target drops to about eight hundred and thirty milliseconds. The control doesn't move.
+
+23
+00:02:52,042 --> 00:02:56,067
+The same agent, with the same prompt, got it right on both phones.
+
+24
+00:03:02,042 --> 00:03:06,392
+The Java check passes its claim, and fails the swapped one, on both.
+
+25
+00:03:12,542 --> 00:03:19,217
+And each phone's setting is back where it was. Off before the agent, off after it, and off after the checks.
+
+26
+00:03:24,542 --> 00:03:28,517
 Turn off animations, and check the claims. Try it yourself.

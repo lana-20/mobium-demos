@@ -1,9 +1,10 @@
 """Turn Claude Code's stream-json into a readable transcript: each command
 the agent ran, the first lines of what it printed, then the agent's own
-last words. Paths on this machine are left out, and the device is written
-<device>.
+last words. Paths on this machine are left out, the device is written
+<device>, and any other device the agent saw, such as in `mobium devices`,
+<another device>.
 
-    python3 transcript.py agent.jsonl <seconds> <device> > transcript.md
+    python3 transcript.py agent.jsonl <seconds> <device> [<other id>...] > transcript.md
 """
 import json
 import re
@@ -14,9 +15,12 @@ PATHS = re.compile(r"/(Users|home|private/tmp|tmp|var/folders)/[^\s\"']*")
 
 def main():
     path, took, device = sys.argv[1:4]
+    others = [o for o in sys.argv[4:] if o != device]
 
     def clean(text):
         text = PATHS.sub("<path>", text)
+        for o in others:
+            text = text.replace(o, "<another device>")
         return text.replace(device, "<device>")
 
     def result_text(content):

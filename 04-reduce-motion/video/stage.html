@@ -158,7 +158,7 @@ S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
     r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
     r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
     r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Turn off animations, and your taps stop waiting</h2>
-      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 4 · 3 minutes</div></div>`));
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 4 · 4 minutes</div></div>`));
   },
   draw(t) {
     const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
@@ -259,9 +259,10 @@ S.push({ id: 'java', dur: 30, chapter: 'Java decides',
           .replace(/<span class="out">([^<]*NOT [^<]*)<\/span>/g, '<span class="err">$1</span>');
   } });
 
-S.push({ id: 'honor', dur: 18, chapter: 'Your app has to honor it',
+S.push({ id: 'honor', dur: 22, chapter: 'Your app has to honor it',
   captions: [[.5, 8.3, 'The control is the warning: an animation on <b>its own clock</b> keeps your test waiting.'],
-             [8.5, 17.6, 'Check the setting in the app. It\'s the one people turn on <b>because motion makes them sick.</b>']],
+             [8.5, 16.3, 'Check the setting in the app. It\'s the one people turn on <b>because motion makes them sick.</b>'],
+             [16.5, 21.6, 'Mobium flips the switch. <b>Only your app can honor it.</b>']],
   holes: [],
   build(r) {
     r.append(heading(5, 'Your app has to honor it'));
@@ -293,6 +294,43 @@ S.push({ id: 'refuse', dur: 16, chapter: 'What never holds still',
   },
   draw(t) { $('#cf').innerHTML = typer([{ at: 1, cps: 36, cmd: D.confetti[0].cmd, out: D.confetti[0].out }])(t); set($('#fx'), appear(t, 8.2), 16); } });
 
+// Chapter 7: the phones. run.sh's medians, then the agent and the check, with
+// the agent's recordings at twice their speed.
+const PA_ASP = 540 / 1202, PI_ASP = 540 / 1170, PH_AT = 1.5;
+const phA = phone(1170, 215, 640, PA_ASP, 32), phI = phone(1520, 215, 640, PI_ASP, 32);
+const msOf = l => (l.match(/(\d+) ms/) || [])[1];
+const phRow = (name, a) => { const p = a.pass.filter(l => / ms, /.test(l)).map(msOf);
+  return `<tr><td>${name}</td><td>right, ${a.commands} commands, ${a.seconds} s</td><td style="color:var(--ok)">PASS · ${p[0]} / ${p[1]} ms</td><td style="color:var(--bad)">FAIL</td></tr>`; };
+S.push({ id: 'phones', dur: 42, chapter: 'On real phones',
+  captions: [[.5, 9.3, 'On a Pixel and an iPhone, the honoring target drops to <b>about 830 milliseconds</b>. The control doesn\'t move.'],
+             [9.5, 19.3, 'The same agent, the same prompt: <b>right on both phones.</b>'],
+             [19.5, 29.8, 'The Java check passes its claim, and <b>fails the swapped one</b>, on both.'],
+             [30, 41.6, 'And each phone\'s setting is <b>back where it was</b>: off, off, and off.']],
+  holes: [phA, phI],
+  footage: [{ src: '../evidence/agent-android-phone/agent.mp4', hole: 0, start: PH_AT, from: 0, to: 60.8, speed: 1.6 },
+            { src: '../evidence/agent-iphone/agent.mp4', hole: 1, start: PH_AT, from: 0, to: 41.5, speed: 1.6 }],
+  build(r) {
+    r.append(heading(7, 'On real phones'));
+    r.append(bezel(phA)); r.append(label(phA, 'Pixel 8 Pro', 'Android 17'));
+    r.append(bezel(phI)); r.append(label(phI, 'iPhone 15 Plus', 'iOS 27.2.1'));
+    r.append(html(`<div class="abs chip" style="left:1170px;top:160px;font-size:20px">the agent · 1.6× speed</div>`));
+    r.append(html(`<div class="card" id="pt" style="left:110px;top:300px;width:1000px;height:210px;padding:24px 30px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim)">run.sh · medians of five · reduce_motion off → on</div>
+      <table style="margin-top:14px;font-size:26px;border-spacing:0 8px"><tr style="color:var(--dim);font-size:20px"><td style="width:300px"></td><td style="width:330px">Honoring target</td><td>Control</td></tr>
+      <tr><td>Pixel 8 Pro</td><td>${D.pixel.off[0]} → <b style="color:var(--ok)">${D.pixel.on[0]} ms</b></td><td>${D.pixel.off[1]} → ${D.pixel.on[1]} ms</td></tr>
+      <tr><td>iPhone 15 Plus</td><td>${D.iphone.off[0]} → <b style="color:var(--ok)">${D.iphone.on[0]} ms</b></td><td>${D.iphone.off[1]} → ${D.iphone.on[1]} ms</td></tr></table></div>`));
+    r.append(html(`<div class="card" id="pg" style="left:110px;top:535px;width:1000px;height:200px;padding:24px 30px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim)">agent.sh · the agent, then MotionCheck.java</div>
+      <table style="margin-top:14px;font-size:22px;border-spacing:0 8px"><tr style="color:var(--dim);font-size:18px"><td style="width:220px"></td><td style="width:330px">The agent</td><td style="width:270px">Its claim</td><td>Swapped</td></tr>
+      ${phRow('Pixel 8 Pro', D.agentPixel)}${phRow('iPhone 15 Plus', D.agentIphone)}</table></div>`));
+    r.append(term('ps', 110, 760, 1000, 110, 'setting.txt', 19));
+  },
+  draw(t) {
+    set($('#pt'), appear(t, .4), 20); set($('#pg'), appear(t, 9.6), 20);
+    set($('#ps').parentElement, appear(t, 30), 20);
+    $('#ps').innerHTML = lines([D.agentPixel.setting], t, 30.4, .3, () => 'ok');
+  } });
+
 S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
   holes: [{ x: 170, y: 250, w: 560, h: 560, r: 280 }],
   // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
@@ -301,13 +339,13 @@ S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
     r.append(html(`<div class="abs" id="ring" style="left:158px;top:238px;width:584px;height:584px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 280px,#000 281px)"></div>`));
     r.append(html(`<div class="abs" style="left:850px;top:200px;width:950px">
       <div class="kicker" id="o0">What you saw</div>
-      ${['Every tap <b>waits for its target to hold still.</b>', 'One switch: <b>no waiting for the slide</b>, on both platforms.', 'An agent explored; <b>Java checked its claim.</b>', 'What never holds still, <b>refused.</b>'].map((x, i) =>
-        `<div id="o${i + 1}" style="display:flex;gap:20px;margin-top:30px;font-size:38px;line-height:1.3"><span style="color:var(--cyan)">✓</span><span>${x}</span></div>`).join('')}
-      <div id="o5" style="margin-top:60px;font-size:28px;color:var(--dim)">Try it yourself</div>
-      <div id="o6" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+      ${['Every tap <b>waits for its target to hold still.</b>', 'One switch: <b>no waiting for the slide</b>, on both platforms.', 'An agent explored; <b>Java checked its claim.</b>', 'What never holds still, <b>refused.</b>', 'Real phones: <b>the same switch, agent and check.</b>'].map((x, i) =>
+        `<div id="o${i + 1}" style="display:flex;gap:20px;margin-top:24px;font-size:36px;line-height:1.3"><span style="color:var(--cyan)">✓</span><span>${x}</span></div>`).join('')}
+      <div id="o6" style="margin-top:50px;font-size:28px;color:var(--dim)">Try it yourself</div>
+      <div id="o7" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
     </div>`));
   },
-  draw(t) { set($('#ring'), appear(t, .2, .8), 0); for (let i = 0; i <= 6; i++) set($('#o' + i), appear(t, .9 + i * .6, .5), 22); } });
+  draw(t) { set($('#ring'), appear(t, .2, .8), 0); for (let i = 0; i <= 7; i++) set($('#o' + i), appear(t, .9 + i * .6, .5), 22); } });
 
 S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
   build(r) {

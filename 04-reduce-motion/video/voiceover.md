@@ -47,15 +47,23 @@ This is Mobium. Turn off animations, and your taps stop waiting.
 @16 The agent's claim passes.
 @22.5 Swap the claim, and it fails. A pass only counts if a fail was possible.
 
-## 5 · Your app has to honor it · 18 s
+## 5 · Your app has to honor it · 22 s
 
 @0.5 The control is the warning. An animation on its own clock keeps your test waiting, whatever the device says.
 @8.5 So check the setting in the app. It's the one people turn on because motion makes them sick.
+@16.5 Mobium flips the switch. Only your app can honor it.
 
 ## 6 · What never holds still · 16 s
 
 @0.5 Confetti never holds still. After five seconds, Mobium refuses, and shows both positions.
 @8 Tapping a moving thing on purpose? Ask for a point.
+
+## 7 · On real phones · 42 s
+
+@0.5 On a Pixel and an iPhone, the honoring target drops to about eight hundred and thirty milliseconds. The control doesn't move.
+@9.5 The same agent, with the same prompt, got it right on both phones.
+@19.5 The Java check passes its claim, and fails the swapped one, on both.
+@30 And each phone's setting is back where it was. Off before the agent, off after it, and off after the checks.
 
 ## Outro · 13 s
 
