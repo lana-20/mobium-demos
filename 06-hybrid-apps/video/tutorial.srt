@@ -99,8 +99,8 @@ On a Pixel and an iPhone, every line inside the page matched the emulator and th
 The iPhone listed the checkbox natively, as a switch. Inside the page, test ID and C S S didn't care.
 
 26
-00:03:55,976 --> 00:04:02,776
-The agent and the check passed on both. Each phone's status bar is blurred: its icons are somebody's.
+00:03:55,976 --> 00:04:03,326
+The agent filled the form on both phones, and the check passed on each, as it did on the emulator and the simulator.
 
 27
 00:04:04,376 --> 00:04:09,601

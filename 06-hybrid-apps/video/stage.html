@@ -335,7 +335,7 @@ S.push({ id: 'refuse', dur: 22, chapter: 'What Mobium refuses',
     set($('#rw'), appear(t, 11.2), 16); set($('#rp'), appear(t, 15.5), 16);
   } });
 
-// Chapter 8: the phones' own runs, status bars blurred, at four times
+// Chapter 8: the phones' own runs (mask-status-bar.sh), at four times
 // their speed: the Pixel's agent took 90 s.
 const AP = A['android-phone'], AI = A.iphone, PHS = 4;
 const phP = phone(1170, 200, 640, 540 / 1202, 32), phI = phone(1520, 200, 640, 540 / 1170, 32);
@@ -344,7 +344,7 @@ const same = ['map inside the page', 'fill, tap, eval', 'the console', 'hybrid.p
 S.push({ id: 'phones', dur: 26, chapter: 'On real phones',
   captions: [[.5, 9.8, 'On a Pixel and an iPhone, <b>every line inside the page matched</b>.'],
              [10, 17.8, 'Natively, the iPhone listed the checkbox <b>as a switch</b>. Inside the page, it didn\'t matter.'],
-             [18, 25.6, 'The agent and the check passed on both. <b>Status bars blurred</b>.']],
+             [18, 25.6, 'The agent filled the form on both, and <b>the check passed on each</b>.']],
   capW: 1600, holes: [phP, phI],
   footage: [{ src: '../evidence/agent-android-phone/agent.mp4', hole: 0, start: 1, from: 0, to: 86.3, speed: PHS },
             { src: '../evidence/agent-iphone/agent.mp4', hole: 1, start: 1, from: 0, to: 27, speed: PHS }],
@@ -352,7 +352,7 @@ S.push({ id: 'phones', dur: 26, chapter: 'On real phones',
     r.append(heading(8, 'On real phones'));
     r.append(bezel(phP)); r.append(label(phP, 'Pixel 8 Pro', `${AP.calls} calls · ${AP.seconds} s`));
     r.append(bezel(phI)); r.append(label(phI, 'iPhone 15 Plus', `${AI.calls} calls · ${AI.seconds} s`));
-    r.append(html(`<div class="abs chip" style="left:1170px;top:145px;font-size:20px">${PHS}× speed · status bars blurred</div>`));
+    r.append(html(`<div class="abs chip" style="left:1170px;top:145px;font-size:20px">${PHS}× speed · ${A.android.model}</div>`));
     r.append(html(`<div class="card" id="pi" style="left:110px;top:290px;width:1010px;height:170px;padding:22px 30px;box-sizing:border-box">
       <div style="font-size:20px;color:var(--dim)">Inside the page: the same as the emulator and the simulator</div>
       <div style="margin-top:18px;font-size:27px">${same.map(x => `<span style="margin-right:30px;white-space:nowrap"><span class="ok">✓</span> ${x}</span>`).join('')}</div></div>`));

@@ -67,7 +67,7 @@ This is Mobium. Hybrid apps, without a driver binary.
 
 @0.5 On a Pixel and an iPhone, every line inside the page matched the emulator and the simulator, tap coordinates aside.
 @10 The iPhone listed the checkbox natively, as a switch. Inside the page, test ID and C S S didn't care.
-@18 The agent and the check passed on both. Each phone's status bar is blurred: its icons are somebody's.
+@18 The agent filled the form on both phones, and the check passed on each, as it did on the emulator and the simulator.
 
 ## Outro · 13 s
 
