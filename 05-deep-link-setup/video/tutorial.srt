@@ -1,0 +1,75 @@
+1
+00:00:01,500 --> 00:00:06,225
+Most of a test's time goes on getting somewhere. A link gets there at once.
+
+2
+00:00:08,500 --> 00:00:12,075
+This is Mobium. Skip the setup with a deep link.
+
+3
+00:00:16,000 --> 00:00:22,600
+Morpho Market has links for test setup. One resets the store. One switches on a deliberate bug.
+
+4
+00:00:24,000 --> 00:00:29,225
+Emptying a cart by tapping takes four point eight seconds. By link, half a second.
+
+5
+00:00:31,500 --> 00:00:36,350
+Turning a bug on: two and a half seconds of taps, or one point three by link.
+
+6
+00:00:40,000 --> 00:00:46,225
+A link can open another app, and the screen can change before that app arrives. So Mobium waits.
+
+7
+00:00:48,500 --> 00:00:56,375
+Android says in advance where a link opens. A simulator's apps declare their schemes. A link into the app needn't wait.
+
+8
+00:00:57,500 --> 00:01:00,750
+A real iPhone can't say, so it keeps the wait.
+
+9
+00:01:04,002 --> 00:01:10,602
+An agent can use the same links: Claude Code, with Mobium's M C P server as its only tool.
+
+10
+00:01:12,026 --> 00:01:17,600
+It's fenced to the store. A rule gives every store link to the store, and to no other app.
+
+11
+00:01:20,050 --> 00:01:23,899
+On a real iPhone, that rule is what lets it work at all.
+
+12
+00:01:26,068 --> 00:01:32,692
+Six calls and twenty nine seconds on Android. Seven calls and forty six seconds on iOS.
+
+13
+00:01:34,090 --> 00:01:40,490
+Then a fixed check decides, through Mobium's dot net client. It reads the cart, and every bug switch.
+
+14
+00:01:42,590 --> 00:01:47,190
+On the dirty store, it fails. It has to, or it couldn't judge anything.
+
+15
+00:01:49,590 --> 00:01:55,415
+After the agent, it passes: on an emulator, a simulator, a Pixel and an iPhone.
+
+16
+00:01:56,590 --> 00:02:00,490
+Every agent said it couldn't confirm the bug. The check could.
+
+17
+00:02:04,090 --> 00:02:10,340
+The app decides what a link means. A name that isn't a bug opens fine, and the app refuses it.
+
+18
+00:02:13,090 --> 00:02:17,140
+A link no app opens fails at once, and says what to check.
+
+19
+00:02:21,590 --> 00:02:25,940
+Skip the setup with a link, and let a check decide. Try it yourself.

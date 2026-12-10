@@ -24,6 +24,20 @@ $ mobium open mobiumshop://reset
 opened mobiumshop://reset
 ```
 
+## Watch the tutorial
+
+Two and a half minutes, narrated: the two setup links and what they save,
+when a link waits for another app, an agent that sets the store up over MCP,
+Mobium's .NET client checking its work on four devices, and what a link
+can't do.
+
+[![Skip the setup with a deep link: the video tutorial](video/tutorial.png)](https://github.com/lana-20/mobium-demos/releases/download/demo5-video/mobium-demo5-deep-link-setup.mp4)
+
+The [release](https://github.com/lana-20/mobium-demos/releases/tag/demo5-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## How much it saves
 
 [`run.sh`](run.sh) does two pieces of setup five times each, by tapping and
@@ -235,10 +249,8 @@ Mobium's client for `setup.py`.
 python3 setup.py emulator-5554
 ```
 
-The agent layer also needs the .NET 10 SDK, Claude Code (`claude`, logged
-in), and Mobium's .NET client in `./mobium`. `--allow-link` came after
-v0.2.0-rc2: until a release has it, build Mobium from the same clone, which
-needs Go:
+The agent layer also needs the .NET 10 SDK, Go, and Claude Code (`claude`,
+logged in). Mobium and its .NET client come from one clone:
 
 ```sh
 git clone --depth 1 https://github.com/mobiumdev/mobium.git
@@ -257,7 +269,7 @@ dotnet run Check.cs -- emulator-5554
 ```
 
 The emulator, simulator and agent runs above were on 2026-12-09, with
-Mobium built from main at 6a0a2ad, after v0.2.0-rc2. The phone timing runs
+Mobium built from main at 6a0a2ad. The phone timing runs
 are from 2026-12-01. The GIFs are made by [`gif.sh`](gif.sh), which needs
 Google Chrome to draw the labels.
 
