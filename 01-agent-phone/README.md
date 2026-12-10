@@ -216,7 +216,7 @@ it opens:
 
 ```
 https://example.com would open in com.android.chrome, and this Mobium may act only on dev.mobium.shop
-next: open a link an allowed app handles, or open the app with app_launch
+next: give the link to an allowed app with app, or open a link an allowed app handles
 ```
 
 The store's own links, such as `mobiumshop://reset`, still open.
