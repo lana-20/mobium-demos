@@ -1,0 +1,24 @@
+$ vibium find 'the Delete button'
+error: 10 elements match "the Delete button" equally; use --all, add a distinguishing word, or use a css or role locator
+$ vibium find h1
+error: "h1" reads like a CSS selector, and find takes a description; for the selector use `vibium find css "h1"`, `find({css: "h1"})` in JavaScript, `find(css="h1")` in Python, or `new SelectorOptions().css("h1")` in Java; for an element actually named "h1" use `vibium find description "h1"` or the description option
+$ vibium find heading
+@e1 [h1] "Table Demo"
+$ vibium find text Delete
+@e2 [button] "Delete"
+$ vibium find testid deleteBtn
+@e2 [button] "Delete"
+$ vibium find role button --name Delete
+@e2 [button] "Delete"
+$ vibium click @e2
+Clicked element: #rows > li:nth-of-type(1) > button:nth-of-type(2)
+$ vibium text '[data-testid=tableOutcome]'
+Delete: Item 1
+$ vibium find xpath '//li[span="Item 5"]/button[.="Delete"]'
+@e3 [button] "Delete"
+$ vibium click @e3
+Clicked element: #rows > li:nth-of-type(5) > button:nth-of-type(2)
+$ vibium text '[data-testid=tableOutcome]'
+Delete: Item 5
+$ vibium find xpath '//li[span="Item 8"]/button[.="More"]'
+error: timeout after 30s waiting for 'xpath=//li[span="Item 8"]/button[.="More"]': element not found

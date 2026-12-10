@@ -1,0 +1,6 @@
+2.1	tap label=More	error: label=More matches 10 elements — use a ref from app_map; in a script, label=More,nth=1 is the first shown, and "within" names a row	nothing yet
+5.7	tap label=More within "Item 2"	tapped label=More within "Item 2" at (740, 804)	More: Item 2
+7.6	find label=More within "Item 8"	No element matches label=More within text="Item 8"	More: Item 2
+9.2	tap label="Delete",nth=3	tapped label="Delete",nth=3 at (942, 972)	Delete: Item 3
+11.1	scroll-to label=More within "Item 25"	label=More within text="Item 25" is on screen after 2 scrolls down — @e23 More (button)	Delete: Item 3
+16.1	tap label=More within "Item 25"	tapped label=More within "Item 25" at (740, 2195)	More: Item 25

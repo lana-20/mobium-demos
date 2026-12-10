@@ -1,0 +1,7 @@
+XPath                                                          finds
+//*[@content-desc="More"]                                      10 elements
+//*[@resource-id="rowMore"]                                    10 elements
+(//*[@content-desc="More"])[1]                                 the More of Item 1
+//*[@text="Item 2"]/following-sibling::*[@content-desc="More"][1] the More of Item 2
+//*[@text="Item 8"]/following-sibling::*[@content-desc="More"][1] the More of Item 9
+//*[@resource-id="tableRow8"]/*                                0 children: the row is empty

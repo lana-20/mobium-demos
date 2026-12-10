@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Table Demo</title>
+<style>body{font:16px system-ui;margin:24px}li{display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #ddd}span{flex:1}</style></head>
+<body><h1>Table Demo</h1><p id="outcome" data-testid="tableOutcome">Nothing pressed</p>
+<ul id="rows"></ul>
+<script>
+const ul=document.getElementById('rows');
+for(let i=1;i<=10;i++){const li=document.createElement('li');
+ li.innerHTML=`<span>Item ${i}</span>`+(i===8?'':`<button data-testid="moreBtn" aria-label="More">More</button>`)+`<button data-testid="deleteBtn" aria-label="Delete">Delete</button>`;
+ ul.appendChild(li);}
+ul.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ document.getElementById('outcome').textContent=`${b.textContent}: ${b.parentElement.querySelector('span').textContent}`;});
+</script></body></html>

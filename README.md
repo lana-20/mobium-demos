@@ -19,6 +19,7 @@ Every command and output here was run as shown, on the devices named.
 | 8 | [Face ID and fingerprint, without a face or a finger](08-biometrics/) | The right face and a stranger's on both platforms, read back from the device and the app; how each gives up, and the Android failure count that carries over |
 | 9 | [Test the bad network, not just the good one](09-bad-network/) | Latency, a slow 3G and airplane mode on an emulator, timed by the app; the cache and adb reverse that hide them; checks only a bad network can make |
 | 10 | [Can your test hear?](10-can-your-test-hear/) | What an app played, heard and asserted on an emulator and a simulator: a player that plays nothing, pitch and order, a call over the sound; and a capture that checks it can hear before it says silence |
+| 11 | [Find the one element you mean](11-find-one-element/) | A locator that matches ten buttons: what the tree, an XPath and Vibium on the web make of it, and how Mobium refuses it and names the row with `within`, on both platforms, checked from Python |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app).
