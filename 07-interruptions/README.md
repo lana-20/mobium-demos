@@ -118,6 +118,8 @@ outside. No notification was posted, since a phone's notifications are its
 owner's. The script put rotation and dark mode back, and the phone's
 settings, compared before and after, were unchanged.
 
+<img src="evidence/android-phone/rotate.gif" width="560" alt="Morpho Market's address form on a Pixel 8 Pro, twice side by side, with a name and a city typed in. The phone turns to landscape and back. On the left, with config-reset on, the store is back on its catalog; on the right the form still holds Ada Lovelace and New York">
+
 On an iPhone 15 Plus, the background and dark mode can be caused. Dark mode
 goes through Xcode 27.1's devicectl, and the phone is put back as it was
 when the session ends. Both came out as on the simulator: the form kept
@@ -128,11 +130,13 @@ simulator, and portrait-only Morpho Market, or the phone's Rotation Lock,
 which nothing outside the phone can read. See [`evidence/iphone.md`](evidence/iphone.md) and
 [`evidence/android-phone.md`](evidence/android-phone.md).
 
+<img src="evidence/iphone/dark.gif" width="560" alt="Morpho Market's address form on an iPhone 15 Plus, twice side by side, with a name and a city typed in. The phone switches to dark mode and back. On the left, with config-reset on, the store is back on its catalog; on the right the form still holds Ada Lovelace and New York">
+
 ## Run it yourself
 
 You need:
 
-- An Android emulator or an iOS simulator with Morpho Market built from its
+- An Android emulator, an iOS simulator or a phone with Morpho Market built from its
   `main` branch ([the
   repository](https://github.com/mobiumdev/morpho-market)): the
   `config-reset` bug came after its release.
@@ -147,13 +151,23 @@ pip install --pre mobium          # the CLI, the MCP server and the Python clien
 ./run.sh emulator-5554          # the table, Android
 ./run.sh <simulator-udid>       # the table, iOS
 ./record.sh emulator-5554       # the GIF
+./record.sh <pixel-serial>      # the same on a phone
+WHAT=dark-mode ./record.sh <iphone-udid>    # an iPhone: dark mode, not rotation
 python3 survive.py emulator-5554
 ```
 
-The scripts put the orientation, dark mode and the bugs back when they end.
+The scripts read the orientation and dark mode first, and put them and the
+bugs back when they end. `record.sh` stops when the app on the device has
+no `config-reset` bug. Morpho Market on iOS is portrait-only, so an iPhone
+shows dark mode instead of a turn.
 [`evidence/`](evidence/) holds each device's table, on an Android emulator
-and phone, an iOS simulator and an iPhone, and the rotation recordings with
-the bug off and on.
+and phone, an iOS simulator and an iPhone, the rotation recordings with the
+bug off and on, and the phones' recordings in
+[`android-phone/`](evidence/android-phone/) and [`iphone/`](evidence/iphone/).
+
+The phone tables and recordings are from 2026-12-10, with Mobium built from
+main at 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on
+iOS 27.2.1, the iPhone's Morpho Market built from main at 167f401.
 
 Previous: **[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
 Next: **[8. Face ID and fingerprint, without a face or a

@@ -8,8 +8,9 @@
 # Morpho Market's bugs off, then with its config-reset bug on, which makes a
 # configuration change forget the checkout as the app once did by itself.
 # Calls and texts exist on an emulator only; a real phone cannot be made to
-# ring from outside, and Mobium refuses rather than pretend. Rotation and
-# dark mode are put back after. Needs mobium on PATH (or MOBIUM=<path>) and
+# ring from outside, and Mobium refuses rather than pretend. The device's
+# appearance and orientation are read first and put back however the script
+# ends. Needs mobium on PATH (or MOBIUM=<path>) and
 # Morpho Market on the device.
 set -e
 DEV="$1"
@@ -26,8 +27,21 @@ export MOBIUM_SESSION=demo7-run
 m() { "$MOBIUM" --device "$DEV" "$@"; }
 # The daemon is stopped last: a command after a stop starts another, which
 # holds the device's settings changed until its idle timeout.
-trap 'm appearance light >/dev/null 2>&1 || true; case "$KIND" in android*) m orientation auto ;; esac >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
+look=$(m appearance 2>/dev/null | tail -1 | awk '{ print $1 }')
+case "$look" in light|dark) ;; *) echo "could not read the appearance: $look" >&2; exit 1 ;; esac
+# "portrait (following the sensor)" is auto; anything else is pinned there.
+turn=$(m orientation 2>/dev/null | tail -1)
+case "$turn" in *"following the sensor"*) turn=auto ;; *) turn=$(echo "$turn" | awk '{ print $1 }') ;; esac
+trap 'm appearance "$look" >/dev/null 2>&1 || true; case "$KIND" in android*) m orientation "$turn" ;; esac >/dev/null 2>&1; m open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
+# An app too old for the bug says so in a dialog, and the link still
+# "opens": a run that went on would show the bug off in both columns.
+bug_on() {
+  m open "mobiumshop://bugs?on=config-reset" >/dev/null
+  if m alert 2>/dev/null | grep -q "Link refused"; then
+    echo "$0: Morpho Market on $DEV has no config-reset bug; install a newer build" >&2; exit 2
+  fi
+}
 to_form() {
   m terminate dev.mobium.shop >/dev/null 2>&1 || true
   m launch dev.mobium.shop >/dev/null
@@ -74,11 +88,11 @@ for c in $CASES; do
   row="| $c |"
   for bug in off on; do
     m open "mobiumshop://bugs?off=all" >/dev/null
-    [ "$bug" = on ] && m open "mobiumshop://bugs?on=config-reset" >/dev/null
+    [ "$bug" = on ] && bug_on
     to_form
     if out=$(interrupt "$c" 2>&1); then r=$(kept); else r="refused: $(echo "$out" | head -1)"; fi
     row="$row $r |"
-    m appearance light >/dev/null 2>&1 || true
+    m appearance "$look" >/dev/null 2>&1 || true
   done
   echo "$row" | tee -a "$OUT"
 done
