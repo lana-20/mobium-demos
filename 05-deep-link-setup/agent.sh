@@ -80,6 +80,9 @@ m daemon stop >/dev/null 2>&1
 echo "the check, before the agent:"
 check > "$EV/check-before.txt" || true
 cat "$EV/check-before.txt"
+# A pass after the agent proves something only if this one failed.
+grep -q '^PASS' "$EV/check-before.txt" &&
+  { echo "$0: the check passed on the dirty store, so it cannot judge the agent" >&2; exit 1; }
 MOBIUM_SESSION=demo5-check "$MOBIUM_BIN" daemon stop >/dev/null 2>&1
 
 # Android is recorded from a daemon of its own, through the dump driver,
@@ -92,8 +95,10 @@ else
   REC=$!
 fi
 
-# The rule gives the store's links to the store. Under --apps alone, iOS
-# refuses them: it cannot say which app a link opens in before it opens.
+# The rule gives the store's links to the store, and nowhere else. A real
+# iPhone needs it: there Mobium cannot tell which app a link opens in before
+# it opens, so under --apps alone every link is refused. An emulator and a
+# simulator can tell, and the rule changes only the route.
 cat > "$WORK/mcp.json" <<JSON
 {"mcpServers": {"mobium": {"command": "$MOBIUM_BIN",
   "args": ["mcp", "--device", "$DEV"$( [ $KIND = ios ] && printf ', "--driver", "wda"'), "--apps", "$APP", "--allow-link", "mobiumshop://*=$APP"]}}}
@@ -130,6 +135,12 @@ ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -
 
 python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
 echo "the agent took ${took}s; $(grep '^state: ' "$EV/transcript.md" | tail -1)"
+if [ $KIND = android ]; then
+  os="Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r') emulator"
+else
+  os="iOS $(xcrun simctl getenv "$DEV" SIMULATOR_RUNTIME_VERSION) simulator"
+fi
+printf '\nRun %s on an %s, with %s.\n' "$(date +%F)" "$os" "$("$MOBIUM_BIN" --version | head -1)" >> "$EV/transcript.md"
 
 echo "the check, after the agent:"
 verdict=0

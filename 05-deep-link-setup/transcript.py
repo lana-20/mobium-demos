@@ -8,7 +8,7 @@ import json
 import re
 import sys
 
-HIDE = [(re.compile(r"/(Users|home|private/tmp|tmp|var/folders)/[^\s\"']*"), "<path>")]
+HIDE = [(re.compile(r"(/private)?/(Users|home|tmp|var/folders)/[^\s\"']*"), "<path>")]
 
 
 def clean(text):

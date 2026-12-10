@@ -9,7 +9,8 @@
 #   mobiumshop://reset.
 # Each is timed until the app shows it took, and checked untimed after. The
 # bugs are switched off again at the end. Needs mobium on PATH (or
-# MOBIUM=<path>) and Morpho Market (dev.mobium.shop) on the device.
+# MOBIUM=<path>), python3 for the timer, and Morpho Market (dev.mobium.shop)
+# on the device.
 set -e
 DEV="$1"; ROUNDS="${2:-5}"
 case "$DEV" in
@@ -26,6 +27,14 @@ m() { "$MOBIUM" --device "$DEV" "$@"; }
 now() { python3 -c 'import time; print(int(time.time() * 1000))'; }
 median() { tr ' ' '\n' | grep . | sort -n | awk '{ a[NR] = $1 } END { print a[int((NR + 1) / 2)] }'; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
+# The platform and OS, never the device's name or id.
+platform() {
+  case $KIND in
+    android|android-phone) echo "Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r') ($( [ $KIND = android ] && echo emulator || echo phone))" ;;
+    ios) echo "iOS $(xcrun simctl getenv "$DEV" SIMULATOR_RUNTIME_VERSION) simulator" ;;
+    iphone) echo "a real iPhone" ;;
+  esac
+}
 # The daemon is stopped last: a command after a stop starts another, which
 # holds the device's settings changed until its idle timeout.
 trap 'm open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
@@ -93,6 +102,8 @@ OUT="$HERE/evidence/$KIND.md"
   echo "| --- | --- | --- | --- | --- |"
   echo "| A bug on | $(echo $bt | median) | $(echo $bl | median) |$bt |$bl |"
   echo "| The cart emptied | $(echo $ct | median) | $(echo $cl | median) |$ct |$cl |"
+  echo
+  echo "Measured $(date +%F) on $(platform), with $("$MOBIUM" --version | head -1)."
 } > "$OUT"
 cat "$OUT"
 m daemon stop >/dev/null 2>&1 || true

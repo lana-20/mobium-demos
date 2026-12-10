@@ -32,8 +32,8 @@ after:
 
 | Setup | Android 17 emulator, tapped | by link | iOS 27 simulator, tapped | by link |
 | --- | --- | --- | --- | --- |
-| A bug on: the hidden Bugs screen, or `bugs?on=` | 2.5 s | **1.3 s** | 6.2 s | **4.3 s** |
-| A cart of two lines emptied: each line's minus and its alert, or `reset` | 4.7 s | **0.54 s** | 4.8 s | **3.2 s** |
+| A bug on: the hidden Bugs screen, or `bugs?on=` | 2.5 s | **1.3 s** | 6.1 s | **2.5 s** |
+| A cart of two lines emptied: each line's minus and its alert, or `reset` | 4.8 s | **0.51 s** | 4.8 s | **2.8 s** |
 
 Medians of five. Every value is in [`evidence/`](evidence/). The GIF is the
 second row on Android: about five seconds of taps on the left, and on the
@@ -51,11 +51,18 @@ shows nothing.
 On Android, Mobium can ask which app a link resolves to before opening it.
 If that is the app already in front, no other app can arrive, so there is
 nothing to wait for but the app's own screen
-([CHALLENGES 436](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
-The link that shows nothing now takes 1.3 s, and the reset 0.54 s, with
+([CHALLENGES 436](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#436-a-link-into-the-app-in-front-waited-for-an-app-that-could-not-come)).
+The link that shows nothing now takes 1.3 s, and the reset 0.51 s, with
 the empty cart already on screen when `open` answers. A web link still waits
-for Chrome and names it. iOS can't say which app a link opens until it has
-opened, so it keeps the wait. That is why its link column gains less.
+for Chrome and names it.
+
+iOS itself can't say which app a link opens until it has opened. On a
+simulator, Mobium reads the link schemes the installed apps declare, so it
+knows `mobiumshop://` stays in the store and skips the wait there too
+([CHALLENGES 493](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#493-an-app-limit-refused-the-apps-own-links-on-an-ios-simulator)). Measured on the same simulator, three rounds
+without that change and five with it: the bug link went from 4.3 s to
+2.5 s, and the reset from 3.2 s to 2.8 s. A real iPhone's apps can't be read
+from the Mac, so it keeps the wait.
 
 The same setup from Python, as a test would run it before each case:
 
@@ -71,6 +78,70 @@ and passed on both devices. Morpho Market's own test files do this in
 `beforeEach`, which is how every one of its tests starts from the same
 store.
 
+## Two layers: an agent sets up, .NET decides
+
+An agent can use the same links. It is slower than a script: 30 to 45
+seconds and some cents against a second. The point is not speed. It is that
+an agent fenced to one app can still use that app's test links, and that a
+fixed check, not the agent's own report, decides whether the setup worked.
+
+[`agent.sh`](agent.sh) leaves the store dirty, with two lines in the cart
+and the wrong bug on. Then it gives Claude Code one request and Mobium's MCP
+server as its only tool:
+
+> Morpho Market is open on \<device\>. Before a test runs, put the store in
+> this state: the cart empty, and the tax-before-discount bug switched on
+> with every other bug off. The app has deep links for test setup:
+> mobiumshop://reset clears the cart, codes and orders;
+> mobiumshop://bugs?on=\<bug\> switches a bug on, and
+> mobiumshop://bugs?off=all switches every bug off. Leave the app on its
+> catalog. End your answer with one line, 'state: ', followed by the state
+> you left the store in.
+
+The server is fenced to the store:
+
+```json
+"args": ["mcp", "--device", "<device>", "--apps", "dev.mobium.shop",
+         "--allow-link", "mobiumshop://*=dev.mobium.shop"]
+```
+
+`--apps` lets the agent act in the store and nowhere else. The rule gives
+every `mobiumshop://` link to the store, and to no other app. A real iPhone
+needs it: there Mobium can't tell where a link opens before it opens, so
+under `--apps` alone every link is refused. On an emulator or a simulator
+the rule changes only the route.
+[Mobium's links guide](https://github.com/mobiumdev/mobium/blob/main/docs/guides/links.md)
+covers both.
+
+[`Check.cs`](Check.cs) decides, through Mobium's .NET client. It reads the
+cart's count and every switch on the hidden Bugs screen, and changes
+nothing. It runs once on the dirty store, where it has to fail: `agent.sh`
+stops if it passes, because a check that passes there can't judge the agent.
+
+| | Android 17 emulator | iOS 27 simulator |
+| --- | --- | --- |
+| The check, before | FAIL: `Cart, 2 items`, `sort-as-text` on | FAIL: the same |
+| The agent | 6 Mobium calls, 29 s, $0.62 | 7 Mobium calls, 46 s, $0.18 |
+| The check, after | **PASS**: `Cart, 0 items`, 17 bugs read, only `tax-before-discount` on | **PASS**: the same |
+
+Both agents were unsure of the one thing the check is for. On Android: "I
+couldn't read the bug switches back directly, because the app has no screen
+or log that shows them." On iOS: "the app doesn't show which bugs are on."
+The screen exists, behind a long press on the title, and the check reads
+every switch on it. What an agent says it did is a claim. The check is the
+evidence.
+
+Each agent also tested its own guess. It sent a made-up bug name, saw the
+app refuse it, and took the quiet answer to the real name as accepted. The
+store was left as asked: the check passed after it.
+
+Every call and answer is in the transcripts,
+[Android](evidence/agent-android/transcript.md) and
+[iOS](evidence/agent-ios/transcript.md), next to a recording of each run.
+Early in the iOS recording the store gives way to the home screen: a new
+Mobium session starts WebDriverAgent, which leaves the app for the home
+screen. The agent's first link brings the store back.
+
 ## The traps
 
 A link is part of the app's interface, with that interface's failure modes:
@@ -84,7 +155,11 @@ A link is part of the app's interface, with that interface's failure modes:
   opened mobiumshop://bugs?on=sort-as-txt
   $ mobium alert
   a dialog is on screen: "Link refused\nNot a bug: sort-as-txt"
+  buttons: "OK"
   ```
+
+  On Android a third line says how to press it: with `alert --button`, since
+  the platform's own alert endpoint doesn't answer an app's dialog.
 
   "Opened" means the link was delivered, not that it did what you meant.
   Check the state the setup was for, as `run.sh` and `setup.py` do.
@@ -106,10 +181,10 @@ error: no app on the device opens nosuchapp://x
 next: check the link's scheme, or install the app that handles it; app_list_apps lists what is installed
 ```
 
-Until today it failed in each platform's own words: adb's "Activity not
+Before Mobium v0.1.0 it failed in each platform's own words: adb's "Activity not
 started, unable to resolve Intent" and simctl's "LSApplicationWorkspaceErrorDomain
 error 115", with nothing an agent or a test could act on
-([CHALLENGES 437](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+([CHALLENGES 437](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#437-a-link-nothing-opens-failed-in-the-platforms-words-with-no-remedy)).
 A setup step that silently did nothing would let every test after it run in
 the wrong state, so a dead link has to fail where it is opened.
 
@@ -122,14 +197,14 @@ the wrong state, so a dead link has to fail where it is opened.
 | A bug on | 4.5 s | **2.7 s** | 10.9 s | **6.9 s** |
 | A cart of two lines emptied | 7.1 s | **2.2 s** | 11.8 s | **5.7 s** |
 
-Every step is slower on a phone, and a link still saves half the time or
-more. The iPhone opens a link through WebDriverAgent and showed no "Open in
+Every step is slower on a phone, and a link still saves more than a third
+of the time, and two thirds of the Pixel's cart. The iPhone opens a link through WebDriverAgent and showed no "Open in
 Morpho Market?" prompt. [`setup.py`](setup.py) passed on both.
 
 A dead link on the iPhone first failed in WebDriverAgent's words,
 `LSApplicationWorkspaceErrorDomain Code=115`, because the fix above read
 only the simulator's. Mobium now refuses it on a phone in the same plain
-words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#447-a-link-nothing-opens-still-failed-in-webdriveragents-words-on-a-real-iphone)).
 
 ## Run it yourself
 
@@ -141,8 +216,33 @@ Mobium's client for `setup.py`.
 ```sh
 ./run.sh emulator-5554 5          # the table, Android
 ./run.sh <simulator-udid> 5       # the table, iOS
+./run.sh <phone-id> 5             # a Pixel or an iPhone
 ./record.sh emulator-5554         # the GIF
 python3 setup.py emulator-5554
 ```
 
-Previous: **[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**.
+The agent layer also needs the .NET 10 SDK, Claude Code (`claude`, logged
+in), and Mobium's .NET client in `./mobium`. `--allow-link` came after
+v0.2.0-rc2: until a release has it, build Mobium from the same clone, which
+needs Go:
+
+```sh
+git clone --depth 1 https://github.com/mobiumdev/mobium.git
+(cd mobium && go build -o bin/mobium ./cmd/mobium)
+PATH="$PWD/mobium/bin:$PATH" ./agent.sh emulator-5554
+PATH="$PWD/mobium/bin:$PATH" ./agent.sh <simulator-udid>
+```
+
+`MODEL` picks the agent's model (default `claude-opus-5-5`), and
+`BUDGET_USD` caps its spend (default 2). `Check.cs` runs on its own too:
+
+```sh
+dotnet run Check.cs -- emulator-5554
+```
+
+The emulator and simulator runs above were on 2026-12-09, with Mobium built
+from main at 6a0a2ad, after v0.2.0-rc2. The phone runs are from
+2026-12-01.
+
+Previous: **[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**. Next:
+**[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
