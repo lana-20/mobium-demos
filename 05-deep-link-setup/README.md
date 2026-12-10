@@ -236,28 +236,30 @@ words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/CHALL
 
 ## Run it yourself
 
-You need Mobium and Morpho Market
-([its release](https://github.com/mobiumdev/morpho-market/releases)) on an
-Android emulator or an iOS simulator, ffmpeg for the GIF, and Python with
-Mobium's client for `setup.py`.
+You need:
 
-```sh
-./run.sh emulator-5554 5          # the table, Android
-./run.sh <simulator-udid> 5       # the table, iOS
-./run.sh <phone-id> 5             # a Pixel or an iPhone
-./record.sh emulator-5554         # the GIF
-python3 setup.py emulator-5554
-```
-
-The agent layer also needs the .NET 10 SDK, Go, and Claude Code (`claude`,
-logged in). Mobium and its .NET client come from one clone:
+- An Android emulator or an iOS simulator with Morpho Market
+  ([its release](https://github.com/mobiumdev/morpho-market/releases)).
+  `run.sh` and `agent.sh` also take a Pixel or an iPhone.
+- ffmpeg for the GIFs, and Google Chrome to draw their labels. Python 3.
+  For the agent layer, Claude Code (logged in) and the .NET 10 SDK.
+- Mobium, its Python client and its .NET client, from one clone of
+  Mobium's main branch, built with Go.
 
 ```sh
 git clone --depth 1 https://github.com/mobiumdev/mobium.git
 (cd mobium && go build -o bin/mobium ./cmd/mobium)
-PATH="$PWD/mobium/bin:$PATH" ./agent.sh emulator-5554
-PATH="$PWD/mobium/bin:$PATH" ./agent.sh <simulator-udid>
-PATH="$PWD/mobium/bin:$PATH" ./agent.sh <phone-id>        # a Pixel or an iPhone, not recorded
+export PATH="$PWD/mobium/bin:$PATH" PYTHONPATH="$PWD/mobium/clients/python"
+
+./run.sh emulator-5554 5          # the table, Android
+./run.sh <simulator-udid> 5       # the table, iOS
+./run.sh <phone-id> 5             # a Pixel or an iPhone
+./record.sh emulator-5554         # the cart GIF
+python3 setup.py emulator-5554
+
+./agent.sh emulator-5554          # the agent, between two runs of Check.cs
+./agent.sh <simulator-udid>
+./agent.sh <phone-id>             # a Pixel or an iPhone, not recorded
 ./gif.sh agent "Android emulator · 29 s, at 4×" "iOS simulator · 46 s, at 4×"
 ```
 
@@ -268,10 +270,11 @@ PATH="$PWD/mobium/bin:$PATH" ./agent.sh <phone-id>        # a Pixel or an iPhone
 dotnet run Check.cs -- emulator-5554
 ```
 
-The emulator, simulator and agent runs above were on 2026-12-09, with
-Mobium built from main at 6a0a2ad. The phone timing runs
-are from 2026-12-01. The GIFs are made by [`gif.sh`](gif.sh), which needs
-Google Chrome to draw the labels.
+[`evidence/`](evidence/) holds each device's timing table, the recordings
+and GIFs, and in each `agent-*` folder the agent's transcript and both
+runs of the check. The emulator, simulator and agent runs were on
+2026-12-09, with Mobium built from main at 6a0a2ad. The phone timing runs
+are from 2026-12-01.
 
-Previous: **[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**. Next:
-**[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
+Previous: **[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**.
+Next: **[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.
