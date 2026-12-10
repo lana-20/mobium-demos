@@ -1,6 +1,6 @@
 # 5. Skip the setup with a deep link
 
-<img src="evidence/cart.gif" width="420" alt="Morpho Market on an Android emulator, twice side by side: on the left, each cart line's minus is tapped and its Remove alert answered, about five seconds; on the right, one link resets the store, and the catalog is back at once">
+<img src="evidence/cart.gif" width="420" alt="Morpho Market on an Android emulator, twice side by side, labeled with the measured medians: on the left, 'Tapped, 4.8 s', each cart line's minus is tapped and its Remove alert answered; on the right, 'By link, 0.51 s', one link resets the store, and the catalog is back at once">
 
 Most of a mobile test's time goes on getting somewhere, not on checking
 anything. You log in, empty the cart and switch a feature flag before the
@@ -89,7 +89,7 @@ fixed check, not the agent's own report, decides whether the setup worked.
 and the wrong bug on. Then it gives Claude Code one request and Mobium's MCP
 server as its only tool:
 
-> Morpho Market is open on \<device\>. Before a test runs, put the store in
+> Morpho Market is open on the device. Before a test runs, put the store in
 > this state: the cart empty, and the tax-before-discount bug switched on
 > with every other bug off. The app has deep links for test setup:
 > mobiumshop://reset clears the cart, codes and orders;
@@ -118,29 +118,43 @@ cart's count and every switch on the hidden Bugs screen, and changes
 nothing. It runs once on the dirty store, where it has to fail: `agent.sh`
 stops if it passes, because a check that passes there can't judge the agent.
 
-| | Android 17 emulator | iOS 27 simulator |
-| --- | --- | --- |
-| The check, before | FAIL: `Cart, 2 items`, `sort-as-text` on | FAIL: the same |
-| The agent | 6 Mobium calls, 29 s, $0.62 | 7 Mobium calls, 46 s, $0.18 |
-| The check, after | **PASS**: `Cart, 0 items`, 17 bugs read, only `tax-before-discount` on | **PASS**: the same |
+| | Android 17 emulator | iOS 27 simulator | Pixel 8 Pro | iPhone 15 Plus |
+| --- | --- | --- | --- | --- |
+| The check, before | FAIL: `Cart, 2 items`, `sort-as-text` on | FAIL: the same | FAIL: the same | FAIL: the same |
+| The agent | 6 Mobium calls, 29 s, $0.62 | 7 calls, 46 s, $0.18 | 11 calls, 34 s, $0.16 | 13 calls, 55 s, $0.22 |
+| The check, after | **PASS**: `Cart, 0 items`, only `tax-before-discount` on | **PASS** | **PASS** | **PASS** |
 
-Both agents were unsure of the one thing the check is for. On Android: "I
-couldn't read the bug switches back directly, because the app has no screen
-or log that shows them." On iOS: "the app doesn't show which bugs are on."
-The screen exists, behind a long press on the title, and the check reads
-every switch on it. What an agent says it did is a claim. The check is the
-evidence.
+The check read 17 bug switches on each device but the Pixel, whose newer
+build of the store has 18. On the iPhone the rule is what let the agent work
+at all: there, under `--apps` alone, every link is refused.
 
-Each agent also tested its own guess. It sent a made-up bug name, saw the
-app refuse it, and took the quiet answer to the real name as accepted. The
-store was left as asked: the check passed after it.
+<img src="evidence/agent.gif" width="420" alt="The agent's runs on an Android emulator and an iOS simulator side by side, at four times their speed, labeled 'Android emulator, 29 s' and 'iOS simulator, 46 s': the store's catalog, 'Link refused' dialogs as each agent tries links the app turns down, answered, and the catalog again">
 
-Every call and answer is in the transcripts,
-[Android](evidence/agent-android/transcript.md) and
-[iOS](evidence/agent-ios/transcript.md), next to a recording of each run.
-Early in the iOS recording the store gives way to the home screen: a new
-Mobium session starts WebDriverAgent, which leaves the app for the home
-screen. The agent's first link brings the store back.
+All four agents were unsure of the one thing the check is for. On the
+emulator: "I couldn't read the bug switches back directly, because the app
+has no screen or log that shows them." On the simulator: "the app doesn't
+show which bugs are on." On the Pixel: "I couldn't directly confirm that
+the tax-before-discount bug is on." On the iPhone: "The bug settings were
+never read back, because I found no screen that lists them." The screen
+exists, behind a long press on the title, and the check reads every switch
+on it. What an agent says it did is a claim. The check is the evidence.
+
+Each agent also saw the app refuse a wrong bug name. Three sent a made-up
+one on purpose. On the iPhone the first guess, `taxBeforeDiscount`, was
+refused before the agent tried `tax-before-discount`. Each took the quiet
+answer to the real name as accepted. The store was left as asked: the check
+passed after every run.
+
+Every call and answer is in the transcripts:
+[emulator](evidence/agent-android/transcript.md),
+[simulator](evidence/agent-ios/transcript.md),
+[Pixel](evidence/agent-android-phone/transcript.md) and
+[iPhone](evidence/agent-iphone/transcript.md). The emulator and the
+simulator runs were recorded (`agent.mp4` beside each); the phones were
+not, since a phone's screen is somebody's. Early in the simulator's
+recording the store gives way to the home screen: a new Mobium session
+starts WebDriverAgent, which leaves the app for the home screen. The
+agent's first link brings the store back.
 
 ## The traps
 
@@ -231,6 +245,8 @@ git clone --depth 1 https://github.com/mobiumdev/mobium.git
 (cd mobium && go build -o bin/mobium ./cmd/mobium)
 PATH="$PWD/mobium/bin:$PATH" ./agent.sh emulator-5554
 PATH="$PWD/mobium/bin:$PATH" ./agent.sh <simulator-udid>
+PATH="$PWD/mobium/bin:$PATH" ./agent.sh <phone-id>        # a Pixel or an iPhone, not recorded
+./gif.sh agent "Android emulator · 29 s, at 4×" "iOS simulator · 46 s, at 4×"
 ```
 
 `MODEL` picks the agent's model (default `claude-opus-5-5`), and
@@ -240,9 +256,10 @@ PATH="$PWD/mobium/bin:$PATH" ./agent.sh <simulator-udid>
 dotnet run Check.cs -- emulator-5554
 ```
 
-The emulator and simulator runs above were on 2026-12-09, with Mobium built
-from main at 6a0a2ad, after v0.2.0-rc2. The phone runs are from
-2026-12-01.
+The emulator, simulator and agent runs above were on 2026-12-09, with
+Mobium built from main at 6a0a2ad, after v0.2.0-rc2. The phone timing runs
+are from 2026-12-01. The GIFs are made by [`gif.sh`](gif.sh), which needs
+Google Chrome to draw the labels.
 
 Previous: **[4. Turn off animations, and your taps stop waiting](../04-reduce-motion/)**. Next:
 **[6. Hybrid apps without a driver binary](../06-hybrid-apps/)**.

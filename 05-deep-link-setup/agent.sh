@@ -5,7 +5,7 @@
 # check runs once before the agent too, on the store the script left dirty,
 # and must fail there.
 #
-#   ./agent.sh <android-emulator-serial | ios-simulator-udid>
+#   ./agent.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
 # Needs mobium on PATH (pip install --pre mobium), the .NET 10 SDK, Mobium's
 # .NET client in ./mobium (a clone of the release; see Run it yourself),
@@ -20,8 +20,13 @@ DEV="$1"
 case "$DEV" in
   emulator-*) KIND=android; DRV= ;;
   *-*-*-*-*) KIND=ios; DRV="--driver wda" ;;
-  *) echo "usage: $0 <android-emulator-serial | ios-simulator-udid>" >&2; exit 2 ;;
+  ????????-????????????????) KIND=iphone; DRV="--driver wda" ;;
+  ?*) KIND=android-phone; DRV= ;;
+  *) echo "usage: $0 <android-serial | ios-udid>" >&2; exit 2 ;;
 esac
+# A phone is not recorded: its screen is somebody's, and on an iPhone a
+# second session would take WebDriverAgent from the agent.
+case $KIND in android|ios) RECORD=1 ;; *) RECORD= ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODEL="${MODEL:-claude-opus-5-5}"
 BUDGET_USD="${BUDGET_USD:-2}"
@@ -47,7 +52,7 @@ m() { MOBIUM_SESSION=demo5 "$MOBIUM_BIN" --device "$DEV" $DRV "$@"; }
 # A stack trace names this machine's paths: they are left out of the evidence.
 check() {
   (cd "$HERE" && dotnet run Check.cs -- "$DEV") 2>&1 |
-    grep -v '^waiting for\|^the simulator is on its home screen' | sed "s|$HERE|.|g; s|$HOME|~|g; s|$DEV|<$KIND>|g"
+    grep -v '^waiting for\|^starting \|^the simulator is on its home screen' | sed "s|$HERE|.|g; s|$HOME|~|g; s|$DEV|<$KIND>|g"
 }
 cleanup() {
   status=$?
@@ -88,7 +93,9 @@ MOBIUM_SESSION=demo5-check "$MOBIUM_BIN" daemon stop >/dev/null 2>&1
 # Android is recorded from a daemon of its own, through the dump driver,
 # which starts no server. The simulator is recorded by simctl: a second
 # Mobium session would restart WebDriverAgent, which sends the app home.
-if [ $KIND = android ]; then
+if [ -z "$RECORD" ]; then
+  :
+elif [ $KIND = android ]; then
   MOBIUM_SESSION=demo5-rec "$MOBIUM_BIN" --device "$DEV" --driver uiautomator record start >/dev/null
 else
   xcrun simctl io "$DEV" recordVideo --codec h264 --force "$WORK/full.mp4" 2>/dev/null &
@@ -101,10 +108,10 @@ fi
 # simulator can tell, and the rule changes only the route.
 cat > "$WORK/mcp.json" <<JSON
 {"mcpServers": {"mobium": {"command": "$MOBIUM_BIN",
-  "args": ["mcp", "--device", "$DEV"$( [ $KIND = ios ] && printf ', "--driver", "wda"'), "--apps", "$APP", "--allow-link", "mobiumshop://*=$APP"]}}}
+  "args": ["mcp", "--device", "$DEV"$( [ -n "$DRV" ] && printf ', "--driver", "wda"'), "--apps", "$APP", "--allow-link", "mobiumshop://*=$APP"]}}}
 JSON
 
-PROMPT="Morpho Market is open on $DEV. Before a test runs, put the store in \
+PROMPT="Morpho Market is open on the device. Before a test runs, put the store in \
 this state: the cart empty, and the tax-before-discount bug switched on with \
 every other bug off. The app has deep links for test setup: \
 mobiumshop://reset clears the cart, codes and orders; \
@@ -123,24 +130,27 @@ start=$(date +%s)
 took=$(( $(date +%s) - start ))
 status=$(cat "$WORK/agent.status")
 
-if [ $KIND = android ]; then
+if [ -z "$RECORD" ]; then
+  :
+elif [ $KIND = android ]; then
   MOBIUM_SESSION=demo5-rec "$MOBIUM_BIN" --device "$DEV" --driver uiautomator record stop -o "$WORK/full.mp4" >/dev/null
   MOBIUM_SESSION=demo5-rec "$MOBIUM_BIN" daemon stop >/dev/null 2>&1
 else
   kill -INT "$REC"; wait "$REC" 2>/dev/null || true; REC=
 fi
-ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+[ -n "$RECORD" ] && ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$EV/agent.mp4"
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 
 python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" | sed "s/$DEV/<$KIND>/g" > "$EV/transcript.md"
 echo "the agent took ${took}s; $(grep '^state: ' "$EV/transcript.md" | tail -1)"
-if [ $KIND = android ]; then
-  os="Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r') emulator"
-else
-  os="iOS $(xcrun simctl getenv "$DEV" SIMULATOR_RUNTIME_VERSION) simulator"
-fi
-printf '\nRun %s on an %s, with %s.\n' "$(date +%F)" "$os" "$("$MOBIUM_BIN" --version | head -1)" >> "$EV/transcript.md"
+case $KIND in
+  android) os="an Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r') emulator" ;;
+  android-phone) os="a $(adb -s "$DEV" shell getprop ro.product.model | tr -d '\r') on Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r')" ;;
+  ios) os="an iOS $(xcrun simctl getenv "$DEV" SIMULATOR_RUNTIME_VERSION) simulator" ;;
+  iphone) os="an iPhone" ;;
+esac
+printf '\nRun %s on %s, with %s.\n' "$(date +%F)" "$os" "$("$MOBIUM_BIN" --version | head -1)" >> "$EV/transcript.md"
 
 echo "the check, after the agent:"
 verdict=0
