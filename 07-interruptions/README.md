@@ -24,6 +24,19 @@ $ mobium text testid=field_name
 Ada Lovelace
 ```
 
+## Watch the tutorial
+
+Four minutes, narrated: a call, a text, a turn of the phone and dark mode,
+caused on purpose; the checkout that lost the address, and why; `run.sh`
+with the bugs off and with `config-reset` on; the same check from Python;
+what Mobium refuses; and the same bug on real phones.
+
+The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo7-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## What the checkout survived
 
 On the Android 17 emulator, with the store as it was before its fix:
