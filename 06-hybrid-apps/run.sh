@@ -5,7 +5,10 @@
 #
 #   ./run.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
-# Needs mobium on PATH (or MOBIUM=<path>) and MobiumApp on the device.
+# Needs mobium on PATH (or MOBIUM=<path>), Python 3 with Mobium's client
+# (pip install --pre mobium), and MobiumApp on the device. The transcript
+# replaces the evidence only when the run completes; it ends with hybrid.py's
+# run on the same device.
 set -e
 DEV="$1"
 case "$DEV" in
@@ -18,8 +21,23 @@ esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 export MOBIUM_SESSION=demo6
-OUT="$HERE/evidence/$KIND.txt"
+command -v "$MOBIUM" >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install --pre mobium), or MOBIUM=<path>" >&2; exit 2; }
+command -v python3 >/dev/null 2>&1 || { echo "$0: needs python3" >&2; exit 2; }
+python3 -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install --pre mobium)" >&2; exit 2; }
+OUT=$(mktemp)
 m() { "$MOBIUM" --device "$DEV" "$@"; }
+cleanup() {
+  status=$?
+  trap - EXIT
+  m context NATIVE_APP >/dev/null 2>&1
+  for s in demo6 demo6-py; do MOBIUM_SESSION=$s "$MOBIUM" daemon stop >/dev/null 2>&1; done
+  rm -f "$OUT"
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+apps=$(m apps 2>&1) || { echo "$0: cannot reach $DEV: $apps" >&2; exit 2; }
+echo "$apps" | grep -q '^dev.mobium.mobiumapp ' || { echo "$0: MobiumApp (dev.mobium.mobiumapp) is not installed on $DEV" >&2; exit 2; }
 # show prints a command as typed, then what it printed, both to the transcript.
 show() {
   printf '$ mobium' >> "$OUT"; for a in "$@"; do case "$a" in *[!A-Za-z0-9_=@.:/-]*) printf " '%s'" "$a" ;; *) printf ' %s' "$a" ;; esac; done >> "$OUT"; echo >> "$OUT"
@@ -41,8 +59,6 @@ open_screen() {
   done
   sleep 2
 }
-: > "$OUT"
-
 echo "# The Web form, natively and inside" >> "$OUT"
 open_screen "Web form"
 show map
@@ -76,4 +92,16 @@ sleep 1
 show logs
 m context NATIVE_APP >/dev/null 2>&1 || true
 m daemon stop >/dev/null 2>&1 || true
-cat "$OUT"
+
+echo >> "$OUT"; echo "# From Python" >> "$OUT"
+echo "\$ python3 hybrid.py <$KIND>" >> "$OUT"
+python3 "$HERE/hybrid.py" "$DEV" 2>&1 | grep -v -E '^(waiting for|starting |the simulator is on its home)' >> "$OUT"
+case $KIND in
+  android) os="an Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r') emulator" ;;
+  android-phone) os="a $(adb -s "$DEV" shell getprop ro.product.model | tr -d '\r') on Android $(adb -s "$DEV" shell getprop ro.build.version.release | tr -d '\r')" ;;
+  ios) os="an iOS $(xcrun simctl getenv "$DEV" SIMULATOR_RUNTIME_VERSION) simulator" ;;
+  iphone) os="an iPhone" ;;
+esac
+printf '\nRun %s on %s, with %s.\n' "$(date +%F)" "$os" "$("$MOBIUM" --version | head -1)" >> "$OUT"
+sed "s/$DEV/<$KIND>/g" "$OUT" > "$HERE/evidence/$KIND.txt"
+cat "$HERE/evidence/$KIND.txt"

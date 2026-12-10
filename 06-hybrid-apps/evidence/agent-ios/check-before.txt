@@ -1,0 +1,8 @@
+NOT text: ''
+NOT email: ''
+NOT password: 0 characters, not the ones asked for
+NOT the page heard the typing: 'mirror: '
+NOT checkbox: not ticked
+ok  read-only field untouched: 'fixed'
+ok  disabled field untouched: ''
+FAIL: text, email, password, the page heard the typing, checkbox

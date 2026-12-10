@@ -1,14 +1,14 @@
 # The Web form, natively and inside
 $ mobium map
 @e1 Back (button)
-@e2 EditText (input)
-@e3 EditText (input)
-@e4 EditText (input)
+@e2 text input (input)
+@e3 email input (input)
+@e4 notes (input)
 @e5 fixed (input)
-@e6 EditText (input)
-@e7 EditText (input, disabled)
+@e6 aria-readonly (input)
+@e7 disabled (input, disabled)
 @e8 password field (password)
-@e9 CheckBox (checkbox)
+@e9 A checkbox (checkbox, unchecked)
 $ mobium contexts
 NATIVE_APP  (current)
 WEBVIEW_dev.mobium.mobiumapp  — about:blank about:blank
@@ -59,3 +59,9 @@ $ mobium tap testid=pay
 tapped testid=pay at (78, 667) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium logs
 [error] Uncaught ReferenceError: checkout is not defined (https://mobiumapp.test/:1)
+
+# From Python
+$ python3 hybrid.py <android-phone>
+WEBVIEW_dev.mobium.mobiumapp: text and checkbox set, as the page itself says
+
+Run 2026-12-09 on a Pixel 8 Pro on Android 17, with mobium version v0.2.0-rc2.0.20261210013537-6a0a2ad4ffa7.
