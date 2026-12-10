@@ -1,10 +1,10 @@
 # Demo 4 as a video tutorial
 
-A walkthrough of this demo, about three minutes: a tap that waits for a
+A walkthrough of this demo, about four minutes: a tap that waits for a
 slide, one switch that turns motion off on Android and iOS, an agent that
 finds which animation honors it, Mobium's Java client checking the agent's
-claim, why the app has to honor the setting, and what never holds still,
-refused. Narrated by Kokoro's `af_heart` voice (Apache-2.0, run locally)
+claim, why the app has to honor the setting, what never holds still,
+refused, and the same switch, agent and check on real phones. Narrated by Kokoro's `af_heart` voice (Apache-2.0, run locally)
 from [`voiceover.md`](voiceover.md), with captions on screen and the
 narration in an SRT file. Music plays under the voice, ducked while it
 speaks.
@@ -21,6 +21,10 @@ Every frame comes from something that ran:
   Android transcript's commands and answer.
 - **The Java code and its verdicts** are `MotionCheck.java` and the saved
   `check.txt` and `check-swapped.txt`.
+- **The real phones** are `evidence/android-phone.md` and
+  `evidence/iphone.md` for the medians, and `evidence/agent-android-phone/`
+  and `evidence/agent-iphone/` for the agent's recordings, at 1.6 times
+  speed, and the checks and `setting.txt`.
 
 ## Rebuild it
 

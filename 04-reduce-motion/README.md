@@ -28,9 +28,10 @@ round on the left, then the same round with motion reduced on the right.
 
 ## Watch the tutorial
 
-Three minutes, narrated: a tap that waits for a slide, one switch on both
+Four minutes, narrated: a tap that waits for a slide, one switch on both
 platforms, an agent that finds which animation honors it, Mobium's Java
-client checking the agent's claim, and what never holds still, refused.
+client checking the agent's claim, what never holds still, refused, and
+the same switch, agent and check on real phones.
 
 https://github.com/user-attachments/assets/0348258e-508f-4560-862e-13b77e4d64ec
 
@@ -197,11 +198,29 @@ a change. Each phone's settings were read before and compared after, and
 matched. See [`evidence/iphone.md`](evidence/iphone.md) and
 [`evidence/android-phone.md`](evidence/android-phone.md).
 
+The agent and the Java check ran on both phones too, with the same prompt:
+
+<img src="evidence/agent-phones.gif" width="510" alt="The agent on MobiumApp's Motion Demo on a Pixel 8 Pro, left, and an iPhone 15 Plus, right, shown at four times speed: it replays each target and taps it, with reduce motion off and then on">
+
+| Phone | The agent | `MotionCheck.java` on its claim | With the claim swapped |
+| --- | --- | --- | --- |
+| Pixel 8 Pro | right, 14 commands, 81 s | PASS: 877 ms and 3116 ms | FAIL |
+| iPhone 15 Plus | right, 9 commands, 73 s | PASS: 666 ms and 3295 ms | FAIL |
+
+```
+reduce_motion was off before the agent, off after it, and off after the checks
+```
+
+That line is each phone's
+[`setting.txt`](evidence/agent-iphone/setting.txt). See
+[`evidence/agent-android-phone/`](evidence/agent-android-phone/transcript.md)
+and [`evidence/agent-iphone/`](evidence/agent-iphone/transcript.md).
+
 ## Run it yourself
 
 You need:
 
-- An Android emulator or an iOS simulator with MobiumApp ([its
+- An Android emulator, an iOS simulator or a phone with MobiumApp ([its
   release](https://github.com/mobiumdev/mobium-app/releases) has both
   builds).
 - Claude Code (logged in) for the agent, ffmpeg for the recordings, Java 17
@@ -222,12 +241,15 @@ JAR=~/.m2/repository/dev/mobium/mobium/0.1.0-SNAPSHOT/mobium-0.1.0-SNAPSHOT.jar
 ./run.sh <simulator-udid> 5     # the table, iOS
 ./agent.sh emulator-5554        # the agent, then MotionCheck.java on its claim
 ./agent.sh <simulator-udid>
+./agent.sh <pixel-serial>       # the same on phones
+./agent.sh <iphone-udid>
 ./record.sh emulator-5554       # the GIF
+./phones-gif.sh                 # the phones' GIF
 ```
 
 The scripts change a device-wide setting and always put it back. `MODEL`
 picks the agent's model (default `claude-opus-5-5`), and `BUDGET_USD` caps
-its spend (default 5; each run above cost about $0.27). `MotionCheck.java`
+its spend (default 5; each run above cost $0.27 to $0.32). `MotionCheck.java`
 runs on its own too:
 
 ```sh
@@ -235,7 +257,9 @@ java -cp $JAR MotionCheck.java emulator-5554 "Honoring target" "Ignoring target"
 ```
 
 The runs above were on 2026-12-09 with Mobium v0.2.0-rc2 and MobiumApp
-v1.0.0.
+v1.0.0. The agent's phone runs were the same day, with Mobium built from
+main at 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on
+iOS 27.2.1; the phone table is from 2026-12-01.
 
 Previous: **[3. One test, two platforms](../03-two-platforms/)**. Next:
 **[5. Skip the setup with a deep link](../05-deep-link-setup/)**.

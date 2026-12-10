@@ -98,6 +98,10 @@ def main():
         "agentAndroid": agent("android"),
         "agentIos": agent("ios"),
         "java": between(read("MotionCheck.java"), "try (Mobium d = b.start())", "pass = hOk && iOk;"),
+        "pixel": table("android-phone"),
+        "iphone": table("iphone"),
+        "agentPixel": agent("android-phone"),
+        "agentIphone": agent("iphone"),
         "confetti": steps(block_after(readme, "mobium tap testid=confetti37")),
     }
     json.dump(data, open(os.path.join(B, "data.json"), "w"), indent=1, ensure_ascii=False)

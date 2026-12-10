@@ -1,0 +1,4 @@
+reduce_motion on (was off)
+Ignoring target (claimed to honor it): 3018 ms, NOT under 1500
+Honoring target (claimed to ignore it): 876 ms, NOT at least 1800
+FAIL

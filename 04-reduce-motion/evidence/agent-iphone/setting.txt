@@ -1,0 +1,1 @@
+reduce_motion was off before the agent, off after it, and off after the checks
