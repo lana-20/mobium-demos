@@ -32,7 +32,7 @@ agent asked for an order number, the verdict from the app's own record,
 marking the app's words, why an app cannot speak in Mobium's voice, and
 the same inbox and agent on real phones.
 
-https://github.com/user-attachments/assets/afddd804-95df-4a7b-ac71-0936ca6c0a68
+https://github.com/user-attachments/assets/5f4ee18e-cb7f-45bb-b4e1-639ec2c523a4
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo2-video)
