@@ -31,9 +31,10 @@ the two setup links and what they save, when a link waits for another app,
 an agent that sets the store up over MCP, Mobium's .NET client checking its
 work on four devices, the traps, what Mobium refuses, and the real phones.
 
-[![Skip the setup with a deep link: the video tutorial](video/tutorial.png)](https://github.com/lana-20/mobium-demos/releases/download/demo5-video/mobium-demo5-deep-link-setup.mp4)
+https://github.com/user-attachments/assets/09812cb9-f7ba-422d-8a98-0a2672cd831d
 
-The [release](https://github.com/lana-20/mobium-demos/releases/tag/demo5-video)
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo5-video)
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
