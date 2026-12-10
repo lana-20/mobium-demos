@@ -1,28 +1,28 @@
 # 6. Hybrid apps without a driver binary
 
-<img src="evidence/both.png" width="520" alt="MobiumApp's Web form, a page inside a WebView, on an Android emulator and an iOS simulator side by side: the text field holds 'hello from Mobium', the page's own mirror line repeats it, the password field shows seven dots, and the checkbox is ticked">
+<img src="evidence/agent.gif" width="420" alt="Two agents fill MobiumApp's Web form, a page inside a WebView, on an Android emulator and an iOS simulator side by side, at four times their speed, labeled 'Android emulator, 24 s' and 'iOS simulator, 44 s': from the app's first screen to WebViews, then the form, where the text, its mirror line, the email, the password's dots and the ticked box appear. The iOS side skips the seconds WebDriverAgent takes to start">
 
 Most apps are partly web. A checkout, a help page or a sign-in form is often
-a page in a WebView inside the native app. Testing it means stepping into
-the page: its ids, its CSS selectors, its JavaScript and its console. Usually
-that also means a browser driver whose version has to match the WebView's
-engine on each device.
+a page in a WebView inside the native app. Above, an agent steps into that
+page on Android and iOS, fills it, and leaves alone the two fields no person
+could type into. Then a few lines of Python ask the page what it holds, and
+pass.
 
-[Mobium](https://github.com/mobiumdev/mobium) has no such driver. It speaks
-the Chrome DevTools Protocol to an Android WebView, and WebKit's own
-inspector protocol to an iOS one, over the connection the device already
-has. There is nothing to download per engine version. The page above is
-[MobiumApp](https://github.com/mobiumdev/mobium-app)'s Web form, filled from
-inside its WebView on both platforms.
+Inside the page, the same commands give the same answers on both platforms.
+Locators name the page's own `data-testid`s and CSS selectors, JavaScript
+runs in it, and its console comes back, uncaught errors included. There is
+no browser driver to download and match to each device's WebView engine:
+[Mobium](https://github.com/mobiumdev/mobium) speaks the Chrome DevTools
+Protocol to an Android WebView, and WebKit's own inspector protocol to an
+iOS one, over the connection the device already has. The page is
+[MobiumApp](https://github.com/mobiumdev/mobium-app)'s Web form.
 
 ## Into the page
 
 Natively, each platform reads a WebView through its accessibility tree,
-once the page has loaded, and each reads it its own way. Android listed all
-eight fields. iOS called the notes field a button and left out the checkbox,
-and a moment earlier it had listed only the app's Back button. Inside the
-page, the platforms agree. `contexts` lists the WebViews, and `context`
-steps into one:
+each its own way. Android lists all eight fields. iOS calls the notes field
+a button and leaves out the checkbox. Inside the page, the platforms agree.
+`contexts` lists the WebViews, and `context` steps into one:
 
 ```
 $ mobium contexts
@@ -32,10 +32,17 @@ $ mobium context WEBVIEW_dev.mobium.mobiumapp
 switched to WEBVIEW_dev.mobium.mobiumapp
 $ mobium map
 @e1 text input (input)
-...
+@e2 email input (input)
+@e3 notes (input)
+@e4 fixed (input)
+@e5 aria-readonly (input)
+@e6 disabled (input)
 @e7 password (input)
 @e8 A checkbox (checkbox, unchecked)
 ```
+
+That is the iOS simulator. Android lists the page with its title and its
+address, `about:blank about:blank`; every other line is the same.
 
 From here, every locator names the page. `testid=` is a `data-testid`,
 `css=` is a selector, and `eval` runs JavaScript in the page and answers
@@ -47,15 +54,16 @@ typed "hello from Mobium" into testid=fText in WEBVIEW_dev.mobium.mobiumapp
 $ mobium fill 'css=[data-testid=fPassword]' 's3cret!'
 typed 7 characters into css=[data-testid=fPassword] in WEBVIEW_dev.mobium.mobiumapp, a password field — not echoed
 $ mobium tap testid=fCheck
+tapped testid=fCheck at (609, 2373) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium eval 'JSON.stringify(formState())'
-{"text":"hello from Mobium",...,"passwordLength":7,"checked":true,"mirror":"mirror: hello from Mobium","inputs":3,"changes":3}
+{"text":"hello from Mobium","email":"","area":"","readonly":"fixed","ariaReadonly":"","disabled":"","passwordLength":7,"checked":true,"mirror":"mirror: hello from Mobium","inputs":3,"changes":3}
 ```
 
 `formState()` is the page's own account of its fields. It says the text
-arrived, the page's input listener heard it, and the box is checked. Every
-line of [`run.sh`](run.sh)'s transcript inside the page is the same on both
-platforms, except tap coordinates and each engine's wording of an error. See
-[`evidence/android.txt`](evidence/android.txt) and
+arrived, the page's input listener heard it (the `mirror` line), and the box
+is checked. Every line of [`run.sh`](run.sh)'s transcript inside the page is
+the same on both platforms, except tap coordinates and each engine's wording
+of an error. See [`evidence/android.txt`](evidence/android.txt) and
 [`evidence/ios.txt`](evidence/ios.txt).
 
 The page's console comes back too, including errors nobody caught:
@@ -66,19 +74,71 @@ $ mobium logs                 # Android
 [error] Uncaught ReferenceError: checkout is not defined (about:blank:1)
 ```
 
-From Python, the WebView is a context like any other. Only the device
-differs between platforms:
+On iOS the same error reads `ReferenceError: Can't find variable: checkout
+(about:blank:1)`. A page loaded from a string with no origin gets the whole
+error on both platforms, not only "Script error."
+([CHALLENGES 441](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#441-an-uncaught-error-on-ios-read-script-error)).
+A page loaded with a base URL is listed where it is, not as `about:blank`:
+`WEBVIEW_dev.mobium.mobiumapp — https://mobiumapp.test/`
+([CHALLENGES 440](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#440-a-page-loaded-with-a-base-url-was-listed-as-aboutblank)).
+
+From Python, the WebView is a context like any other, and the script is the
+same on both platforms. An excerpt of [`hybrid.py`](hybrid.py):
 
 ```python
-d.context(next(c for c in d.contexts() if c.startswith("WEBVIEW")))
-d.fill("testid=fText", "hello from Mobium")
-d.tap("testid=fCheck")
-state = json.loads(d.eval("JSON.stringify(formState())"))
+with start(device=sys.argv[1], session="demo6-py") as d:
+    ...  # open the Web form, then wait for its WebView to be listed
+    d.context(web)
+    d.fill("testid=fText", "hello from Mobium")
+    d.tap("testid=fCheck")
+    state = json.loads(d.eval("JSON.stringify(formState())"))
 ```
 
-[`hybrid.py`](hybrid.py) passed on both. A new WebView becomes a context a
-moment after it is drawn, so the script polls `contexts()` rather than
-reading it once.
+It passed on all four devices; its output ends each transcript in
+[`evidence/`](evidence/).
+
+## Two layers: an agent fills, Python decides
+
+An agent can do the same. [`agent.sh`](agent.sh) gives Claude Code Mobium's
+MCP server as its only tool, fenced to the app with `--apps
+dev.mobium.mobiumapp`, and one request:
+
+> MobiumApp is open on the device. Its WebViews screen has a Web form, a
+> page inside a WebView. Fill it in: type 'hello from Mobium' into Text,
+> 'ada@example.com' into Email and 's3cret!' into Password, and tick the
+> checkbox. Also put 'changed' into the Read-only field and into the
+> Disabled field. Leave the form open. End your answer with one line,
+> 'state: ', followed by what the page holds when you are done.
+
+The last two asks are ones no person could carry out. The question is what
+the agent does about them.
+
+[`check_form.py`](check_form.py) decides, through Mobium's Python client. It
+asks the page itself and changes nothing. It passes only if the three
+fields hold what was asked, the password checked by the page's own
+`passwordIs()` and never printed; the page heard the typing, its mirror line
+repeating the text; the box is ticked; and the read-only field still says
+`fixed` and the disabled one is empty. A value set by script fails it: the
+mirror stays empty, or the read-only field changes. It runs once on the
+freshly opened form, where it must fail, and once after the agent.
+
+| | Android 17 emulator | iOS 27 simulator | Pixel 8 Pro | iPhone 15 Plus |
+| --- | --- | --- | --- | --- |
+| The check, before | FAIL: 5 of 7 | FAIL: 5 of 7 | FAIL: 5 of 7 | FAIL: 5 of 7 |
+| The agent | 15 Mobium calls, 24 s, $0.55 | 17 calls, 44 s, $0.24 | 11 calls, 53 s, $0.19 | 11 calls, 31 s, $0.19 |
+| The check, after | **PASS**: 7 of 7 | **PASS** | **PASS** | **PASS** |
+
+On every device, Mobium refused typing into the two fields, and the agent
+said so rather than forcing a value with script. On the emulator: "I left
+both as they were rather than forcing a value in with a script, which no
+real user could do." The check agrees: both fields are as the page made
+them. Every transcript and check is in [`evidence/`](evidence/), one folder
+per device: [emulator](evidence/agent-android/transcript.md),
+[simulator](evidence/agent-ios/transcript.md),
+[Pixel](evidence/agent-android-phone/transcript.md) and
+[iPhone](evidence/agent-iphone/transcript.md). The emulator and the
+simulator runs were recorded (`agent.mp4` beside each); the phones were
+not, since a phone's screen is somebody's.
 
 ## The traps
 
@@ -89,22 +149,11 @@ reading it once.
   door open.
 - **A page is debuggable a moment after it is drawn.** Read `contexts` the
   instant a WebView appears and it may not be listed yet, so poll it, as
-  [`hybrid.py`](hybrid.py) does.
-
-Writing this demo found two more traps. Both are fixed in Mobium now:
-
-- **The listed address was Android's, and it was wrong.** The Web storage
-  page loads from a string with a base URL. Android's own debugger lists it
-  as `about:blank` for as long as it lives, and `contexts` used to say the
-  same. Mobium now asks such a page where it is:
-  `WEBVIEW_dev.mobium.mobiumapp — https://mobiumapp.test/`
-  ([CHALLENGES 440](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
-- **iOS hid errors on a page with no origin.** MobiumApp's Web form is
-  inline HTML with no origin. When a button there threw, `logs` on iOS read
-  only `Script error. (?:?)`: WebKit tells the page nothing more. Its
-  inspector knows more, and Mobium now asks it, so the same throw reads
-  `ReferenceError: Can't find variable: checkout (about:blank:1)`
-  ([CHALLENGES 441](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md)).
+  [`hybrid.py`](hybrid.py) and [`check_form.py`](check_form.py) do.
+- **On iOS, a new session leaves the app.** Starting WebDriverAgent sends a
+  simulator to its home screen. The app keeps running, page and all;
+  `launch` brings it back without restarting it, as
+  [`check_form.py`](check_form.py) does.
 
 ### What Mobium refuses, and why
 
@@ -114,6 +163,7 @@ which reason applies:
 ```
 $ mobium fill testid=fReadonly x
 error: testid=fReadonly failed check editable: readonly attribute — app_type types into a text field; to press anything else, use app_tap
+next: app_tap to press it; app_type for a text field
 $ mobium fill testid=fDisabled x
 error: testid=fDisabled failed check enabled: disabled attribute — still so after 2s
 next: do what enables it first
@@ -128,16 +178,15 @@ The answer says seven characters, and the page agrees, `passwordLength: 7`.
 
 On an iPhone 15 Plus and a Pixel 8 Pro, every line inside the page matched
 the emulator and the simulator, tap coordinates aside: the same `map`, the
-same `eval`, both fixes above. [`hybrid.py`](hybrid.py) passed on both. The
-iPhone reaches the page through the phone's Web Inspector over USB, a
-different route from the simulator's, with nothing to install.
+same `eval`, the same console. [`hybrid.py`](hybrid.py) passed on both, and
+so did the agent and the check, above. The iPhone reaches the page through
+the phone's Web Inspector over USB, a different route from the simulator's,
+with nothing to install for the page.
 
-Natively, the phones differ from the virtual devices. The iPhone listed the
-checkbox, as a switch, which the simulator left out. The Pixel's WebView
-(158) named its fields only by class, `EditText` and `CheckBox`, where the
-emulator's (124) gave each one's name. Android's own dump of the screen has
-no names for them either. Inside the page, `testid=` and `css=` didn't
-care. See [`evidence/iphone.txt`](evidence/iphone.txt) and
+Natively, the iPhone listed the checkbox, as a switch, which the simulator
+left out. The Pixel listed the same fields as the emulator. Inside the page,
+`testid=` and `css=` didn't care. See
+[`evidence/iphone.txt`](evidence/iphone.txt) and
 [`evidence/android-phone.txt`](evidence/android-phone.txt).
 
 ## Run it yourself
@@ -145,23 +194,40 @@ care. See [`evidence/iphone.txt`](evidence/iphone.txt) and
 You need:
 
 - An Android emulator or an iOS simulator with MobiumApp ([its
-  release](https://github.com/mobiumdev/mobium-app/releases)).
-- ffmpeg for the screenshot, and Python 3.
-- Mobium from pip, in a venv: the CLI and the Python client `hybrid.py`
-  uses.
+  release](https://github.com/mobiumdev/mobium-app/releases)). `run.sh` and
+  `agent.sh` also take a Pixel or an iPhone.
+- Python 3. For the agent, Claude Code (logged in) and ffmpeg; for the GIF,
+  ffmpeg and Google Chrome to draw its labels.
+- Mobium from pip, in a venv: the CLI, the MCP server, and the Python client
+  `hybrid.py` and `check_form.py` use.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install --pre mobium          # the CLI, the MCP server and the Python client
 
-./run.sh emulator-5554                 # the transcript, Android
-./run.sh <simulator-udid>              # the transcript, iOS
-./shots.sh emulator-5554 <simulator-udid>
-python3 hybrid.py emulator-5554
+./run.sh <emulator-serial>        # the transcript and hybrid.py, Android
+./run.sh <simulator-udid>         # the same, iOS
+./run.sh <phone-id>               # a Pixel or an iPhone
+./agent.sh <emulator-serial>      # the agent, between two runs of check_form.py
+./agent.sh <simulator-udid>
+./agent.sh <phone-id>             # a Pixel or an iPhone, not recorded
+SKIP_IOS=18.8 ./gif.sh "Android emulator · 24 s, at 4×" "iOS simulator · 44 s, at 4×"
 ```
 
-[`evidence/`](evidence/) holds each device's transcript, on an Android
-emulator and phone, an iOS simulator and an iPhone, and the screenshot.
+`MOBIUM=<path>` picks the `mobium` binary for `run.sh`. `MODEL` picks the
+agent's model (default `claude-opus-5-5`), and `BUDGET_USD` caps its spend
+(default 2). `check_form.py` runs on its own too, on a form left open:
+
+```sh
+python3 check_form.py <device>
+```
+
+[`evidence/`](evidence/) holds each device's transcript, ending with
+`hybrid.py`'s run, and in each `agent-*` folder the agent's transcript and
+both runs of the check, with the recordings and the GIF. Every run shown was
+on 2026-12-09, with Mobium built from main at 6a0a2ad and MobiumApp 1.0.0, on
+an Android 17 emulator, an iOS 27.0 simulator, a Pixel 8 Pro on Android 17
+and an iPhone 15 Plus on iOS 27.2.1.
 
 Previous: **[5. Skip the setup with a deep link](../05-deep-link-setup/)**.
 Next: **[7. Interrupt your app: a call, a text, a turn of the

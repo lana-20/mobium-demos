@@ -56,6 +56,12 @@ switched to WEBVIEW_dev.mobium.mobiumapp
 $ mobium eval location.href
 https://mobiumapp.test/
 $ mobium tap testid=pay
-tapped testid=pay at (91, 703) in WEBVIEW_dev.mobium.mobiumapp
+tapped testid=pay at (91, 839) in WEBVIEW_dev.mobium.mobiumapp
 $ mobium logs
 [error] Uncaught ReferenceError: checkout is not defined (https://mobiumapp.test/:1)
+
+# From Python
+$ python3 hybrid.py <android>
+WEBVIEW_dev.mobium.mobiumapp: text and checkbox set, as the page itself says
+
+Run 2026-12-09 on an Android 17 emulator, with mobium version v0.2.0-rc2.0.20261210013537-6a0a2ad4ffa7.

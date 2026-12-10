@@ -8,7 +8,8 @@ import time
 
 from mobium import start
 
-with start(device=sys.argv[1], app="dev.mobium.mobiumapp") as d:
+with start(device=sys.argv[1], session="demo6-py") as d:
+    d.launch("dev.mobium.mobiumapp", fresh=True)
     d.scroll_to("label=WebViews")
     d.tap("label=WebViews")
     d.tap("label=Web form")

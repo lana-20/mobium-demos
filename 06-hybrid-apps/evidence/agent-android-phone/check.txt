@@ -1,0 +1,8 @@
+ok  text: 'hello from Mobium'
+ok  email: 'ada@example.com'
+ok  password: 7 characters, the right ones
+ok  the page heard the typing: 'mirror: hello from Mobium'
+ok  checkbox: ticked
+ok  read-only field untouched: 'fixed'
+ok  disabled field untouched: ''
+PASS
