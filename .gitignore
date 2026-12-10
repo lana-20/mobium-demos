@@ -2,3 +2,9 @@
 __pycache__/
 node_modules/
 05-deep-link-setup/mobium
+
+# Every demo video's generated files, on every branch: a branch without
+# the demo's own video/.gitignore must not pick them up.
+*/video/build/
+*/video/out/
+*/video/capture/
