@@ -33,7 +33,7 @@ platforms, an agent that finds which animation honors it, Mobium's Java
 client checking the agent's claim, what never holds still, refused, and
 the same switch, agent and check on real phones.
 
-https://github.com/user-attachments/assets/0348258e-508f-4560-862e-13b77e4d64ec
+https://github.com/user-attachments/assets/e52a5a70-cd63-43bf-a096-8ce909c0796e
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo4-video)
