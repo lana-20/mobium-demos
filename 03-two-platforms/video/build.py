@@ -50,7 +50,10 @@ def scene(s):
             f"[{k + 1}:v]trim=start={f['from']}:end={f['to']},setpts=(PTS-STARTPTS)/{f['speed']},fps={FPS},"
             + fit(f, hole) +
             f"tpad=start_mode=clone:start_duration={f['start']}:stop_mode=clone:stop_duration={dur}[f{k}]")
-        graph.append(f"[b{k}][f{k}]overlay={hole['x']}:{hole['y']}:eof_action=repeat[b{k + 1}]")
+        # A late clip takes over its hole at its start; one that is not
+        # shows its first frame from the scene's start.
+        late = f":enable='gte(t,{f['start']})'" if f.get("late") else ""
+        graph.append(f"[b{k}][f{k}]overlay={hole['x']}:{hole['y']}:eof_action=repeat{late}[b{k + 1}]")
     n = len(s["footage"])
     graph.append(f"[b{n}][0:v]overlay=0:0,format=yuv420p[v]")
     out = os.path.join(B, "scenes", f"{s['id']}.mp4")

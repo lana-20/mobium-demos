@@ -87,5 +87,21 @@ The cart has two plus buttons. A locator that matches both is refused, never gue
 A test that can't say which element it means should fail where it was written, not later, somewhere else.
 
 23
-00:03:11,838 --> 00:03:20,988
-One test file, two platforms, and an agent held to what the screen shows. The demo and Mobium are both on GitHub. Try it with your own app.
+00:03:12,338 --> 00:03:19,713
+On a Pixel and an iPhone, the same config ran the same test file, with no change to the test. Both passed.
+
+24
+00:03:20,838 --> 00:03:25,163
+The steps from Go passed on both phones too, in one parallel run.
+
+25
+00:03:28,338 --> 00:03:36,088
+And the agent filled both carts, with the same sentence and the same skill: eighteen commands, in sixty seven seconds.
+
+26
+00:03:36,838 --> 00:03:39,388
+Go read both screens, and agreed.
+
+27
+00:03:43,838 --> 00:03:53,988
+One test file, two platforms, real phones, and an agent held to what the screen shows. The demo and Mobium are both on GitHub. Try it with your own app.

@@ -1,0 +1,12 @@
+=== RUN   TestAgentCart
+=== RUN   TestAgentCart/android
+    agent_test.go:55: android: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
+    agent_test.go:63: the agent said "$70.00", the screen says $80.00
+=== RUN   TestAgentCart/ios
+    agent_test.go:55: ios: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
+--- FAIL: TestAgentCart (2.42s)
+    --- FAIL: TestAgentCart/android (0.96s)
+    --- PASS: TestAgentCart/ios (1.47s)
+FAIL
+exit status 1
+FAIL	github.com/lana-20/mobium-demos/03-two-platforms/go	2.609s

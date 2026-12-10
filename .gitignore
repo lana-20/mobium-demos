@@ -8,3 +8,7 @@ node_modules/
 */video/build/
 */video/out/
 */video/capture/
+
+# Raw takes from a real phone: they can show its home screen. Only the
+# trimmed, masked clips go into evidence/.
+*/capture/

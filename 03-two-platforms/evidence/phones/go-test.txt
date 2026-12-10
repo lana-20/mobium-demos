@@ -1,0 +1,17 @@
+=== RUN   TestCart
+=== RUN   TestCart/android
+=== PAUSE TestCart/android
+=== RUN   TestCart/ios
+=== PAUSE TestCart/ios
+=== CONT  TestCart/android
+=== CONT  TestCart/ios
+waiting for the UiAutomator2 server to start...
+starting WebDriverAgent on iPhone 15 Plus...
+    cart_test.go:65: ios: merchandise $80.00
+=== NAME  TestCart/android
+    cart_test.go:65: android: merchandise $80.00
+--- PASS: TestCart (0.00s)
+    --- PASS: TestCart/ios (28.78s)
+    --- PASS: TestCart/android (55.79s)
+PASS
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	56.084s

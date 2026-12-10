@@ -77,7 +77,14 @@ never guessed at.
 @7.5 A test that can't say which element it means should fail where it was
 written, not later, somewhere else.
 
+## 8 · On real phones · 32 s
+
+@0.5 On a Pixel and an iPhone, the same config ran the same test file, with no change to the test. Both passed.
+@9 The steps from Go passed on both phones too, in one parallel run.
+@16.5 And the agent filled both carts, with the same sentence and the same skill: eighteen commands, in sixty seven seconds.
+@25 Go read both screens, and agreed.
+
 ## Outro · 13 s
 
-One test file, two platforms, and an agent held to what the screen shows. The demo and
+One test file, two platforms, real phones, and an agent held to what the screen shows. The demo and
 Mobium are both on GitHub. Try it with your own app.

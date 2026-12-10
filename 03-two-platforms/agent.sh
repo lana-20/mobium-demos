@@ -5,11 +5,15 @@
 # against what the agent said.
 #
 #   ./agent.sh <android-emulator-serial> <ios-simulator-udid>
+#   ./agent.sh <android-phone-serial> <iphone-udid>
 #
 # Needs mobium on PATH (go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2),
 # Go, Claude Code (`claude`, logged in), ffmpeg, and Morpho Market
 # (dev.mobium.shop) on both devices. Both stores are reset first, both screens
-# recorded, and the transcript, recordings and check kept in evidence/agent/.
+# recorded, and the transcript, recordings and check kept in evidence/agent/,
+# or evidence/agent-phones/ for a pair of phones: there each recording is cut
+# to the store (trim.py) and its status bar blurred, the raw takes left in
+# capture/, which git ignores.
 #
 # MODEL picks the agent's model (default claude-opus-5-5); BUDGET_USD caps a
 # run's spend (default 5).
@@ -30,8 +34,12 @@ need ffmpeg
 need python3
 MOBIUM_BIN="$(command -v mobium)"
 
-EV="$HERE/evidence/agent"
-mkdir -p "$EV"
+case "$A" in emulator-*) PHONES= ;; *) PHONES=1 ;; esac
+EV="$HERE/evidence/agent${PHONES:+-phones}"
+RAW="$EV"; [ -n "$PHONES" ] && RAW="$HERE/capture/agent"
+mkdir -p "$EV" "$RAW"
+if [ -n "$PHONES" ]; then WHERE="an Android phone, $A, and an iPhone, $I"
+else WHERE="an Android emulator, $A, and an iOS simulator, $I"; fi
 WORK=$(mktemp -d)
 RECORDING=
 cleanup() {
@@ -52,6 +60,9 @@ trap 'exit 130' INT TERM
 
 # The agent's daemon is held to Morpho Market, as `mobium mcp --apps` would be.
 export MOBIUM_SESSION=demo3-agent MOBIUM_APPS=dev.mobium.shop
+# A real iPhone cannot clear an app's data in place, so on phones the store
+# resets with its own link, which the fence must let through to it.
+[ -n "$PHONES" ] && export MOBIUM_ALLOW_LINKS="mobiumshop://*=dev.mobium.shop"
 for dev in "$A" "$I"; do
   apps=$(mobium --device "$dev" apps 2>&1) || { echo "$0: cannot reach $dev: $apps" >&2; exit 2; }
   echo "$apps" | grep -q '^dev\.mobium\.shop ' || {
@@ -71,12 +82,19 @@ RECORDING=1
 
 echo "resetting both stores"
 for dev in "$A" "$I"; do
-  mobium --device "$dev" clear-data dev.mobium.shop >/dev/null
-  mobium --device "$dev" launch dev.mobium.shop >/dev/null
+  if [ -n "$PHONES" ]; then
+    mobium --device "$dev" dialogs --when "Morpho Market" --press Open >/dev/null
+    mobium --device "$dev" terminate dev.mobium.shop >/dev/null 2>&1 || true
+    mobium --device "$dev" launch dev.mobium.shop >/dev/null
+    mobium --device "$dev" open mobiumshop://reset >/dev/null
+    mobium --device "$dev" wait testid=catalogList >/dev/null
+  else
+    mobium --device "$dev" clear-data dev.mobium.shop >/dev/null
+    mobium --device "$dev" launch dev.mobium.shop >/dev/null
+  fi
 done
 
-PROMPT="Morpho Market is open on two devices: an Android emulator, $A, and an iOS \
-simulator, $I. On each one, put two Logo Tees in size M and two Wait For It Mugs \
+PROMPT="Morpho Market is open on two devices: $WHERE. On each one, put two Logo Tees in size M and two Wait For It Mugs \
 in the cart, and leave the app on the cart screen. Use the mobium command line. \
 End your answer with two lines: 'android: ' and 'ios: ', each followed by the \
 merchandise total the cart shows on that device."
@@ -119,11 +137,16 @@ for f in check check-wrong-claim; do
     "$WORK/$f.txt" > "$EV/$f.txt"
 done
 
-MOBIUM_SESSION=demo3-rec mobium --device "$A" --driver uiautomator record stop -o "$EV/android.mp4" >/dev/null
+MOBIUM_SESSION=demo3-rec mobium --device "$A" --driver uiautomator record stop -o "$RAW/android.mp4" >/dev/null
 mobium --device "$I" record stop -o "$WORK/ios-full.mp4" >/dev/null
 RECORDING=
 ffmpeg -v error -y -i "$WORK/ios-full.mp4" -vf "scale=588:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
-  -movflags +faststart "$EV/ios.mp4"
+  -movflags +faststart "$RAW/ios.mp4"
+if [ -n "$PHONES" ]; then
+  for k in android ios; do python3 -I "$HERE/trim.py" "$RAW/$k.mp4" "$EV/$k.mp4"; done
+  "$HERE/mask-status-bar.sh" android-phone "$EV/android.mp4"
+  "$HERE/mask-status-bar.sh" iphone "$EV/ios.mp4"
+fi
 
 cat "$EV/check.txt"
 exit "$verdict"
