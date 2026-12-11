@@ -22,6 +22,21 @@ emulator it captures what the device played, all of it, and says when there
 was sound and when silence, with each sound's pitch and level. A capture
 can also be an assertion.
 
+## Watch the tutorial
+
+Four minutes, narrated, with the sound Mobium captured: the silent player
+that says it is playing; the sequence heard and asserted, and the wrong
+order failing; a call over the sound; the same on an iOS simulator; what
+Mobium refuses; and a Pixel's interruptions and an iPhone's refusal.
+
+https://github.com/user-attachments/assets/ee3346e1-9a01-476a-aab5-9878265ce893
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo10-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## Heard, then asserted
 
 From [`run.sh`](run.sh)'s transcript on the Android 17 emulator:
