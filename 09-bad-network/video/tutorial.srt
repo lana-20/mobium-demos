@@ -1,0 +1,127 @@
+1
+00:00:01,812 --> 00:00:04,887
+The same fetch, on a slow three G network.
+
+2
+00:00:05,656 --> 00:00:08,331
+Three seconds, for what took under one.
+
+3
+00:00:08,981 --> 00:00:10,981
+Only the network changed.
+
+4
+00:00:12,410 --> 00:00:16,584
+This is Mobium. Test the bad network, not just the good one.
+
+5
+00:00:19,909 --> 00:00:26,984
+Tests usually run on the best network the app will ever see: an emulator on the same machine as the server.
+
+6
+00:00:27,710 --> 00:00:31,534
+Users have a train, a basement, a hotel's Wi-Fi.
+
+7
+00:00:32,309 --> 00:00:41,434
+Mobium shapes an Android emulator's network: three hundred milliseconds on each round trip, and a slow download. It reads the setting back.
+
+8
+00:00:42,209 --> 00:00:45,909
+Reset puts it back, and so does the end of the session.
+
+9
+00:00:47,922 --> 00:00:56,497
+Run dot S H has the app fetch a two hundred kilobyte file from the Mac, three times on each network. The app times each request.
+
+10
+00:00:57,454 --> 00:01:05,454
+As it is: two thirds of a second. Three hundred milliseconds added: two point eight. A slow three G: three point one.
+
+11
+00:01:06,372 --> 00:01:15,872
+Three hundred milliseconds didn't add three hundred milliseconds. It multiplied the time by about four, because a request makes several round trips.
+
+12
+00:01:16,520 --> 00:01:19,220
+And in airplane mode, the fetch fails.
+
+13
+00:01:21,246 --> 00:01:29,246
+On a slow network, the app must show that it's waiting, and then answer. Offline, it must say that it failed, not spin forever.
+
+14
+00:01:30,478 --> 00:01:37,253
+From Python, each is a few lines. The slow network keeps the waiting state on screen long enough to see.
+
+15
+00:01:38,555 --> 00:01:43,780
+Slow dot P Y: a two hundred in under three seconds, and offline, failed.
+
+16
+00:01:44,429 --> 00:01:48,679
+Swap the Network Demo's line for your app's spinner and error banner.
+
+17
+00:01:50,594 --> 00:01:54,619
+Two things nearly made that table wrong. First, the cache.
+
+18
+00:01:55,394 --> 00:02:03,894
+On the slow three G, a file took three point one seconds. The same file again: eighteen milliseconds. It never left the phone.
+
+19
+00:02:04,694 --> 00:02:12,844
+A URL with a query did reach the server, which answered three oh four, with no body. The app said two hundred every time.
+
+20
+00:02:13,594 --> 00:02:22,769
+Second: A D B reverse. Its traffic goes over A D B, not the emulator's network. On the slow three G: twenty-three milliseconds.
+
+21
+00:02:23,494 --> 00:02:28,994
+A test of a slow network has to make sure its request goes out, over the network it shaped.
+
+22
+00:02:30,594 --> 00:02:37,169
+iOS has no network to shape from outside, and Mobium says so, instead of slowing something else.
+
+23
+00:02:38,594 --> 00:02:46,369
+Apple's Network Link Conditioner would slow the Mac's own traffic too, so a timeout could come from the test runner, not the app.
+
+24
+00:02:47,594 --> 00:02:51,519
+Shaping also needs root, so it is an emulator's alone.
+
+25
+00:02:54,604 --> 00:03:00,004
+A phone can't be slowed from outside. Airplane mode is the one condition it takes.
+
+26
+00:03:00,833 --> 00:03:07,883
+On a Pixel, airplane dot S H fetches a public page and a page on the Mac. Online, both answer.
+
+27
+00:03:08,796 --> 00:03:15,246
+Offline, the public page fails. The Mac still answers, through A D B reverse, over the cable.
+
+28
+00:03:16,148 --> 00:03:22,948
+A test that cuts a phone's network and talks to its server that way passes on a network that was never cut.
+
+29
+00:03:23,601 --> 00:03:29,976
+On an iPhone, every network command is refused, and the app's fetch answers before and after.
+
+30
+00:03:32,371 --> 00:03:45,446
+Run it yourself. Pip install Mobium, then run dot S H on an emulator, slow dot P Y for the checks, airplane dot S H on an Android phone, and iPhone dot S H on an iPhone.
+
+31
+00:03:46,171 --> 00:03:59,071
+The runs shown used Mobium zero point two, release candidate two, on an Android seventeen emulator, an iPhone seventeen Pro simulator, a Pixel eight Pro and an iPhone fifteen Plus.
+
+32
+00:04:00,371 --> 00:04:06,921
+Slow, offline, and on real phones. Test the bad network, not just the good one. Try it yourself.

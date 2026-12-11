@@ -1,0 +1,3 @@
+$ mobium network --offline          # an iPhone 15 Plus, Mobium 0.2.0rc2
+error: a real iPhone's network is not read, shaped or turned off from outside: devicectl has no network command, and the phone's own switches — airplane mode, and the Network Link Conditioner under Settings > Developer — are the whole phone's, and driving them is not built. Network conditions are Android's, on an emulator for latency and bandwidth
+next: run the flow on Android, or set Settings > Developer > Network Link Conditioner on the phone by hand

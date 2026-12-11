@@ -1,0 +1,21 @@
+1.5	fill testid=netUrl http://10.0.2.2:18897/payload.txt?run=1796970494&n=1	typed "http://10.0.2.2:18897/payload.txt?run=1796970494&n=1" into testid=netUrl
+2.5	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+4.8	text testid=netFetchResult	fetch: 200, 180000 bytes in 939 ms — mobium mobium mobium mobium mobium mobiu
+6.9	network --latency 300 --download 1600 --upload 750	online; 300ms added to each round trip, download 1600 kbit/s, upload 750 kbit/s
+7.5	fill testid=netUrl http://10.0.2.2:18897/cached-1796970494.txt	typed "http://10.0.2.2:18897/cached-1796970494.txt" into testid=netUrl
+8.3	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+12.7	text testid=netFetchResult	fetch: 200, 180000 bytes in 3134 ms — mobium mobium mobium mobium mobium mobiu
+14.8	fill testid=netUrl http://10.0.2.2:18897/cached-1796970494.txt	typed "http://10.0.2.2:18897/cached-1796970494.txt" into testid=netUrl
+15.6	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+16.9	text testid=netFetchResult	fetch: 200, 180000 bytes in 18 ms — mobium mobium mobium mobium mobium mobiu
+18.9	fill testid=netUrl http://10.0.2.2:18897/payload.txt?run=1796970494&n=1	typed "http://10.0.2.2:18897/payload.txt?run=1796970494&n=1" into testid=netUrl
+19.8	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+22.2	text testid=netFetchResult	fetch: 200, 180000 bytes in 1043 ms — mobium mobium mobium mobium mobium mobiu
+24.2	fill testid=netUrl http://127.0.0.1:18897/payload.txt?run=1796970494&n=3	typed "http://127.0.0.1:18897/payload.txt?run=1796970494&n=3" into testid=netUrl
+25.1	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+26.4	text testid=netFetchResult	fetch: 200, 180000 bytes in 23 ms — mobium mobium mobium mobium mobium mobiu
+28.5	network --offline	offline (airplane mode); 300ms added to each round trip, upload 750 kbit/s; the download limit of 1600 kbit/s is held while airplane mode is on, and back online with --online
+29.4	fill testid=netUrl http://10.0.2.2:18897/payload.txt?run=1796970494&n=4	typed "http://10.0.2.2:18897/payload.txt?run=1796970494&n=4" into testid=netUrl
+30.3	tap testid=netFetch	tapped testid=netFetch at (540, 840)
+31.6	text testid=netFetchResult	fetch: failed — fetch failed: java.net.ConnectException: Failed to connect to /10.0.2.2:18897
+33.7	network --reset	online; no shaping

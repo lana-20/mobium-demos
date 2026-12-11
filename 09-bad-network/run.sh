@@ -52,6 +52,9 @@ fetch() {
 ms() { sed -n 's/.* in \([0-9]*\) ms.*/\1/p'; }
 
 OUT="$HERE/evidence/android.md"
+# URLs of this run's own: the app's cache outlives a restart of the app, and
+# a URL it has seen is asked about again and answered 304, without the body.
+RUN=$(date +%s)
 n=0
 { echo "| Network | \`mobium network\` | Fetch of 200 KB (ms, median) | Every value | The app's last line |"; echo "| --- | --- | --- | --- | --- |"; } > "$OUT"
 for cond in none latency 3g offline; do
@@ -67,11 +70,11 @@ for cond in none latency 3g offline; do
   for _ in $(seq "$ROUNDS"); do
     # A new URL each time: the same one is answered from the HTTP cache.
     n=$((n + 1))
-    line=$(fetch "http://10.0.2.2:$PORT/payload.txt?n=$n")
+    line=$(fetch "http://10.0.2.2:$PORT/payload.txt?run=$RUN&n=$n")
     vals="$vals $(echo "$line" | ms)"
   done
   echo "| $cond | \`$*\` | $(echo $vals | median) |$vals | $line |" | tee -a "$OUT"
 done
 m network --reset >/dev/null
 m network --latency 300 --download 1600 --upload 750 >/dev/null
-echo "| 3g, through adb reverse | \`--latency 300 --download 1600 --upload 750\` | | | $(fetch "http://127.0.0.1:$PORT/payload.txt?n=reverse") |" | tee -a "$OUT"
+echo "| 3g, through adb reverse | \`--latency 300 --download 1600 --upload 750\` | | | $(fetch "http://127.0.0.1:$PORT/payload.txt?run=$RUN&n=reverse") |" | tee -a "$OUT"
