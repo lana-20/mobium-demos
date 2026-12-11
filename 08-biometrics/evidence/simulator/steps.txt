@@ -1,0 +1,4 @@
+2.0	tap testid=bioSignIn	tapped testid=bioSignIn at (603, 1228)
+4.6	biometric nomatch	presented a face: not recognized
+9.5	biometric match	presented a face: accepted
+13.7	text testid=bioOutcome	outcome: #1: success

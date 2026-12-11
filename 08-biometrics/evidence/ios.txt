@@ -8,6 +8,11 @@ hardware: yes (face)
 $ mobium text testid=bioEnrolled
 enrolled: yes
 
+# Nothing is asking yet
+$ mobium biometric nomatch
+error: no biometric prompt is up, so nothing would look at a face — start the app's sign-in first, and present it while the prompt waits
+next: start the app's biometric sign-in, then app_biometric again
+
 # A stranger, then the right one
 $ mobium tap testid=bioSignIn
 tapped testid=bioSignIn at (603, 1228)

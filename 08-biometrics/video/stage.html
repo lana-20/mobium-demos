@@ -1,0 +1,439 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel';
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence: record.sh on the iOS simulator, and
+// graybox.sh on the phones. They change at D.times, read off the frames.
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px;height:${h - 44}px;box-sizing:border-box;overflow:hidden"></pre></div>`);
+const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding:22px 28px;box-sizing:border-box;overflow:hidden">
+  <div style="font-size:21px;color:var(--dim);margin-bottom:12px">${title}</div><pre class="mono" id="${id}c" style="margin:0;font-size:${size}px;line-height:1.5;color:#cfd6ea;white-space:pre-wrap;tab-size:4"></pre></div>`);
+const label = (p, top, sub, id = '') => html(`<div class="abs" ${id ? `id="${id}"` : ''} style="left:${p.x - 40}px;top:${p.y + p.h + 22}px;width:${p.w + 80}px;text-align:center">
+  <div style="font-size:26px;font-weight:600">${top}</div>${sub ? `<div style="font-size:20px;color:var(--dim);margin-top:4px">${sub}</div>` : ''}</div>`);
+const chipAt = (id, p, text) => html(`<div class="abs chip" id="${id}" style="left:${p.x + p.w / 2}px;top:${p.y - 54}px;transform:translateX(-50%);font-size:20px;white-space:nowrap">${text}</div>`);
+// Answers colored by what they mean: accepted and success green, refusals
+// and lockouts amber, a stranger dim.
+const color = h => h
+  .replace(/<span class="out">((?:presented a (?:face|fingerprint): accepted|outcome: #\d+: success)[^<]*)<\/span>/g, '<span class="ok">$1</span>')
+  .replace(/<span class="out">((?:presented a (?:face|fingerprint): locked out|outcome: #\d+: failed|locked$)[^<]*)<\/span>/g, '<span class="nxt">$1</span>');
+// Type into a terminal and keep its last line in view.
+function typeInto(id, steps, t) { const el = $('#' + id); el.innerHTML = color(typer(steps)(t)); el.scrollTop = el.scrollHeight; }
+const at = (steps, times, cps = 46) => steps.map((s, i) => ({ ...s, at: times[i], cps }));
+
+const ISP = 1206 / 2622, PI = 1290 / 2796, PA = 1008 / 2244;
+const SIM = '../evidence/simulator/signin.mp4', IPH = '../evidence/iphone/graybox.mp4', PIX = '../evidence/android-phone/graybox.mp4';
+const TS = D.times.simulator, TP = D.times.iphone, TX = D.times.pixel;
+
+// Cold open: a stranger, then the right face, on the simulator.
+const cP = phone(1300, 90, 860, ISP, 44);
+const C0 = 4.2;  // the cold open plays the take from here
+S.push({ id: 'cold', dur: 10.5, chrome: false, holes: [cP],
+  footage: [{ src: SIM, hole: 0, start: 0, from: C0, to: TS.end, speed: 1 }],
+  build(r) {
+    r.append(bezel(cP));
+    r.append(html(`<div class="abs" style="left:130px;top:220px;width:1050px">
+      <div class="kicker" id="k">Mobium · Demo 8</div>
+      <div class="card" id="cc" style="position:relative;margin-top:34px;padding:26px 32px">
+        <div class="mono" style="font-size:28px"><span class="prompt">$</span> mobium biometric nomatch</div>
+        <div class="mono" id="c1" style="font-size:28px;margin-top:10px;color:#9aa3bf">presented a face: not recognized</div>
+        <div class="mono" id="c2" style="font-size:28px;margin-top:26px"><span class="prompt">$</span> mobium biometric match</div>
+        <div class="mono" id="c3" style="font-size:28px;margin-top:10px;color:var(--ok)">presented a face: accepted</div></div>
+      <h1 style="margin-top:60px;font-size:84px" class="grad" id="l3">No face was used.</h1></div>`));
+  },
+  draw(t) {
+    set($('#k'), appear(t, .1), 20); set($('#cc'), appear(t, .3), 24);
+    set($('#c1'), appear(t, TS.notRecognized - C0), 10);
+    set($('#c2'), appear(t, 4), 10); set($('#c3'), appear(t, TS.success - C0), 10); set($('#l3'), appear(t, 7.4), 30);
+  } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Face ID and fingerprint, without a face or a finger</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 8 · 4 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+// 1: the two paths, and where apps break.
+const step = (id, text, c) => `<div id="${id}" style="padding:18px 30px;border-radius:16px;background:#121a30;border:2px solid ${c};font-size:32px;color:${c};white-space:nowrap">${text}</div>`;
+const arrow = id => `<div id="${id}" style="font-size:40px;color:var(--dim)">→</div>`;
+S.push({ id: 'paths', dur: 24, chapter: 'Two paths',
+  captions: [[.5, 5.7, 'Two paths that matter. <b>The right face signs in.</b>'],
+             [6, 12.3, 'A stranger is <b>refused</b>, and after enough, the system <b>gives up</b>.'],
+             [12.5, 20.5, 'Where apps break: <b>the second path.</b>'],
+             [20.7, 23.6, 'Most tests take <b>only the first.</b>']],
+  holes: [],
+  build(r) {
+    r.append(heading(1, 'Two paths'));
+    r.append(html(`<div class="card" id="pa" style="left:110px;top:300px;width:1700px;padding:28px 34px;box-sizing:border-box">
+      <div style="font-size:22px;color:var(--dim);margin-bottom:16px">The right one <span id="pat" class="chip" style="margin:0 0 0 14px;font-size:18px">most tests stop here</span></div>
+      <div style="display:flex;align-items:center;gap:26px">${step('a1', 'match', 'var(--cyan)')}${arrow('a2')}${step('a3', 'signed in', 'var(--ok)')}</div></div>`));
+    r.append(html(`<div class="card" id="pb" style="left:110px;top:540px;width:1700px;padding:28px 34px;box-sizing:border-box">
+      <div style="font-size:22px;color:var(--dim);margin-bottom:16px">Strangers</div>
+      <div style="display:flex;align-items:center;gap:26px">${step('b1', 'nomatch', 'var(--cyan)')}${arrow('b2')}${step('b3', 'refused', '#ffd27a')}${arrow('b4')}${step('b5', 'again, and again', '#ffd27a')}${arrow('b6')}${step('b7', 'gives up', '#ffd27a')}</div>
+      <div style="display:flex;gap:18px;margin-top:26px">${['a sign-in that never ends', 'an error shown as success', 'no way back in'].map((x, i) => `<div id="x${i}" style="padding:12px 22px;border-radius:12px;background:rgba(255,93,108,.12);border:1px solid var(--bad);color:#ff9aa4;font-size:26px">✕ ${x}</div>`).join('')}</div></div>`));
+  },
+  draw(t) {
+    set($('#pa'), appear(t, .5), 20); ['a1', 'a2', 'a3'].forEach((k, i) => set($('#' + k), appear(t, 1.2 + i * .9), 8));
+    set($('#pb'), appear(t, 5.8), 20); ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'].forEach((k, i) => set($('#' + k), appear(t, 6.4 + i * .65), 8));
+    [13.5, 15.4, 18.4].forEach((a, i) => set($('#x' + i), appear(t, a), 10));
+    $('#pb').style.borderColor = t > 12.5 ? 'var(--bad)' : '';
+    set($('#pat'), appear(t, 20.7), 0);
+  } });
+
+// 2: the simulator's take beside run.sh's iOS transcript; then Android's.
+const sP = phone(1400, 200, 740, ISP, 40);
+const S0 = 4 - 2.34;  // the take's tap lands at 4 s
+S.push({ id: 'signin', dur: 35, chapter: 'A stranger, then the right one', capX: 720, capW: 1180,
+  captions: [[.5, 9.2, 'iOS simulator: a face enrolled, and <b>a stranger</b> presented to the prompt. <b>Not recognized.</b>'],
+             [9.5, 16.2, 'The right face: <b>accepted.</b> The app says <b>success</b>.'],
+             [16.5, 23.2, 'Whether it signed in is <b>the app\'s to say.</b>'],
+             [23.5, 34.4, 'Android emulator: a fingerprint. <b>A PIN first</b>; <code>unenroll</code> removes both.']],
+  holes: [sP],
+  footage: [{ src: SIM, hole: 0, start: S0, from: 0, to: TS.end, speed: 1 }],
+  build(r) {
+    r.append(heading(2, 'A stranger, then the right one'));
+    r.append(term('ti', 110, 290, 1200, 680, 'run.sh · iOS simulator', 21));
+    r.append(term('ta', 110, 290, 1200, 680, 'run.sh · Android emulator', 21));
+    r.append(bezel(sP)); r.append(label(sP, 'iOS 26.5 simulator', 'MobiumApp · Biometrics Demo'));
+  },
+  draw(t) {
+    set($('#ti').parentElement, appear(t, .4), 20);
+    typeInto('ti', at(D.ios, [1, 3.4, S0 + TS.notRecognized - 1.6, S0 + TS.success - 1.4, 14]), t);
+    $('#ta').parentElement.style.opacity = appear(t, 23.4, .4);
+    typeInto('ta', at(D.android, [24, 26.2, 28.4, 30.2]), t);
+    $('#ti').parentElement.style.visibility = t > 24 ? 'hidden' : 'visible';
+  } });
+
+// 3: the cooldown after a failed touch, Mobium's word when a finger lands
+// inside it, and the wait in Python.
+const CD = [.5, .5, 3, 3, 10];
+S.push({ id: 'cooldown', dur: 30, chapter: 'The cooldown',
+  captions: [[.5, 5.5, 'Android: the right finger comes <b>11 s</b> after the stranger.'],
+             [5.8, 13.3, 'After a failure the sensor cools down: <b>0.5 s</b>, <b>3 s</b> from the third, <b>10 s</b> from the fifth.'],
+             [13.6, 23.2, 'A finger inside it: <b>locked out</b>, and the prompt goes over to the <b>PIN</b>. Mobium says so.'],
+             [23.5, 29.4, 'From Python, the wait is <b>one line</b>.']],
+  holes: [],
+  build(r) {
+    r.append(heading(3, 'The cooldown'));
+    const px = 70;  // per second
+    r.append(html(`<div class="card" id="tl" style="left:110px;top:290px;width:1700px;height:230px;padding:24px 34px;box-sizing:border-box">
+      <div style="font-size:21px;color:var(--dim)">Failed touches on the Android emulator, and the sensor's cooldown after each</div>
+      <div style="position:relative;margin-top:30px;height:120px">${CD.map((c, i) => {
+        const x = CD.slice(0, i).reduce((a, b) => a + b + 1.3, 0) * px;
+        return `<div id="cd${i}" class="abs" style="left:${x}px;top:0">
+          <div style="width:${c * px}px;height:46px;border-radius:10px;background:linear-gradient(90deg,rgba(255,210,122,.55),rgba(255,210,122,.15));border-left:5px solid var(--bad)"></div>
+          <div style="font-size:22px;margin-top:10px;white-space:nowrap"><span style="color:var(--bad)">✕ ${i + 1}</span> <span style="color:#ffd27a">${c} s</span></div></div>`; }).join('')}</div></div>`));
+    r.append(term('er', 110, 550, 700, 380, 'signin.py, without its wait · Android emulator', 18));
+    r.append(codeCard('py', 840, 550, 970, 380, 'signin.py', 16));
+  },
+  draw(t) {
+    set($('#tl'), appear(t, 5.4), 20); CD.forEach((_, i) => set($('#cd' + i), appear(t, 6.2 + i * 1.4), 8));
+    set($('#er').parentElement, appear(t, 13.4), 20);
+    $('#er').innerHTML = D.cooldown.map((l, i) => t >= 14.2 + i * 3 ? `<span class="${l.startsWith('next:') ? 'nxt' : 'err'}">${esc(l)}</span>` : '').join('\n\n');
+    set($('#py'), appear(t, 23.3), 20);
+    $('#pyc').innerHTML = D.python.map(l => `<span style="${t > 24.5 && /sleep\(11\)|"fingerprint"/.test(l) ? 'color:#fff;background:rgba(1,203,221,.2)' : ''}">${esc(l)}</span>`).join('\n');
+  } });
+
+// 4: how each platform gives up, and the way back on Android.
+S.push({ id: 'strangers', dur: 44, chapter: 'When the strangers keep coming',
+  captions: [[.5, 3.5, 'Each platform <b>gives up differently</b>.'],
+             [3.7, 14.8, 'iOS: <b>Not Recognized</b>, then no further face on a simulator. <b>Mobium says so.</b>'],
+             [15.1, 23.2, 'Android: five strangers, then <b>the whole device locks</b>. The sign-in: a cancel.'],
+             [23.5, 29.7, 'The way back: <b>the PIN</b>. Then the right finger <b>signs in</b>.'],
+             [30, 38.4, 'The driver keeps its count: <code>run.sh</code> <b>restarts it</b>, and unlocks once.'],
+             [38.7, 43.4, 'Read <b>Mobium\'s answer</b> for each touch. Don\'t count.']],
+  holes: [],
+  build(r) {
+    r.append(heading(4, 'When the strangers keep coming'));
+    r.append(term('si', 110, 290, 830, 500, 'run.sh · iOS simulator', 19));
+    r.append(term('sa', 980, 290, 830, 500, 'run.sh · Android emulator', 19));
+    r.append(html(`<div class="card" id="hal" style="left:110px;top:815px;width:1700px;padding:20px 30px;box-sizing:border-box;font-size:25px">
+      <span style="color:var(--dim)">The emulator's fingerprint driver keeps its count of failures.</span> <b>run.sh</b> restarts it and unlocks once with the PIN: <span class="mono" style="color:var(--cyan);font-size:22px">su</span> <span style="color:var(--dim)">· a Google APIs image</span></div>`));
+  },
+  draw(t) {
+    set($('#si').parentElement, appear(t, 3.6), 20);
+    typeInto('si', at(D.iosRefused, [4.4, 11.5]), t);
+    set($('#sa').parentElement, appear(t, 14.9), 20);
+    typeInto('sa', at(D.androidLock, [15.6, 18.4, 21.6, 22.6, 26.4, 28]), t);
+    set($('#hal'), appear(t, 30), 16);
+  } });
+
+// 5: what Mobium refuses.
+S.push({ id: 'refuses', dur: 27, chapter: 'What Mobium refuses',
+  captions: [[.5, 12.7, 'No prompt up: <b>nothing presented.</b> A touch nothing counted is <b>not a failed sign-in</b>.'],
+             [13, 19.7, 'A real phone\'s sensor: <b>refused.</b> Its face and finger are its owner\'s.'],
+             [20, 26.4, 'Android\'s prompt is a <b>secure window</b>: recorded, it is black.']],
+  holes: [],
+  build(r) {
+    r.append(heading(5, 'What Mobium refuses'));
+    r.append(term('np', 110, 290, 1700, 290, 'run.sh · Android emulator', 21));
+    r.append(html(`<div class="card" id="rs" style="left:110px;top:610px;width:830px;height:320px;padding:30px 36px;box-sizing:border-box">
+      <div class="kicker" style="color:#ffd27a">Refused</div><div style="font-size:40px;font-weight:600;margin-top:16px">A real phone's sensor</div>
+      <div style="font-size:26px;color:var(--dim);margin-top:16px;line-height:1.4">Its face and finger are its owner's. Nothing outside the phone presents them.</div></div>`));
+    r.append(html(`<div class="card" id="sw" style="left:980px;top:610px;width:830px;height:320px;padding:30px 36px;box-sizing:border-box;display:flex;gap:34px;align-items:center">
+      <div style="width:120px;height:250px;border-radius:22px;background:#000;box-shadow:0 0 0 8px #05070d,0 0 0 9px #2a3150;flex:none"></div>
+      <div><div class="kicker">Android</div><div style="font-size:40px;font-weight:600;margin-top:16px">A secure window</div>
+      <div style="font-size:26px;color:var(--dim);margin-top:16px;line-height:1.4">A screenshot or a recording of the prompt comes out black. The pictures here are iOS's.</div></div></div>`));
+  },
+  draw(t) {
+    set($('#np').parentElement, appear(t, .4), 20);
+    typeInto('np', at(D.noPrompt, [1.2]), t);
+    set($('#rs'), appear(t, 12.8), 20); set($('#sw'), appear(t, 19.8), 20);
+  } });
+
+// 6: the phones, through the gray box.
+const gI = phone(1190, 220, 600, PI, 34), gA = phone(1530, 220, 600, PA, 30);
+const KI = 1.4, I0 = 12.8 - TP.waiting / KI;  // the iPhone, at 1.4×: its sign-in waits at 12.8 s
+const A0 = 26.6 - TX.waiting;                  // the Pixel, at 1×
+S.push({ id: 'graybox', dur: 43, chapter: 'Real phones, through the gray box',
+  captions: [[.5, 12.2, 'A <b>test build</b>, launched with <code>--gray-box</code>: it asks <b>the test</b>, and draws no prompt.'],
+             [12.5, 19.7, 'iPhone: a stranger, then the right face. <b>Success.</b>'],
+             [20, 26.2, 'Three strangers in one sign-in: <b>locked out.</b>'],
+             [26.5, 30.7, 'A Pixel: <b>the same</b>, with a fingerprint.'],
+             [31, 42.2, 'Every answer says it went <b>to the app</b>. Only the prompt is replaced.']],
+  holes: [gI, gA],
+  footage: [{ src: IPH, hole: 0, start: I0, from: 0, to: TP.end, speed: KI },
+            { src: PIX, hole: 1, start: A0, from: 0, to: TX.end, speed: 1 }],
+  build(r) {
+    r.append(heading(6, 'Real phones, through the gray box'));
+    r.append(term('gb', 110, 290, 1030, 620, 'graybox.sh · iPhone 15 Plus', 17));
+    r.append(bezel(gI)); r.append(bezel(gA));
+    r.append(chipAt('f1', gI, `iPhone 15 Plus · ${KI}×`)); r.append(chipAt('f2', gA, 'Pixel 8 Pro'));
+    r.append(label(gI, 'Face', 'MobiumApp test build', 'l1')); r.append(label(gA, 'Fingerprint', 'MobiumApp test build', 'l2'));
+  },
+  draw(t) {
+    set($('#gb').parentElement, appear(t, .4), 20);
+    const g = D.graybox, lo = D.lockout;
+    const steps = [...at(g, [1, 4, 12.4, 13.4, 14.4, 15.9, 17], 60), ...at(lo, [20.4, 23], 60)];
+    typeInto('gb', steps, t);
+    [...$('#gb').querySelectorAll('span')].forEach(s => { if (t > 31 && /through its gray box|through the gray box/.test(s.textContent)) s.style.background = 'rgba(1,203,221,.16)'; });
+    set($('#f1'), appear(t, 11), 0, 'translateX(-50%)'); set($('#f2'), appear(t, 25.6), 0, 'translateX(-50%)');
+  } });
+
+// 7: run it yourself, and what the runs shown ran on.
+const PROV = ['2026-12-10', 'Mobium 0.2.0rc2 · pip', 'Android 17 emulator · Google APIs', 'iPhone 17 Pro simulator · iOS 26.5', 'Pixel 8 Pro · Android 17', 'iPhone 15 Plus · iOS 27.2.1'];
+S.push({ id: 'run', dur: 26, chapter: 'Run it yourself',
+  captions: [[.5, 11.7, '<code>pip install mobium</code>, then <code>run.sh</code> on an emulator or a simulator, <code>graybox.sh</code> on a phone.'],
+             [12, 25.4, 'The runs shown, on <b>four devices</b>.']],
+  holes: [],
+  build(r) {
+    r.append(heading(7, 'Run it yourself'));
+    r.append(term('rn', 110, 290, 1150, 680, '08-biometrics', 19));
+    r.append(html(`<div class="abs" id="pv" style="left:1310px;top:300px;width:520px">
+      <div class="kicker" style="margin-bottom:22px">The runs shown</div>
+      ${PROV.map((p, i) => `<div id="pv${i}" style="padding:16px 22px;margin-bottom:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:25px">${esc(p)}</div>`).join('')}</div>`));
+  },
+  draw(t) {
+    set($('#rn').parentElement, appear(t, .4), 20);
+    $('#rn').innerHTML = D.run.map((l, i) => t >= 1 + i * .8 ? (l.startsWith('#') || !l.trim() ? esc(l) : esc(l).replace(/(#.*)$/, '<span style="color:var(--dim)">$1</span>').replace(/^/, '<span class="prompt">$</span> ')) : '').filter(Boolean).join('\n');
+    PROV.forEach((_, i) => set($('#pv' + i), appear(t, 12.2 + i * 1.3), 12));
+  } });
+
+S.push({ id: 'outro', dur: 14, chapter: null, chrome: false,
+  holes: [{ x: 120, y: 260, w: 520, h: 520, r: 260 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
+    const L = [['The right one', 'signs in', 'var(--ok)'], ['A stranger', 'not recognized', '#ffd27a'], ['Strangers', 'until it gives up, and the way back', '#ffd27a'], ['Real phones', 'through the gray box', 'var(--cyan)']];
+    r.append(html(`<div class="abs" style="left:760px;top:170px;width:1060px">
+      <div class="kicker" id="o0">Both paths, on both platforms</div>
+      <div style="margin-top:30px">${L.map(([a, b, c], i) => `<div id="ol${i}" style="display:flex;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-size:36px"><b style="min-width:300px">${a}</b><span style="color:${c}">${b}</span></div>`).join('')}</div>
+      <div id="o2" style="margin-top:40px;font-size:30px;color:var(--dim)">Test the stranger, not just the owner. Try it yourself</div>
+      <div id="o3" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) {
+    set($('#ring'), appear(t, .2, .8), 0); set($('#o0'), appear(t, .6), 16);
+    [0, 1, 2, 3].forEach(i => set($('#ol' + i), appear(t, 1.1 + i * .45), 18));
+    set($('#o2'), appear(t, 3.6), 16); set($('#o3'), appear(t, 4.4), 16);
+  } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:120px;top:170px;width:1000px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 8</span></div>
+      <h1 style="font-size:116px;margin-top:40px;line-height:1.02">A stranger's face.<br>The right one.<br><span class="grad">No face used.</span></h1>
+      <div style="margin-top:36px;font-size:38px;color:var(--dim)">Face ID and fingerprint, tested both ways</div></div>`));
+    r.append(html(`<div class="abs" style="left:1170px;top:110px;width:320px;height:696px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(-4deg)"><img src="build/sim-not-recognized.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1520px;top:170px;width:320px;height:696px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(4deg)"><img src="build/sim-success.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1110px;top:880px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid #ffd27a;font-size:34px;font-weight:700;color:#ffd27a;box-shadow:0 20px 60px rgba(0,0,0,.5)">not recognized</div>`));
+    r.append(html(`<div class="abs" style="left:1560px;top:900px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:34px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">accepted</div>`));
+  },
+  draw() {} });
+
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · Face ID and fingerprint</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>

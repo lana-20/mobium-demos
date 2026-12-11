@@ -1,0 +1,36 @@
+# A test build, launched with the gray box
+$ mobium launch --gray-box dev.mobium.mobiumapp
+launched dev.mobium.mobiumapp, with the gray box: every action waits for the app to say it is idle
+$ mobium text testid=bioAnsweredBy
+answered by: the test, through the gray box
+
+# A stranger, then the right one
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (645, 1369)
+gray box: the app was idle
+$ mobium biometric
+the gray-box app is asking for a face; answer it with match, nomatch or cancel
+$ mobium biometric nomatch
+presented a face: not recognized — to the app, through its gray box (a real phone's Face ID is never presented); the sign-in is still asking, after 1 that did not match
+gray box: waited 136 ms for the app to go idle
+$ mobium biometric match
+presented a face: accepted — to the app, through its gray box (a real phone's Face ID is never presented)
+gray box: the app was idle
+$ mobium text testid=bioOutcome
+outcome: #1: success
+
+# Strangers until it locks out
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (645, 1369)
+gray box: waited 30 ms for the app to go idle
+$ mobium biometric nomatch
+presented a face: not recognized — to the app, through its gray box (a real phone's Face ID is never presented); the sign-in is still asking, after 1 that did not match
+gray box: waited 135 ms for the app to go idle
+$ mobium biometric nomatch
+presented a face: not recognized — to the app, through its gray box (a real phone's Face ID is never presented); the sign-in is still asking, after 2 that did not match
+gray box: the app was idle
+$ mobium biometric nomatch
+presented a face: locked out — to the app, through its gray box (a real phone's Face ID is never presented)
+gray box: the app was idle
+$ mobium text testid=bioOutcome
+outcome: #2: failed (lockout)
