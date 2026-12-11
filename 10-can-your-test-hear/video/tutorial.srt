@@ -1,0 +1,115 @@
+1
+00:00:01,800 --> 00:00:03,725
+The app says it's playing.
+
+2
+00:00:04,500 --> 00:00:06,925
+Mobium listened. Silence.
+
+3
+00:00:07,700 --> 00:00:09,500
+Nobody heard a thing.
+
+4
+00:00:12,000 --> 00:00:14,625
+This is Mobium. Can your test hear?
+
+5
+00:00:19,500 --> 00:00:25,050
+Ask a test whether an app is playing sound, and it usually asks the app, which says yes.
+
+6
+00:00:25,800 --> 00:00:31,950
+The Audio Demo has a button for exactly that case: a player that plays two seconds of nothing.
+
+7
+00:00:33,400 --> 00:00:38,850
+The app says it's playing. Android's audio service agrees. Nobody hears a thing.
+
+8
+00:00:39,500 --> 00:00:43,875
+A broken audio pipeline looks exactly like this, from inside.
+
+9
+00:00:45,516 --> 00:00:51,816
+Mobium listens instead. On an Android emulator, it captures everything the device played.
+
+10
+00:00:52,748 --> 00:00:59,848
+The silent player: a tenth of a second of sound, the tap's own click, then silence. Expect silence passes.
+
+11
+00:01:00,495 --> 00:01:02,020
+Now listen.
+
+12
+00:01:08,552 --> 00:01:18,027
+Four forty hertz, a pause, then eight eighty. Mobium heard both, and asserts their pitch and length. Level follows the volume, so it isn't asserted.
+
+13
+00:01:19,089 --> 00:01:25,389
+Expect the wrong order, and the stop fails. It says what it heard, and when, and keeps the recording.
+
+14
+00:01:28,886 --> 00:01:34,561
+A capture also says what interrupted the app. A call rings one second into the sequence.
+
+15
+00:01:43,886 --> 00:01:50,136
+The four forty tone stopped early. The ringtone filled the gap, and the eight eighty came back short.
+
+16
+00:01:51,386 --> 00:02:01,036
+The last line gives the cause: muted for a call, with a ringtone over it. A test can assert that a podcast pauses for a call, and resumes after it.
+
+17
+00:02:02,886 --> 00:02:09,086
+On an iOS simulator, Mobium hears the app alone, through a tap on its process on the Mac.
+
+18
+00:02:17,386 --> 00:02:22,911
+The same commands give the same answers. There's no click: the tap hears only the app.
+
+19
+00:02:23,686 --> 00:02:28,086
+A simulator has no telephony, so there's no call to ring over it.
+
+20
+00:02:30,891 --> 00:02:39,491
+A real Android phone's sound can't be captured from outside, so Mobium doesn't pretend. It records only what interrupts the app.
+
+21
+00:02:40,486 --> 00:02:50,436
+A simulator's tap needs the Mac's System Audio Recording permission. Without it on record, every tap hears zeros, and silence would pass on nothing.
+
+22
+00:02:51,091 --> 00:02:56,916
+So Mobium plays itself a faint tone first. If its own tap can't hear it, it refuses.
+
+23
+00:02:59,166 --> 00:03:05,641
+On a Pixel, the app plays its sequence aloud. Mobium records only what interrupts it, and says so.
+
+24
+00:03:06,666 --> 00:03:11,641
+An expectation about the sound is refused, rather than passed on nothing.
+
+25
+00:03:12,666 --> 00:03:14,641
+Nothing interrupted it.
+
+26
+00:03:15,666 --> 00:03:22,666
+On an iPhone, the capture is refused: its only audio route out silences the phone. The app plays on.
+
+27
+00:03:25,166 --> 00:03:35,566
+Run it yourself. Pip install Mobium, boot an emulator with mobium boot, then run dot S H and record dot S H, and phone dot S H on a phone.
+
+28
+00:03:36,666 --> 00:03:49,566
+The runs shown used Mobium zero point two, release candidate two, on an Android seventeen emulator, an iPhone seventeen Pro simulator, a Pixel eight Pro and an iPhone fifteen Plus.
+
+29
+00:03:50,666 --> 00:03:57,141
+Silence, tones, and a call, heard rather than asked about. Test what the user hears. Try it yourself.

@@ -1,0 +1,438 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel';
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence: record.sh on the Android emulator and the
+// iOS simulator, each with the WAVs of its captures, and phone.sh on a
+// Pixel and an iPhone. Their state lines change at D.times, read off the
+// frames; each capture plays where its tone starts on screen.
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px;height:${h - 44}px;box-sizing:border-box;overflow:hidden"></pre></div>`);
+const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+const label = (p, top, sub, id = '') => html(`<div class="abs" ${id ? `id="${id}"` : ''} style="left:${p.x - 40}px;top:${p.y + p.h + 22}px;width:${p.w + 80}px;text-align:center">
+  <div style="font-size:26px;font-weight:600">${top}</div>${sub ? `<div style="font-size:20px;color:var(--dim);margin-top:4px">${sub}</div>` : ''}</div>`);
+const chipAt = (id, p, text) => html(`<div class="abs chip" id="${id}" style="left:${p.x + p.w / 2}px;top:${p.y - 54}px;transform:translateX(-50%);font-size:20px;white-space:nowrap">${text}</div>`);
+// A capture's word that it heard what was expected, in green.
+const color = h => h.replace(/<span class="out">(saved [^<]*)<\/span>/g, '<span class="ok">$1</span>');
+function typeInto(id, steps, t) { const el = $('#' + id); el.innerHTML = color(typer(steps)(t)); el.scrollTop = el.scrollHeight; }
+const at = (steps, times, cps = 46) => steps.map((s, i) => ({ ...s, at: times[i], cps }));
+
+// What a capture heard, as its answer gives it, with a playhead while it
+// plays: [from, to, label, color] in the capture's seconds.
+function heardCard(id, x, y, w, title, len, segs, bands = []) {
+  const px = s => (s / len * 100).toFixed(2) + '%';
+  return html(`<div class="card" id="${id}" style="left:${x}px;top:${y}px;width:${w}px;padding:22px 30px 26px;box-sizing:border-box">
+    <div style="font-size:21px;color:var(--dim);margin-bottom:16px">${title}</div>
+    <div style="position:relative;height:64px;border-radius:12px;background:#121729;overflow:hidden">
+      ${bands.map(([a, b, l]) => `<div class="abs" style="left:${px(a)};width:${px(b - a)};top:0;bottom:0;background:repeating-linear-gradient(45deg,rgba(255,93,108,.18) 0 10px,transparent 10px 20px);border-left:2px solid var(--bad);border-right:2px solid var(--bad)"></div>`).join('')}
+      ${segs.map(([a, b, l, c]) => `<div class="abs" style="left:${px(a)};width:${px(b - a)};top:12px;height:40px;border-radius:8px;background:${c};opacity:.85;font-size:20px;font-weight:600;color:#0b0e17;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${l}</div>`).join('')}
+      <div id="${id}h" class="abs" style="top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 12px #fff;left:0"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:18px;color:var(--dim);margin-top:8px"><span>0 s</span>${bands.map(([, , l]) => `<span style="color:#ff9aa4">${l}</span>`).join('')}<span>${len.toFixed(1)} s</span></div></div>`);
+}
+function playhead(id, t, start, len) { const p = clamp((t - start) / len); $('#' + id + 'h').style.left = `calc(${p * 100}% - 1px)`; $('#' + id + 'h').style.opacity = t > start && t < start + len + .5 ? 1 : 0; }
+
+const EA = 1080 / 2400, SA = 1206 / 2622, PI = 1290 / 2796, PA = 1008 / 2244;
+const EMU = '../evidence/android/audio.mp4', SIM = '../evidence/simulator/audio.mp4';
+const PIX = '../evidence/android-phone/audio.mp4', IPH = '../evidence/iphone/audio.mp4';
+const TE = D.times.emulator, TS = D.times.simulator, TX = D.times.pixel, TI = D.times.iphone;
+const T440 = '#4aa8ff', T880 = '#2ee0ee', RING = '#ffd27a';
+
+// Cold open: the silent player, on the emulator.
+const cP = phone(1340, 90, 860, EA, 44);
+const C0 = 2.6;  // the cold open plays the take from here
+S.push({ id: 'cold', dur: 10.5, chrome: false, holes: [cP],
+  footage: [{ src: EMU, hole: 0, start: 0, from: C0, to: 8, speed: 1 }],
+  build(r) {
+    r.append(bezel(cP));
+    r.append(html(`<div class="abs" style="left:130px;top:220px;width:1100px">
+      <div class="kicker" id="k">Mobium · Demo 10</div>
+      <div class="card" id="cc" style="position:relative;margin-top:34px;padding:26px 32px">
+        <div class="mono" style="font-size:26px"><span class="prompt">$</span> mobium text testid=audioState</div>
+        <div class="mono" id="c1" style="font-size:26px;margin-top:10px;color:#ffd27a">playing: silence for 2 s (media)</div>
+        <div class="mono" id="c2" style="font-size:26px;margin-top:26px"><span class="prompt">$</span> mobium audio stop --expect silence</div>
+        <div class="mono" id="c3" style="font-size:26px;margin-top:10px;color:var(--ok)">0.4–3.3s silence</div></div>
+      <h1 style="margin-top:60px;font-size:84px" class="grad" id="l3">Nobody heard a thing.</h1></div>`));
+  },
+  draw(t) {
+    set($('#k'), appear(t, .1), 20); set($('#cc'), appear(t, .3), 24);
+    set($('#c1'), appear(t, TE.silent - C0), 10); set($('#c2'), appear(t, 3), 10); set($('#c3'), appear(t, 3.8), 10);
+    set($('#l3'), appear(t, 6.2), 30);
+  } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Can your test hear?</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 10 · 4 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+// 1: who says it is playing.
+const says = (id, who, what, ok) => `<div class="card" id="${id}" style="position:relative;flex:1;padding:26px 32px;border-color:${ok ? 'var(--line)' : 'var(--bad)'}">
+  <div class="kicker" style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✓' : '✕'} ${who}</div><div style="font-size:36px;font-weight:600;margin-top:12px">${what}</div></div>`;
+S.push({ id: 'asking', dur: 26, chapter: 'Asking the app',
+  captions: [[.5, 6.5, 'Ask a test if an app plays sound: it asks <b>the app</b>, which says <b>yes</b>.'],
+             [6.8, 14.1, 'The Audio Demo\'s <b>silent player</b>: two seconds of nothing.'],
+             [14.4, 20.2, 'The app: <b>playing</b>. Android: <b>a player started</b>. Heard: <b>nothing</b>.'],
+             [20.5, 25.5, 'A broken audio pipeline looks <b>exactly like this</b>, from inside.']],
+  holes: [],
+  build(r) {
+    r.append(heading(1, 'Asking the app'));
+    r.append(term('as', 110, 290, 1700, 300, 'Android emulator', 26));
+    r.append(html(`<div class="abs" style="left:110px;top:630px;width:1700px;display:flex;gap:34px">
+      ${says('w0', 'The app', 'playing', true)}${says('w1', 'Android\'s audio service', 'a player started', true)}${says('w2', 'The speaker', 'nothing', false)}</div>`));
+  },
+  draw(t) {
+    set($('#as').parentElement, appear(t, 6.8), 20);
+    typeInto('as', at(D.asked, [7.6, 9.6]), t);
+    [14.4, 16, 17.6].forEach((a, i) => set($('#w' + i), appear(t, a), 16));
+  } });
+
+// 2: the silent player heard, the sequence heard and played, the wrong order.
+const eP = phone(1440, 170, 760, EA, 40);
+const H0 = 16.22, HF = 7.5, HS = H0 + (TE.sequence + .1 - .4 - HF);  // the sequence's 440 Hz starts at 0.4 s of its WAV
+S.push({ id: 'heard', dur: 42, chapter: 'Heard, then asserted', capX: 760, capW: 1260,
+  captions: [[.5, 7.2, 'Mobium <b>listens</b> instead: on an emulator, <b>everything</b> the device played.'],
+             [7.5, 14.7, 'The silent player: the tap\'s <b>click</b>, then <b>silence</b>. <code>--expect silence</code> passes.'],
+             [15, 22.5, '<b>Listen</b>: what Mobium captured.'],
+             [22.8, 32.6, '440 Hz, a pause, 880 Hz: <b>pitch and length</b> asserted, not level.'],
+             [33, 41.4, 'The wrong order <b>fails</b>, says what it heard, and <b>keeps the WAV</b>.']],
+  holes: [eP],
+  footage: [{ src: EMU, hole: 0, start: H0, from: HF, to: 14.3, speed: 1 }],
+  sounds: [{ src: '../evidence/android/sequence.wav', at: HS, gain: 16 }],
+  build(r) {
+    r.append(heading(2, 'Heard, then asserted'));
+    r.append(term('hd', 110, 290, 1260, 410, 'run.sh · Android emulator', 18));
+    r.append(heardCard('hc', 110, 730, 1260, 'What record.sh\'s capture heard · sequence.wav', 6.8,
+      [[.3, .4, '', '#8b93ad'], [.4, 2.4, '440 Hz', T440], [3.4, 5.4, '880 Hz', T880]]));
+    r.append(bezel(eP)); r.append(label(eP, 'Android 17 emulator', 'record.sh'));
+  },
+  draw(t) {
+    set($('#hd').parentElement, appear(t, .5), 20);
+    typeInto('hd', [...at(D.silent, [1.2, 2.4, 7.8]), ...at(D.sequence, [23.2], 70), ...at(D.wrong, [33.3], 70)], t);
+    set($('#hc'), appear(t, 15), 16); playhead('hc', t, HS, 6.8);
+  } });
+
+// 3: a call over the sequence, heard.
+const K0 = 7.5, KF = 15.6, KS = K0 + (TE.call + .1 - .4 - KF);
+S.push({ id: 'call', dur: 34, chapter: 'A call over the sound', capX: 760, capW: 1260,
+  captions: [[.5, 7, 'A capture says <b>what interrupted</b> the app: a call, 1 s into the sequence.'],
+             [8, 15.2, 'The call rings <b>over the sequence</b>.'],
+             [15.5, 22.7, '440 Hz <b>stopped early</b>; the ringtone filled the gap; 880 Hz came back <b>short</b>.'],
+             [23, 33.4, 'The cause: <b>muted for a call</b>, a ringtone over it.']],
+  holes: [eP],
+  footage: [{ src: EMU, hole: 0, start: K0, from: KF, to: 22.4, speed: 1 }],
+  sounds: [{ src: '../evidence/android/call.wav', at: KS, gain: 8 }],
+  build(r) {
+    r.append(heading(3, 'A call over the sound'));
+    r.append(term('cl', 110, 290, 1260, 410, 'run.sh · Android emulator', 18));
+    r.append(heardCard('cc', 110, 730, 1260, 'What record.sh\'s capture heard · call.wav', 6.98,
+      [[.4, 1.8, '440 Hz', T440], [2.0, 3.7, 'ringtone', RING], [4.0, 5.4, '880 Hz', T880]], [[1.7, 3.9, 'muted for a call']]));
+    r.append(bezel(eP)); r.append(label(eP, 'Android 17 emulator', 'record.sh'));
+  },
+  draw(t) {
+    set($('#cl').parentElement, appear(t, .5), 20);
+    typeInto('cl', at(D.call, [1.2, 2.3, 3.4, 4.5, 15.6], 60), t);
+    set($('#cc'), appear(t, 7.6), 16); playhead('cc', t, KS, 6.98);
+  } });
+
+// 4: the simulator, heard through a tap on the app's process.
+const sP = phone(1440, 170, 760, SA, 40);
+const I0 = 7.5, IF = 7.2, IS = I0 + (TS.sequence + .1 - 1.1 - IF);  // its 440 Hz starts at 1.1 s of its WAV
+S.push({ id: 'simulator', dur: 28, chapter: 'The same on an iOS simulator', capX: 760, capW: 1260,
+  captions: [[.5, 7.2, 'iOS simulator: Mobium hears <b>the app alone</b>, through a tap on its process.'],
+             [7.5, 14.7, 'Listen: the sequence, <b>as the app wrote it</b>.'],
+             [15, 21, '<b>Same commands, same answers.</b> No click: the tap hears only the app.'],
+             [21.3, 27.4, 'No telephony on a simulator: <b>no call</b> to ring.']],
+  holes: [sP],
+  footage: [{ src: SIM, hole: 0, start: I0, from: IF, to: TS.end, speed: 1 }],
+  sounds: [{ src: '../evidence/simulator/sequence.wav', at: IS, gain: -8 }],
+  build(r) {
+    r.append(heading(4, 'The same on an iOS simulator'));
+    r.append(term('io', 110, 290, 1260, 410, 'run.sh · iPhone 17 Pro simulator', 18));
+    r.append(heardCard('ic', 110, 730, 1260, 'What record.sh\'s capture heard · sequence.wav', 7.14,
+      [[1.1, 3.1, '440 Hz', T440], [4.1, 6.1, '880 Hz', T880]]));
+    r.append(bezel(sP)); r.append(label(sP, 'iPhone 17 Pro simulator', 'iOS 26.5 · record.sh'));
+  },
+  draw(t) {
+    set($('#io').parentElement, appear(t, 14.8), 20);
+    typeInto('io', at(D.ios, [15.2, 17.4, 19.6], 90), t);
+    set($('#ic'), appear(t, 7), 16); playhead('ic', t, IS, 7.14);
+  } });
+
+// 5: what Mobium refuses.
+S.push({ id: 'refuses', dur: 28, chapter: 'What Mobium refuses',
+  captions: [[.5, 9.7, 'A real Android phone\'s sound: <b>not captured</b>. Only what <b>interrupts</b> the app.'],
+             [10, 20.2, 'Without the Mac\'s permission on record, a tap hears <b>zeros</b>: silence would <b>pass on nothing</b>.'],
+             [20.5, 27.2, 'So Mobium plays itself a faint tone first, and <b>refuses</b> if it can\'t hear it.']],
+  holes: [],
+  build(r) {
+    r.append(heading(5, 'What Mobium refuses'));
+    r.append(html(`<div class="card" id="r0" style="left:110px;top:290px;width:830px;height:270px;padding:30px 36px;box-sizing:border-box">
+      <div class="kicker" style="color:#ffd27a">An Android phone</div><div style="font-size:40px;font-weight:600;margin-top:16px">Interruptions only</div>
+      <div style="font-size:26px;color:var(--dim);margin-top:16px;line-height:1.4">Its sound can't be captured from outside. Mobium doesn't pretend.</div></div>`));
+    r.append(html(`<div class="card" id="r1" style="left:980px;top:290px;width:830px;height:270px;padding:30px 36px;box-sizing:border-box">
+      <div class="kicker" style="color:var(--bad)">A simulator, permission not on record</div><div style="font-size:40px;font-weight:600;margin-top:16px">Every tap hears zeros</div>
+      <div style="font-size:26px;color:var(--dim);margin-top:16px;line-height:1.4">"Silence", whatever the app played: an expectation of silence would pass on nothing.</div></div>`));
+    r.append(term('sc', 110, 600, 1700, 320, 'Mobium\'s self-check · iOS simulator', 22));
+  },
+  draw(t) {
+    set($('#r0'), appear(t, .6), 20); set($('#r1'), appear(t, 10.1), 20);
+    set($('#sc').parentElement, appear(t, 20.5), 20);
+    typeInto('sc', at(D.selfcheck, [21], 80), t);
+  } });
+
+// 6: the phones.
+const gA = phone(1190, 220, 600, PA, 30), gI = phone(1530, 220, 600, PI, 34);
+const A0 = 1, Q0 = 16;
+S.push({ id: 'phones', dur: 26, chapter: 'On real phones', capX: 625, capW: 1060, capSize: 31,
+  captions: [[.5, 7.6, 'Pixel: the sequence plays <b>aloud</b>. Mobium records only <b>interruptions</b>.'],
+             [8, 13.7, 'An expectation about the sound is <b>refused</b>, not passed on nothing.'],
+             [14, 16.7, '<b>Nothing</b> interrupted it.'],
+             [17, 25.4, 'iPhone: the capture is <b>refused</b>. The app plays on.']],
+  holes: [gA, gI],
+  footage: [{ src: PIX, hole: 0, start: A0, from: 0, to: TX.end, speed: 1 },
+            { src: IPH, hole: 1, start: Q0, from: 0, to: TI.end, speed: 1 }],
+  build(r) {
+    r.append(heading(6, 'On real phones'));
+    r.append(term('px', 110, 290, 1030, 620, 'phone.sh · Pixel 8 Pro', 19));
+    r.append(term('ip', 110, 290, 1030, 620, 'phone.sh · iPhone 15 Plus', 19));
+    r.append(bezel(gA)); r.append(bezel(gI));
+    r.append(chipAt('f1', gA, 'Pixel 8 Pro')); r.append(chipAt('f2', gI, 'iPhone 15 Plus'));
+    r.append(label(gA, 'Interruptions only', 'phone.sh', 'l1')); r.append(label(gI, 'Refused', 'phone.sh', 'l2'));
+  },
+  draw(t) {
+    const px = $('#px').parentElement;
+    px.style.opacity = Math.min(appear(t, .5), clamp((16.8 - t) / .4)); px.style.visibility = t > 17.2 ? 'hidden' : 'visible';
+    typeInto('px', at(D.pixel, [1.2, 2.6, 8.2, 14], 80), t);
+    $('#ip').parentElement.style.opacity = appear(t, 17, .4);
+    typeInto('ip', at(D.iphone, [17.4], 80), t);
+    set($('#f1'), appear(t, .8), 0, 'translateX(-50%)'); set($('#f2'), appear(t, 15.5), 0, 'translateX(-50%)');
+  } });
+
+// 7: run it yourself, and what the runs shown ran on.
+const PROV = ['2026-12-10', 'Mobium 0.2.0rc2 · pip', 'Android 17 emulator', 'iPhone 17 Pro simulator · iOS 26.5', 'Pixel 8 Pro · Android 17', 'iPhone 15 Plus · iOS 27.2.1'];
+S.push({ id: 'run', dur: 26, chapter: 'Run it yourself',
+  captions: [[.5, 11.6, '<code>pip install mobium</code>, <code>mobium boot</code>, then <code>run.sh</code>, <code>record.sh</code> and <code>phone.sh</code>.'],
+             [12, 25.6, 'The runs shown, on <b>four devices</b>.']],
+  holes: [],
+  build(r) {
+    r.append(heading(7, 'Run it yourself'));
+    r.append(term('rn', 110, 290, 1150, 680, '10-can-your-test-hear', 19));
+    r.append(html(`<div class="abs" id="pv" style="left:1310px;top:300px;width:520px">
+      <div class="kicker" style="margin-bottom:22px">The runs shown</div>
+      ${PROV.map((p, i) => `<div id="pv${i}" style="padding:16px 22px;margin-bottom:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:25px">${esc(p)}</div>`).join('')}</div>`));
+  },
+  draw(t) {
+    set($('#rn').parentElement, appear(t, .4), 20);
+    $('#rn').innerHTML = D.run.map((l, i) => t >= 1 + i * .9 ? (l.startsWith('#') || !l.trim() ? esc(l) : esc(l).replace(/(#.*)$/, '<span style="color:var(--dim)">$1</span>').replace(/^/, '<span class="prompt">$</span> ')) : null).filter(l => l !== null).join('\n');
+    PROV.forEach((_, i) => set($('#pv' + i), appear(t, 12.2 + i * 1.3), 12));
+  } });
+
+S.push({ id: 'outro', dur: 14, chapter: null, chrome: false,
+  holes: [{ x: 120, y: 260, w: 520, h: 520, r: 260 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
+    const L = [['A silent player', 'heard as silence', '#ffd27a'], ['A sequence', 'pitch and length, asserted', 'var(--ok)'], ['A call', 'muted, a ringtone over it', '#ffd27a'], ['Real phones', 'interruptions, or a refusal', 'var(--cyan)']];
+    r.append(html(`<div class="abs" style="left:760px;top:170px;width:1060px">
+      <div class="kicker" id="o0">Heard, not asked about</div>
+      <div style="margin-top:30px">${L.map(([a, b, c], i) => `<div id="ol${i}" style="display:flex;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-size:36px"><b style="min-width:340px">${a}</b><span style="color:${c}">${b}</span></div>`).join('')}</div>
+      <div id="o2" style="margin-top:40px;font-size:30px;color:var(--dim)">Test what the user hears. Try it yourself</div>
+      <div id="o3" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) {
+    set($('#ring'), appear(t, .2, .8), 0); set($('#o0'), appear(t, .6), 16);
+    [0, 1, 2, 3].forEach(i => set($('#ol' + i), appear(t, 1.1 + i * .45), 18));
+    set($('#o2'), appear(t, 3.6), 16); set($('#o3'), appear(t, 4.4), 16);
+  } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:120px;top:170px;width:1000px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 10</span></div>
+      <h1 style="font-size:104px;margin-top:40px;line-height:1.04">"Playing."<br>Nobody hears it.<br><span class="grad">Can your test?</span></h1>
+      <div style="margin-top:36px;font-size:38px;color:var(--dim)">Silence, tones and a call, captured and asserted</div></div>`));
+    r.append(html(`<div class="abs" style="left:1170px;top:110px;width:313px;height:696px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(-4deg)"><img src="build/emu-silent.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1520px;top:170px;width:313px;height:696px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 14px #05070d,0 40px 120px rgba(80,90,255,.35);transform:rotate(4deg)"><img src="build/emu-call.png" style="width:100%;display:block"></div>`));
+    r.append(html(`<div class="abs" style="left:1110px;top:880px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid #ffd27a;font-size:34px;font-weight:700;color:#ffd27a;box-shadow:0 20px 60px rgba(0,0,0,.5)">playing: silence</div>`));
+    r.append(html(`<div class="abs" style="left:1480px;top:900px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:34px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">a call over the sound</div>`));
+  },
+  draw() {} });
+
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+  s.sounds = (s.sounds || []).map(x => ({ ...x, at: x.at * k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · Can your test hear?</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>
