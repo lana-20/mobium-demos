@@ -29,7 +29,7 @@ that says it is playing; the sequence heard and asserted, and the wrong
 order failing; a call over the sound; the same on an iOS simulator; what
 Mobium refuses; and a Pixel's interruptions and an iPhone's refusal.
 
-https://github.com/user-attachments/assets/ee3346e1-9a01-476a-aab5-9878265ce893
+https://github.com/user-attachments/assets/e5adb66c-32dd-4232-9912-c5d19a3d5bd3
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo10-video)

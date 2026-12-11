@@ -9,7 +9,9 @@ run it yourself.
 Narrated by Kokoro's `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file. Music plays under the voice, ducked while it speaks and
-while a capture plays.
+while a capture plays. Where chapters 2, 3 and 4 play what a capture
+heard, the music fades out, the capture plays alone, and the music fades
+back in (`alone` in `stage.html`).
 
 Every frame and every tone comes from something that ran:
 
