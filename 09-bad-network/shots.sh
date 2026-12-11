@@ -23,7 +23,7 @@ m launch dev.mobium.mobiumapp >/dev/null
 m scroll-to 'label=Network Demo' >/dev/null 2>&1 || true
 m tap 'label=Network Demo' >/dev/null
 m network --latency 300 --download 1600 --upload 750 >/dev/null
-m fill testid=netUrl "http://10.0.2.2:$PORT/payload.txt?shot" >/dev/null
+m fill testid=netUrl "http://10.0.2.2:$PORT/payload.txt?shot=$(date +%s)" >/dev/null
 m keyboard --hide >/dev/null 2>&1 || true
 m tap testid=netFetch >/dev/null
 m screenshot -o "$EV/waiting.png" >/dev/null

@@ -1,0 +1,4 @@
+"GET /payload.txt?run=1796970494&n=1 HTTP/1.1" 200
+"GET /cached-1796970494.txt HTTP/1.1" 200
+"GET /payload.txt?run=1796970494&n=1 HTTP/1.1" 304
+"GET /payload.txt?run=1796970494&n=3 HTTP/1.1" 200

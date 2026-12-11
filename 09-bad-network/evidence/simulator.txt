@@ -1,0 +1,6 @@
+$ mobium network --latency 300          # an iOS 26.5 simulator, Mobium 0.2.0rc2
+error: iOS has no outside control of the network: simctl has no network command, and Apple's Network Link Conditioner is a system-wide setting that would slow the test runner along with the app. Network conditions are Android's, on an emulator for latency and bandwidth
+next: run the flow on Android
+$ mobium network --offline
+error: iOS has no outside control of the network: simctl has no network command, and Apple's Network Link Conditioner is a system-wide setting that would slow the test runner along with the app. Network conditions are Android's, on an emulator for latency and bandwidth
+next: run the flow on Android

@@ -1,0 +1,21 @@
+0.0	network --reset	online; no shaping
+2.4	fill testid=netUrl https://example.com/?run=1796970160&n=1	typed "https://example.com/?run=1796970160&n=1" into testid=netUrl
+4.4	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+7.0	text testid=netFetchResult	fetch: 200, 577 bytes in 770 ms — <!doctype html><html lang=en><head><meta
+8.2	fill testid=netUrl http://127.0.0.1:18897/page.txt?run=1796970160&n=1	typed "http://127.0.0.1:18897/page.txt?run=1796970160&n=1" into testid=netUrl
+10.1	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+11.8	text testid=netFetchResult	fetch: 200, 7 bytes in 41 ms — mobium
+13.1	network --offline	offline (airplane mode)
+16.4	fill testid=netUrl https://example.com/?run=1796970160&n=2	typed "https://example.com/?run=1796970160&n=2" into testid=netUrl
+17.9	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+20.0	text testid=netFetchResult	fetch: failed — fetch failed: java.net.UnknownHostException: Unable to resolve host "example.com": No address associated with hostname
+21.2	fill testid=netUrl http://127.0.0.1:18897/page.txt?run=1796970160&n=2	typed "http://127.0.0.1:18897/page.txt?run=1796970160&n=2" into testid=netUrl
+23.1	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+24.8	text testid=netFetchResult	fetch: 200, 7 bytes in 48 ms — mobium
+26.1	network --reset	online; no shaping
+35.8	fill testid=netUrl https://example.com/?run=1796970160&n=3	typed "https://example.com/?run=1796970160&n=3" into testid=netUrl
+37.5	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+39.1	text testid=netFetchResult	fetch: 200, 577 bytes in 547 ms — <!doctype html><html lang=en><head><meta
+40.9	fill testid=netUrl http://127.0.0.1:18897/page.txt?run=1796970160&n=3	typed "http://127.0.0.1:18897/page.txt?run=1796970160&n=3" into testid=netUrl
+42.6	tap testid=netFetch	tapped testid=netFetch at (504, 719)
+44.3	text testid=netFetchResult	fetch: 200, 7 bytes in 33 ms — mobium

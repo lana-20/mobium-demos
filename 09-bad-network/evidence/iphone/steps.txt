@@ -1,0 +1,8 @@
+1.6	fill testid=netUrl https://example.com/?run=1796970350&n=1	typed "https://example.com/?run=1796970350&n=1" into testid=netUrl
+4.0	tap testid=netFetch	tapped testid=netFetch at (645, 948)
+7.2	text testid=netFetchResult	fetch: 200, 577 bytes in 537 ms — <!doctype html><html lang=en><head><meta
+9.2	network --offline	error: a real iPhone's network is not read, shaped or turned off from outside: devicectl has no network command, and the phone's own switches — airplane mode, and the Network Link Conditioner under Settings > Developer — are the whole phone's, and driving them is not built. Network conditions are Android's, on an emulator for latency and bandwidth
+9.2	network --latency 300	error: a real iPhone's network is not read, shaped or turned off from outside: devicectl has no network command, and the phone's own switches — airplane mode, and the Network Link Conditioner under Settings > Developer — are the whole phone's, and driving them is not built. Network conditions are Android's, on an emulator for latency and bandwidth
+9.2	fill testid=netUrl https://example.com/?run=1796970350&n=2	typed "https://example.com/?run=1796970350&n=2" into testid=netUrl
+11.8	tap testid=netFetch	tapped testid=netFetch at (645, 948)
+15.1	text testid=netFetchResult	fetch: 200, 577 bytes in 404 ms — <!doctype html><html lang=en><head><meta

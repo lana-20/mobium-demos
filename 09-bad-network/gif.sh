@@ -1,0 +1,23 @@
+#!/bin/sh
+# The page's GIFs, 10 frames a second, each with its own palette.
+#
+#   ./gif.sh            the emulator's take at double speed → evidence/network.gif
+#   ./gif.sh phones     the Pixel at 2.5× and the iPhone side by side → evidence/phones.gif
+set -e
+command -v ffmpeg >/dev/null 2>&1 || { echo "$0: needs ffmpeg on PATH" >&2; exit 2; }
+EV="$(cd "$(dirname "$0")" && pwd)/evidence"
+PAL="split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"
+if [ "${1:-}" = phones ]; then
+  # The Pixel's take ends on the app's list, a change that only makes
+  # Android write the frame before it, so it is cut at that last frame. The
+  # shorter take holds its last frame until the longer one ends.
+  END=$(ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -of csv=p=0 "$EV/android-phone/airplane.mp4" | tail -1)
+  ffmpeg -v error -y -i "$EV/android-phone/airplane.mp4" -i "$EV/iphone/network.mp4" -filter_complex \
+    "[0]trim=end=$END,setpts=PTS/2.5,fps=10,scale=-2:520:flags=lanczos,tpad=stop_mode=clone:stop_duration=30[a];[1]fps=10,scale=-2:520:flags=lanczos,tpad=stop_mode=clone:stop_duration=30[b];[a][b]hstack=inputs=2:shortest=0,trim=duration=20,$PAL" \
+    "$EV/phones.gif"
+  OUT="$EV/phones.gif"
+else
+  ffmpeg -v error -y -i "$EV/android/network.mp4" -vf "setpts=PTS/2,fps=10,scale=320:-1:flags=lanczos,$PAL" "$EV/network.gif"
+  OUT="$EV/network.gif"
+fi
+ls -l "$OUT" | awk '{print $5}'
