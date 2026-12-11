@@ -64,6 +64,27 @@ def stamp(t):
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 
 
+def seconds(path):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                path], capture_output=True, text=True, check=True).stdout)
+
+
+def silences(spans, lead=0.2, tail=0.0, ramp=1.2, bridge=3.0):
+    """A volume expression that is 0 over each span, widened by lead and
+    tail, fading out over ramp before it and back in over ramp after, and 1
+    elsewhere. Spans closer than bridge
+    merge, so the music does not surface for a moment between them."""
+    merged = []
+    for a, b in sorted((a - lead, b + tail) for a, b in spans):
+        if merged and a - merged[-1][1] < bridge:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    for a, b in merged:
+        print(f"music silent {a:.1f}-{b:.1f} s")
+    return "*".join(f"clip(max(({a:.3f}-t)/{ramp},(t-{b:.3f})/{ramp}),0,1)" for a, b in merged) or "1"
+
+
 def main():
     scenes = [s for s in json.load(open(os.path.join(B, "scenes.json"))) if s["id"] != "thumb"]
     only = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -82,7 +103,7 @@ def main():
 
     # The narration: each cue at its place in its scene, stretched with it.
     voice = json.load(open(os.path.join(B, "voice.json")))["scenes"]
-    srt, chapters, cues, at, n = [], [], [], 0.0, 0
+    srt, chapters, cues, quiet, at, n = [], [], [], [], 0.0, 0
     for s in scenes:
         v = voice.get(s["id"], {"stretch": 1, "lead": 0, "cues": []})
         for c in v["cues"]:
@@ -95,6 +116,9 @@ def main():
         # it too.
         for snd in s.get("sounds", []):
             cues.append((at + snd["at"], snd["src"], snd.get("gain", 0)))
+            # A capture marked alone plays with the music faded out.
+            if snd.get("alone"):
+                quiet.append((at + snd["at"], at + snd["at"] + seconds(os.path.join(HERE, snd["src"]))))
         if s["chapter"]:
             chapters.append((at, s["chapter"]))
         at += s["dur"]
@@ -111,7 +135,7 @@ def main():
         inputs += ["-i", music]
         graph.append(voice_mix + ",asplit[voice][key]")
         graph.append(f"[{len(cues)}:a]aresample=48000,volume=-15dB,afade=t=in:d=1.5,"
-                     f"afade=t=out:st={at - 4}:d=4[bed]")
+                     f"afade=t=out:st={at - 4}:d=4,volume='{silences(quiet)}':eval=frame[bed]")
         graph.append("[bed][key]sidechaincompress=threshold=0.015:ratio=8:attack=80:release=900:makeup=1[ducked]")
         graph.append("[voice][ducked]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[v]")
     else:

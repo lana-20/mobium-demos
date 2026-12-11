@@ -221,7 +221,7 @@ S.push({ id: 'heard', dur: 42, chapter: 'Heard, then asserted', capX: 760, capW:
              [33, 41.4, 'The wrong order <b>fails</b>, says what it heard, and <b>keeps the WAV</b>.']],
   holes: [eP],
   footage: [{ src: EMU, hole: 0, start: H0, from: HF, to: 14.3, speed: 1 }],
-  sounds: [{ src: '../evidence/android/sequence.wav', at: HS, gain: 16 }],
+  sounds: [{ src: '../evidence/android/sequence.wav', at: HS, gain: 16, alone: true }],  // alone: no music under it
   build(r) {
     r.append(heading(2, 'Heard, then asserted'));
     r.append(term('hd', 110, 290, 1260, 410, 'run.sh · Android emulator', 18));
@@ -244,7 +244,7 @@ S.push({ id: 'call', dur: 34, chapter: 'A call over the sound', capX: 760, capW:
              [23, 33.4, 'The cause: <b>muted for a call</b>, a ringtone over it.']],
   holes: [eP],
   footage: [{ src: EMU, hole: 0, start: K0, from: KF, to: 22.4, speed: 1 }],
-  sounds: [{ src: '../evidence/android/call.wav', at: KS, gain: 8 }],
+  sounds: [{ src: '../evidence/android/call.wav', at: KS, gain: 8, alone: true }],
   build(r) {
     r.append(heading(3, 'A call over the sound'));
     r.append(term('cl', 110, 290, 1260, 410, 'run.sh · Android emulator', 18));
@@ -268,7 +268,7 @@ S.push({ id: 'simulator', dur: 28, chapter: 'The same on an iOS simulator', capX
              [21.3, 27.4, 'No telephony on a simulator: <b>no call</b> to ring.']],
   holes: [sP],
   footage: [{ src: SIM, hole: 0, start: I0, from: IF, to: TS.end, speed: 1 }],
-  sounds: [{ src: '../evidence/simulator/sequence.wav', at: IS, gain: -8 }],
+  sounds: [{ src: '../evidence/simulator/sequence.wav', at: IS, gain: -8, alone: true }],
   build(r) {
     r.append(heading(4, 'The same on an iOS simulator'));
     r.append(term('io', 110, 290, 1260, 410, 'run.sh · iPhone 17 Pro simulator', 18));
