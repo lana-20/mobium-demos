@@ -20,6 +20,21 @@ online; no shaping
 
 `--offline` turns airplane mode on, and waits until the network has gone.
 
+## Watch the tutorial
+
+Four minutes, narrated: the same fetch on a slow 3G; how Mobium shapes an
+emulator's network and puts it back; what a bad network costs; the checks
+only a bad network can make; the cache and `adb reverse`; what Mobium
+refuses; and airplane mode on a Pixel, and an iPhone's refusal.
+
+https://github.com/user-attachments/assets/ef592a4e-5e17-4d3c-aee1-e9c4c6679352
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo9-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## What a bad network costs
 
 [`run.sh`](run.sh) serves a 200 KB text file from this Mac and has
