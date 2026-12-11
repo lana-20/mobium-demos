@@ -14,10 +14,12 @@
 # Android comes 11 s after the last. Five strangers in a row lock the
 # device, and its PIN, 1111, unlocks it.
 #
-# The emulator's fingerprint driver never resets its count of failures, so
-# one run would start where the last stopped. On Android this restarts the
-# driver first and unlocks once with the PIN, which together clear it; that
-# needs su, which a Google APIs emulator image has.
+# The emulator keeps two counts of failures, so one run would start where
+# the last stopped. Its fingerprint driver's count lengthens each cooldown
+# until the driver restarts. Android's count of failures in a row locks the
+# device on the fifth, until a sign-in or the PIN. On Android this restarts
+# the driver first, then unlocks once with the PIN; the restart needs su,
+# which a Google APIs emulator image has.
 set -e
 DEV="$1"
 case "$DEV" in
@@ -61,7 +63,8 @@ echo "# Enrolled, and the app sees it" >> "$OUT"
 show biometric
 [ -n "$enrolled_here" ] && show biometric enroll
 if [ "$KIND" = android ]; then
-  # A fresh sensor: restart the driver, then unlock once with the PIN.
+  # A fresh sensor: restart the driver, which clears its count, then unlock
+  # once with the PIN, which clears Android's.
   command -v adb >/dev/null 2>&1 || { echo "$0: needs adb on PATH" >&2; exit 2; }
   A="adb -s $DEV shell su 0"
   pid=$($A pidof android.hardware.biometrics.fingerprint-service.ranchu) || { echo "$0: the emulator has no su; use a Google APIs image" >&2; exit 2; }

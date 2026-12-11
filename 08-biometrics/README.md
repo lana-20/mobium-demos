@@ -130,11 +130,13 @@ know how.
   outcome: #3: success
   ```
 
-The emulator's fingerprint driver keeps its count of failures until it
-restarts, so a second run would start where the first stopped, near its
-lockout. `run.sh` restarts the driver first and unlocks once with the PIN,
-which together give it a fresh sensor. That needs `su`, which a Google APIs
-emulator image has; on a Google Play image, `run.sh` stops and says so.
+The emulator keeps two counts of failures, so a second run would start
+where the first stopped. Its fingerprint driver counts failed touches and
+lengthens the cooldown after each, until it restarts. Android counts
+failures in a row and locks the device on the fifth, until a sign-in or the
+PIN. `run.sh` restarts the driver first, then unlocks once with the PIN,
+which clears both. The restart needs `su`, which a Google APIs emulator
+image has; on a Google Play image, `run.sh` stops and says so.
 
 A test of the second path should read Mobium's answer for each touch
 instead of counting, since how many strangers lock the sensor out depends
