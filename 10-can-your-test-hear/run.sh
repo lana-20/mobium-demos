@@ -30,6 +30,7 @@ show() {
 }
 trap 'm audio stop -o "$EV/leftover.wav" >/dev/null 2>&1 || true; rm -f "$EV/leftover.wav"; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 : > "$OUT"
+m lock unlock >/dev/null 2>&1 || true
 m terminate dev.mobium.mobiumapp >/dev/null 2>&1 || true
 m launch dev.mobium.mobiumapp >/dev/null
 m scroll-to 'label=Audio Demo' >/dev/null 2>&1 || true

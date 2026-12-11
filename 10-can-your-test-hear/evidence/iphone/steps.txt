@@ -1,0 +1,3 @@
+1.5	audio start	error: an iPhone's audio is not captured yet — nothing outside the phone hears what it plays but its USB audio route, which silences the phone while it runs. Capture on an iOS simulator or an Android emulator
+1.6	tap testid=audioSequence	tapped testid=audioSequence at (645, 1059)
+7.7	text testid=audioState	finished: 440 Hz 2 s, silence 1 s, 880 Hz 2 s

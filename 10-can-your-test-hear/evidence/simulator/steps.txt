@@ -1,0 +1,7 @@
+1.54	2.41	audio start	capturing audio — stop it with action "stop" and a path
+2.43	2.95	tap testid=audioSilent	tapped testid=audioSilent at (603, 1413)
+2.97	3.07	text testid=audioState	playing: silence for 2 s
+5.95	5.99	audio stop -o silent.wav --expect silence	saved silent.wav: 4.376s of audio, silence throughout — nothing reached -70 dBFS
+7.04	7.84	audio start	capturing audio — stop it with action "stop" and a path
+7.86	8.40	tap testid=audioSequence	tapped testid=audioSequence at (603, 1069)
+14.22	14.28	audio stop -o sequence.wav --expect 440:1.8-2.3,880:1.8-2.3	saved sequence.wav: 7.139s of audio: 0.0–1.1s silence, 1.1–3.1s 440 Hz (-15 dBFS), 3.1–3.2s sound, no one pitch (-49 dBFS), 3.2–4.1s silence, 4.1–6.1s 880 Hz (-15 dBFS), 6.1–6.2s sound, no one pitch (-49 dBFS), 6.2–7.1s silence

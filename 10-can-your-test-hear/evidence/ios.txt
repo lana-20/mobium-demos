@@ -8,7 +8,7 @@ capturing audio — stop it with action "stop" and a path
 $ mobium tap testid=audioSilent
 tapped testid=audioSilent at (603, 1413)
 $ mobium audio stop -o ios-silent.wav --expect silence
-saved ios-silent.wav: 4.258s of audio, silence throughout — nothing reached -70 dBFS
+saved ios-silent.wav: 4.259s of audio, silence throughout — nothing reached -70 dBFS
 
 # 440 Hz, a second of silence, 880 Hz
 $ mobium audio start
@@ -16,7 +16,7 @@ capturing audio — stop it with action "stop" and a path
 $ mobium tap testid=audioSequence
 tapped testid=audioSequence at (603, 1069)
 $ mobium audio stop -o ios-sequence.wav --expect 440:1.8-2.3,880:1.8-2.3
-saved ios-sequence.wav: 7.265s of audio: 0.0–1.0s silence, 1.0–3.1s 440 Hz (-15 dBFS), 3.1–4.0s silence, 4.0–6.1s 880 Hz (-15 dBFS), 6.1–7.3s silence
+saved ios-sequence.wav: 7.269s of audio: 0.0–1.0s silence, 1.0–3.1s 440 Hz (-15 dBFS), 3.1–4.0s silence, 4.0–6.1s 880 Hz (-15 dBFS), 6.1–7.3s silence
 
 # The wrong order fails, and says what was heard
 $ mobium audio start

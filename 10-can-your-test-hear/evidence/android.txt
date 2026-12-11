@@ -8,7 +8,7 @@ capturing audio — stop it with action "stop" and a path
 $ mobium tap testid=audioSilent
 tapped testid=audioSilent at (540, 1258)
 $ mobium audio stop -o android-silent.wav --expect silence
-saved android-silent.wav: 3.272s of audio: 0.0–0.3s silence, 0.3–0.4s sound, no one pitch (-47 dBFS), 0.4–3.3s silence — at media volume 5 of 15
+saved android-silent.wav: 3.263s of audio: 0.0–0.3s silence, 0.3–0.4s sound, no one pitch (-47 dBFS), 0.4–3.3s silence — at media volume 5 of 15
 
 # 440 Hz, a second of silence, 880 Hz
 $ mobium audio start
@@ -16,7 +16,7 @@ capturing audio — stop it with action "stop" and a path
 $ mobium tap testid=audioSequence
 tapped testid=audioSequence at (540, 944)
 $ mobium audio stop -o android-sequence.wav --expect 440:1.8-2.3,880:1.8-2.3
-saved android-sequence.wav: 6.255s of audio: 0.0–0.3s silence, 0.3–2.4s 440 Hz (-42 dBFS), 2.4–3.3s silence, 3.3–5.4s 880 Hz (-42 dBFS), 5.4–6.3s silence — at media volume 5 of 15
+saved android-sequence.wav: 6.266s of audio: 0.0–0.3s silence, 0.3–2.4s 440 Hz (-42 dBFS), 2.4–3.3s silence, 3.3–5.4s 880 Hz (-42 dBFS), 5.4–6.3s silence — at media volume 5 of 15
 
 # The wrong order fails, and says what was heard
 $ mobium audio start
@@ -36,4 +36,4 @@ ringing a call from 5551234
 $ mobium call hang
 ended a call from 5551234
 $ mobium audio stop -o android-call.wav
-saved android-call.wav: 7.422s of audio: 0.0–0.3s silence, 0.3–1.7s 440 Hz (-42 dBFS), 1.7–1.9s silence, 1.9–2.0s 1046 Hz (-25 dBFS), 2.0–2.1s sound, no one pitch (-23 dBFS), 2.1–2.6s 1240 Hz (-24 dBFS), 2.6–2.7s sound, no one pitch (-22 dBFS), 2.7–3.5s 1051 Hz (-29 dBFS), 3.5–3.8s silence, 3.8–5.4s 880 Hz (-42 dBFS), 5.4–7.4s silence — at media volume 5 of 15; interrupted: muted for a call 1.6–3.7s, a ringtone played 1.7–3.5s
+saved android-call.wav: 7.41s of audio: 0.0–0.3s silence, 0.3–1.7s 440 Hz (-42 dBFS), 1.7–1.9s silence, 1.9–2.0s 1046 Hz (-25 dBFS), 2.0–2.1s sound, no one pitch (-23 dBFS), 2.1–2.7s 1241 Hz (-24 dBFS), 2.7–3.5s 1051 Hz (-29 dBFS), 3.5–3.8s silence, 3.8–5.4s 880 Hz (-42 dBFS), 5.4–7.4s silence — at media volume 5 of 15; interrupted: muted for a call 1.6–3.7s, a ringtone played 1.7–3.4s

@@ -1,0 +1,12 @@
+1.55	2.43	audio start	capturing audio — stop it with action "stop" and a path
+2.45	2.70	tap testid=audioSilent	tapped testid=audioSilent at (540, 1258)
+2.72	3.32	text testid=audioState	playing: silence for 2 s (media)
+6.18	6.27	audio stop -o silent.wav --expect silence	saved silent.wav: 4.55s of audio: 0.0–1.0s silence, 1.0–1.1s sound, no one pitch (-47 dBFS), 1.1–4.5s silence — at media volume 5 of 15
+7.31	7.43	audio start	capturing audio — stop it with action "stop" and a path
+7.45	7.69	tap testid=audioSequence	tapped testid=audioSequence at (540, 944)
+14.19	14.30	audio stop -o sequence.wav --expect 440:1.8-2.3,880:1.8-2.3	saved sequence.wav: 6.798s of audio: 0.0–0.3s silence, 0.3–0.4s sound, no one pitch (-47 dBFS), 0.4–2.4s 440 Hz (-42 dBFS), 2.4–3.4s silence, 3.4–5.4s 880 Hz (-42 dBFS), 5.4–6.8s silence — at media volume 5 of 15
+15.35	15.45	audio start --app dev.mobium.mobiumapp	capturing audio — stop it with action "stop" and a path
+15.47	15.72	tap testid=audioSequence	tapped testid=audioSequence at (540, 944)
+16.77	16.85	call	ringing a call from 5551234
+18.90	18.98	call hang	ended a call from 5551234
+22.39	22.50	audio stop -o call.wav	saved call.wav: 6.975s of audio: 0.0–0.3s silence, 0.3–0.4s sound, no one pitch (-47 dBFS), 0.4–1.8s 440 Hz (-42 dBFS), 1.8–2.0s silence, 2.0–2.1s 1046 Hz (-25 dBFS), 2.1–2.5s 1241 Hz (-24 dBFS), 2.5–2.6s sound, no one pitch (-25 dBFS), 2.6–3.7s 1047 Hz (-27 dBFS), 3.7–4.0s silence, 4.0–5.4s 880 Hz (-42 dBFS), 5.4–7.0s silence — at media volume 5 of 15; interrupted: muted for a call 1.7–3.9s, a ringtone played 1.9–3.6s

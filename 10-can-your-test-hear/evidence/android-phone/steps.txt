@@ -1,0 +1,5 @@
+1.5	audio start	recording what interrupts the app's audio — a phone's sound is not captured; stop it with action "stop"
+2.2	tap testid=audioSequence	tapped testid=audioSequence at (504, 809)
+9.1	text testid=audioState	finished: 440 Hz 2 s, silence 1 s, 880 Hz 2 s (media)
+9.3	audio stop --expect 440:1.8-2.3,880:1.8-2.3	error: a phone's sound is not captured, so there is nothing to hold expect against — only what interrupted the app, in the result's interruptions. Assert what was heard on an emulator
+9.4	audio stop	dev.mobium.mobiumapp's audio over 7.434s — its sound is not captured on a phone; nothing interrupted it
