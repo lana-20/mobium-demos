@@ -8,37 +8,45 @@ hardware: yes (fingerprint)
 $ mobium text testid=bioEnrolled
 enrolled: yes
 
+# Nothing is asking yet
+$ mobium biometric nomatch
+error: touched the sensor and nothing was asking for a fingerprint — no prompt and no lock screen counted the touch; open the app's fingerprint prompt first, and present the finger while it is up
+next: start the app's biometric sign-in, then app_biometric again
+
 # A stranger, then the right one
 $ mobium tap testid=bioSignIn
-tapped testid=bioSignIn at (540, 1097)
+tapped testid=bioSignIn at (540, 1235)
 $ mobium biometric nomatch
 presented a fingerprint: not recognized
-$ mobium biometric match
-presented a fingerprint: locked out; failed touches carry over from earlier prompts, and the sensor was at its limit
-$ mobium text testid=bioOutcome
-outcome: #1: failed (user_cancel) — Fingerprint operation canceled by user
-
-# Strangers until it gives up, then the way back
-$ mobium tap testid=bioSignIn
-tapped testid=bioSignIn at (540, 1097)
-$ mobium biometric nomatch
-presented a fingerprint: not recognized
-$ mobium biometric nomatch
-presented a fingerprint: locked out
-$ mobium biometric nomatch
-error: touched the sensor and nothing was asking for a fingerprint — no prompt and no lock screen counted the touch; open the app's fingerprint prompt first, and present the finger while it is up
-next: start the app's biometric sign-in, then app_biometric again
-$ mobium biometric nomatch
-error: touched the sensor and nothing was asking for a fingerprint — no prompt and no lock screen counted the touch; open the app's fingerprint prompt first, and present the finger while it is up
-next: start the app's biometric sign-in, then app_biometric again
-$ mobium biometric nomatch
-error: touched the sensor and nothing was asking for a fingerprint — no prompt and no lock screen counted the touch; open the app's fingerprint prompt first, and present the finger while it is up
-next: start the app's biometric sign-in, then app_biometric again
-$ mobium tap label=Enter
-tapped label=Enter at (782, 2058)
 $ mobium biometric match
 presented a fingerprint: accepted
 $ mobium text testid=bioOutcome
-outcome: #2: success
+outcome: #1: success
+
+# Strangers until it gives up, then the way back
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (540, 1235)
+$ mobium biometric nomatch
+presented a fingerprint: not recognized
+$ mobium biometric nomatch
+presented a fingerprint: not recognized
+$ mobium biometric nomatch
+presented a fingerprint: not recognized
+$ mobium biometric nomatch
+presented a fingerprint: not recognized
+$ mobium biometric nomatch
+presented a fingerprint: not recognized
+$ mobium lock
+locked
+$ mobium lock
+unlocked
+$ mobium text testid=bioOutcome
+outcome: #2: failed (user_cancel) — Fingerprint operation canceled by user
+$ mobium tap testid=bioSignIn
+tapped testid=bioSignIn at (540, 1235)
+$ mobium biometric match
+presented a fingerprint: accepted
+$ mobium text testid=bioOutcome
+outcome: #3: success
 $ mobium text testid=bioAttempts
-attempts: 2
+attempts: 3

@@ -1,0 +1,131 @@
+1
+00:00:01,800 --> 00:00:04,650
+A stranger's face. Not recognized.
+
+2
+00:00:05,400 --> 00:00:08,175
+Then the right one, and the app signs in.
+
+3
+00:00:08,900 --> 00:00:10,775
+No face was used.
+
+4
+00:00:12,000 --> 00:00:16,875
+This is Mobium. Face ID and fingerprint, without a face or a finger.
+
+5
+00:00:19,500 --> 00:00:24,300
+Biometric sign-in has two paths that matter. The right face signs in.
+
+6
+00:00:25,000 --> 00:00:29,700
+A stranger is refused, and after enough strangers, the system gives up.
+
+7
+00:00:31,500 --> 00:00:38,975
+That second path is where apps break: a sign-in that never ends, an error shown as success, or no way back in.
+
+8
+00:00:39,700 --> 00:00:42,075
+Most tests take only the first.
+
+9
+00:00:43,500 --> 00:00:51,225
+On the iOS simulator, Mobium enrolls a face, and presents a stranger to the prompt that is up. Not recognized.
+
+10
+00:00:52,500 --> 00:00:56,375
+Then the right face. Accepted. And the app says: success.
+
+11
+00:00:59,500 --> 00:01:04,375
+Whether the app signed in is the app's to say, so the test reads it from the app.
+
+12
+00:01:06,500 --> 00:01:16,375
+On the Android emulator, the same with a fingerprint. Android enrolls none without a screen lock, so Mobium sets a PIN, and un-enroll removes both.
+
+13
+00:01:18,500 --> 00:01:23,125
+On Android, the right finger comes eleven seconds after the stranger.
+
+14
+00:01:23,800 --> 00:01:30,850
+After a failure, the sensor cools down: half a second, three seconds from the third failure, ten from the fifth.
+
+15
+00:01:31,600 --> 00:01:39,525
+A finger inside the cooldown locks the sensor out, and the prompt goes over to the PIN, where no finger counts. Mobium says so.
+
+16
+00:01:41,500 --> 00:01:44,275
+From Python, the wait is one line.
+
+17
+00:01:48,500 --> 00:01:50,975
+Each platform gives up differently.
+
+18
+00:01:51,700 --> 00:02:02,400
+iOS shows Not Recognized after one stranger, and on a simulator, looks at no further face. Mobium says so, rather than report a second not recognized.
+
+19
+00:02:03,100 --> 00:02:10,475
+Android said not recognized to five strangers, then locked the whole device. The sign-in ended as a cancel.
+
+20
+00:02:11,500 --> 00:02:16,725
+The way back is the PIN, at the lock screen. After it, the right finger signs in.
+
+21
+00:02:18,000 --> 00:02:25,975
+The emulator's driver keeps its count of failures, so run dot S H restarts it first, and unlocks once with the PIN.
+
+22
+00:02:26,700 --> 00:02:30,575
+Read Mobium's answer for each touch, instead of counting.
+
+23
+00:02:32,500 --> 00:02:43,025
+With no prompt up, Mobium presents nothing. A touch that nothing counted is not a failed sign-in. Reported as one, a test of the lockout would pass on nothing.
+
+24
+00:02:45,000 --> 00:02:50,125
+A real phone's sensor is refused too. Its face and finger are its owner's.
+
+25
+00:02:52,000 --> 00:02:57,575
+And Android draws its prompt as a secure window: a recording of it comes out black.
+
+26
+00:02:59,500 --> 00:03:10,800
+On a real phone, a test build of the app can be answered. Built with the gray box flag, and launched with gray box, it asks the test instead of the sensor, and draws no prompt.
+
+27
+00:03:11,500 --> 00:03:15,400
+The iPhone: a stranger, then the right face. Success.
+
+28
+00:03:19,000 --> 00:03:22,500
+Three strangers in one sign-in, and it is locked out.
+
+29
+00:03:25,500 --> 00:03:28,600
+A Pixel answered the same, with a fingerprint.
+
+30
+00:03:30,000 --> 00:03:40,300
+Every answer says it went to the app. The phone's own face or finger is never used, and only the prompt is replaced: the app's handling is the code that ships.
+
+31
+00:03:42,500 --> 00:03:53,225
+Run it yourself. Pip install Mobium, then run dot S H on an emulator or a simulator, and gray box dot S H on a phone, with the app's test build.
+
+32
+00:03:54,000 --> 00:04:06,900
+The runs shown used Mobium zero point two, release candidate two, on an Android seventeen emulator, an iPhone seventeen Pro simulator, a Pixel eight Pro and an iPhone fifteen Plus.
+
+33
+00:04:08,000 --> 00:04:15,125
+Both paths, on both platforms, and on real phones. Test the stranger, not just the owner. Try it yourself.
