@@ -25,6 +25,23 @@ $ mobium text testid=tableOutcome
 More: Item 2
 ```
 
+## Watch the tutorial
+
+Four minutes, narrated: a tap that reached the wrong row without an
+error; what a locator is, and the usual advice; the same list on the web,
+where Selenium takes the first match and Playwright and Vibium refuse; the
+phones, where Appium and Mobilewright take the first match; how Mobium
+refuses and names the row; a covered target; two traps; and the same check
+from Python on four devices.
+
+https://github.com/user-attachments/assets/00f746ac-1678-4d96-a626-00b2ebb593c9
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo11-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## The usual advice
 
 The usual advice comes from Appium, and two posts cover it:
