@@ -1,0 +1,4 @@
+$ python3 verdict.py --claim "Count: 11" --screen final-screen.txt
+agent says:  count 11
+window says: Signed in as mobium, count 12
+FAIL: the agent said 11, the window says 12

@@ -1,0 +1,82 @@
+
+# read the window through Accessibility
+$ mobium --device macos map
+@e1 Username (input, focused)
+@e2 password (password)
+@e3 Sign In (button)
+@e4 Show Sheet (button)
+@e5 Increment (button)
+@e6 ScrollArea (list)
+@e7 Row 1 (button)
+@e8 Row 2 (button)
+@e9 Row 3 (button)
+@e10 Row 4 (button)
+@e11 Row 5 (button)
+@e12 Row 6 (button)
+@e13 Row 7 (button)
+@e14 Row 8 (button)
+@e15 Close (button)
+@e16 Full Screen (button)
+@e17 Minimize (button)
+@e18 Apple (button)
+@e19 MobiumDesk (button)
+@e20 File (button)
+@e21 Edit (button)
+@e22 View (button)
+@e23 Probe (button)
+@e24 Window (button)
+@e25 Help (button)
+
+# type, and sign in
+$ mobium --device macos fill testid=username mobium
+typed "mobium" into testid=username
+$ mobium --device macos fill testid=password hunter2
+typed 7 characters into testid=password, a password field — not echoed
+$ mobium --device macos tap 'label=Sign In,role=button'
+tapped label=Sign In,role=button at (221, 542)
+$ mobium --device macos wait 'text=Signed in as mobium'
+text=Signed in as mobium is visible after 207ms — (no ref) Signed in as mobium [156,586][408,618]
+
+# click, then right-click
+$ mobium --device macos tap testid=increment
+tapped testid=increment at (241, 730)
+# the app says Count: 1
+$ mobium --device macos tap testid=increment --button right
+right-clicked testid=increment at (241, 730)
+$ mobium --device macos tap 'label=Add Ten'
+tapped label=Add Ten at (326, 752)
+# the app says Count: 11
+
+# the menu bar, then its shortcut
+$ mobium --device macos tap label=Probe
+tapped label=Probe at (626, 30)
+$ mobium --device macos tap testid=increment
+error: testid=increment failed check receivesEvents: the "Probe" menu is open, and a click outside it only closes it — choose one of its items, or close it first
+next: app_tap one of the menu's items from app_map, or app_press keys escape to close it, or app_tap label="Probe"
+$ mobium --device macos tap 'label=Reset Counter'
+tapped label=Reset Counter at (740, 96)
+# the app says Count: 0
+$ mobium --device macos tap testid=increment
+tapped testid=increment at (241, 730)
+# the app says Count: 1
+$ mobium --device macos press cmd+shift+r
+pressed cmd+shift+r
+# the app says Count: 0
+
+# a click behind a sheet is refused
+$ mobium --device macos tap testid=show-sheet
+tapped testid=show-sheet at (252, 662)
+$ mobium --device macos tap testid=increment
+error: testid=increment failed check receivesEvents: a dialog is over the app — "A sheet" — and it is underneath — answer the dialog first
+next: app_alert lists the dialog's buttons; press one with app_alert button, by its caption or its position from 1 (accept or dismiss answer a dialog of one or two buttons), or tap one from app_map
+$ mobium --device macos alert --button Dismiss
+pressed "Dismiss" on the dialog "A sheet"
+# the app says Count: 0
+
+# scroll to a row out of view
+$ mobium --device macos scroll-to 'text=Row 35'
+text=Row 35 is on screen after 7 scrolls down — @e13 Row 35 (button)
+$ mobium --device macos screenshot -o window.png
+saved window.png (92639 bytes)
+
+PASS

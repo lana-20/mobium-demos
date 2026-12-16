@@ -1,0 +1,3 @@
+agent says:  count 12
+window says: Signed in as mobium, count 12
+PASS: the agent's claim is what the window shows

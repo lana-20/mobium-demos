@@ -1,0 +1,3 @@
+$ mobium --device macos map
+error: this Mac is not a virtual machine, and the macOS driver moves its real pointer and keyboard
+next: run mobium inside a macOS virtual machine, or set MOBIUM_DESKTOP_HOST=1 to drive this Mac
