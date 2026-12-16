@@ -10,7 +10,7 @@ make() {  # take, out without extension, speed
   [ -f "$1" ] || return 0
   if [ "$K" = vm ]; then crop=crop=iw:iw*0.62:0:0
   else crop=$(ffmpeg -hide_banner -i "$1" -vf "fps=4,lutyuv=y='if(gt(val,60),255,0)',cropdetect=limit=24:round=2:reset=0" -an -f null - 2>&1 | grep -o 'crop=[0-9:]*' | tail -1); fi
-  ffmpeg -v error -y -i "$1" -vf "$crop,scale=960:-2:flags=lanczos,fps=15" -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart "$2.mp4"
+  ffmpeg -v error -y -i "$1" -vf "$crop,scale=1600:-2:flags=lanczos,fps=30" -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart "$2.mp4"
   ffmpeg -v error -y -i "$2.mp4" -vf "tpad=stop_mode=clone:stop_duration=2,setpts=PTS/$3,fps=8,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none" "$2.gif"
   echo "$2: $crop"
 }
