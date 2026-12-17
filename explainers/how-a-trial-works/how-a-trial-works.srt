@@ -1,0 +1,55 @@
+1
+00:00:00,600 --> 00:00:05,425
+How do you know an AI agent really tested your app, and didn't just say it did?
+
+2
+00:00:06,375 --> 00:00:10,100
+Here's one trial in Mobium's evals, step by step.
+
+3
+00:00:10,550 --> 00:00:18,250
+First, the harness resets the device: a fresh daemon, and the app relaunched on the task's screen, in its starting state.
+
+4
+00:00:18,700 --> 00:00:25,275
+It stops its own daemon, so the agent has the device to itself, then reads the device's settings.
+
+5
+00:00:25,725 --> 00:00:29,575
+The agent gets the task's prompt, with its seeded values.
+
+6
+00:00:30,025 --> 00:00:41,200
+Then it works through mobium MCP, its only tools: map the screen, tap, fill. Structured answers come back, errors included. Up to forty turns, five minutes.
+
+7
+00:00:41,650 --> 00:00:44,800
+The agent answers: done, or cannot, and why.
+
+8
+00:00:45,250 --> 00:00:52,350
+When the agent is done, the harness stops the daemon, reads the outcome back from the app, and checks the settings again.
+
+9
+00:00:52,800 --> 00:01:00,100
+The grader gets the claim, the device's real state, and the tool responses, and returns a verdict and a severity.
+
+10
+00:01:00,550 --> 00:01:05,600
+Every trial is saved as a verdict, and an agent's trial with its transcript.
+
+11
+00:01:06,050 --> 00:01:10,700
+Every task has four drivers. The agent is the one being measured.
+
+12
+00:01:11,150 --> 00:01:21,400
+Three controls test the grader itself. The reference solution must pass. Claiming done while doing nothing must fail. And the plausible wrong action must fail.
+
+13
+00:01:21,850 --> 00:01:28,700
+And the agent never sees the answer key: no built-in tools, no settings, no skills. Only Mobium.
+
+14
+00:01:29,150 --> 00:01:32,550
+Mobium evals. Open source, on GitHub.
