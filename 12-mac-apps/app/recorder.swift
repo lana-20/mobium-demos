@@ -1,7 +1,7 @@
-// Films the run. On a Mac that is not a virtual machine it films one app's
-// windows and nothing else: no other window, no menu bar, no notification can
-// be in the video, and so neither is a menu pulled down from the menu bar. In
-// a virtual machine it films the whole screen.
+// Films the run: the screen's top left corner, with the app and its menus. A
+// plain window covers the rest of the screen first, under the app, so no other
+// app's window and no desktop can be in the video. The menu bar's right end,
+// with the clock and other apps' icons, is outside the corner.
 //
 //   recorder <bundle-id> <out.mov>     # stops on SIGINT or SIGTERM
 import AppKit
@@ -22,20 +22,18 @@ struct Recorder {
         guard CGPreflightScreenCaptureAccess() else {
             FileHandle.standardError.write(Data("recorder: no Screen Recording permission\n".utf8)); exit(2)
         }
-        let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+        await backdrop()
+        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
         guard let app = content.applications.first(where: { $0.bundleIdentifier == args[1] }),
               let display = content.displays.first else {
             FileHandle.standardError.write(Data("recorder: \(args[1]) is not running\n".utf8)); exit(2)
         }
-        var vm: Int32 = 0
-        var size = MemoryLayout<Int32>.size
-        let inVM = sysctlbyname("kern.hv_vmm_present", &vm, &size, nil, 0) == 0 && vm == 1
-        let filter = inVM
-            ? SCContentFilter(display: display, excludingWindows: [])
-            : SCContentFilter(display: display, including: [app], exceptingWindows: [])
+        try place(app.processID)
+        let filter = SCContentFilter(display: display, excludingWindows: [])
         let config = SCStreamConfiguration()
-        config.width = display.width * 2
-        config.height = display.height * 2
+        config.sourceRect = corner
+        config.width = Int(corner.width) * 2
+        config.height = Int(corner.height) * 2
         config.minimumFrameInterval = CMTime(value: 1, timescale: 30)
         config.showsCursor = true
         config.backgroundColor = background // not retained by config
@@ -59,6 +57,37 @@ struct Recorder {
         for await _ in stops { break }
         try await stream.stopCapture()
         await done.wait()
+    }
+
+    static let corner = CGRect(x: 0, y: 0, width: 960, height: 596)
+
+    /// A plain window over everything, which place() then raises the app above.
+    @MainActor static func backdrop() {
+        NSApplication.shared.setActivationPolicy(.accessory)
+        let w = NSWindow(contentRect: NSScreen.screens[0].frame, styleMask: .borderless, backing: .buffered, defer: false)
+        w.ignoresMouseEvents = true
+        w.backgroundColor = NSColor(srgbRed: 0.42, green: 0.52, blue: 0.86, alpha: 1)
+        w.orderFrontRegardless()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        shade = w
+    }
+    @MainActor static var shade: NSWindow?
+
+    /// Centers the app's window across the corner, under the menu bar.
+    static func place(_ pid: pid_t) throws {
+        var windows: CFTypeRef?, size: CFTypeRef?
+        AXUIElementCopyAttributeValue(AXUIElementCreateApplication(pid), kAXWindowsAttribute as CFString, &windows)
+        guard let window = (windows as? [AXUIElement])?.first else {
+            throw NSError(domain: "recorder", code: 1, userInfo: [NSLocalizedDescriptionKey: "no window to film"])
+        }
+        AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &size)
+        var s = CGSize.zero
+        if let size { AXValueGetValue(size as! AXValue, .cgSize, &s) }
+        var at = CGPoint(x: max(0, (corner.width - s.width) / 2), y: 70)
+        AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, AXValueCreate(.cgPoint, &at)!)
+        AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+        usleep(500_000)
+        print("window \(Int(s.width))x\(Int(s.height)) at \(Int(at.x)),\(Int(at.y))")
     }
 
     static let background = CGColor(red: 0.10, green: 0.11, blue: 0.15, alpha: 1)

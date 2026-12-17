@@ -1,0 +1,3 @@
+$ mobium --device macos scroll-to 'text=Row 35'
+error: the pointer moved away during the scroll, so the wheel may have turned something else: somebody is using this computer
+next: leave the mouse and keyboard alone while mobium drives an app here, then try again

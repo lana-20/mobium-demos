@@ -41,14 +41,14 @@ def steps(block):
     return out
 
 
-# When the recordings change, read off every frame of evidence/vm/run.mp4
-# and evidence/vm/agent/run.mp4.
+# When the recordings change, read off every frame of evidence/run.mp4
+# and evidence/agent/run.mp4.
 TIMES = {
-    "run": {"user": 2.9, "password": 4.33, "signedIn": 6.03, "one": 8.3, "context": 10.1, "eleven": 11.6,
-            "menu": 13.17, "reset": 17.97, "oneAgain": 19.37, "shortcut": 20.43, "sheet": 22.2,
-            "dismissed": 26.77, "scroll": 28.5, "row35": 33.9, "end": 36.8},
-    "agent": {"user": 4.6, "signedIn": 6.13, "menu": 7.07, "reset": 9.97, "context": 11.33, "ten": 14.67,
-              "eleven": 15.97, "twelve": 16.67, "end": 18.7},
+    "run": {"user": 2.5, "password": 3.7, "signedIn": 5.0, "one": 7.07, "context": 8.47, "eleven": 9.9,
+            "menu": 11.03, "reset": 15.53, "oneAgain": 16.6, "shortcut": 17.6, "sheet": 19.1,
+            "dismissed": 23.2, "scroll": 24.93, "row35": 29.7, "end": 33.7},
+    "agent": {"user": 4.43, "signedIn": 5.63, "menu": 6.17, "reset": 9.1, "context": 9.87, "ten": 12.8,
+              "eleven": 13.8, "twelve": 14.47, "end": 16.6},
 }
 
 
@@ -56,21 +56,22 @@ def main():
     readme = read("README.md")
     cmd = "$ mobium --device macos "
     data = {
-        "refusal": steps(block_with(readme, cmd + "map", "not a virtual machine")),
+        "devices": steps(block_with(readme, "$ mobium devices")),
+        "moved": steps(block_with(readme, cmd + "scroll-to", "the pointer moved")),
         "map": steps(block_with(readme, cmd + "map", "@e1 Username")),
-        "scroll": steps(block_with(readme, cmd + "scroll-to")),
+        "scroll": steps(block_with(readme, cmd + "scroll-to", "is on screen")),
         "type": steps(block_with(readme, cmd + "fill")),
         "context": steps(block_with(readme, cmd + "tap testid=increment --button right")),
         "menu": steps(block_with(readme, cmd + "tap label=Probe")),
         "blocked": steps(block_with(readme, cmd + "tap testid=increment", '"Probe" menu is open')),
         "verdict": block_with(readme, "agent says:"),
         "wrong": steps(block_with(readme, "$ python3 verdict.py")),
-        "run": block_with(readme, "# On both"),
+        "run": block_with(readme, "python3 -m venv"),
         "times": TIMES,
     }
     os.makedirs(B, exist_ok=True)
     open(os.path.join(B, "data.js"), "w").write("window.DATA = " + json.dumps(data, ensure_ascii=False) + ";\n")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "14.5", "-i", os.path.join(DEMO, "evidence/vm/run.mp4"),
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "13", "-i", os.path.join(DEMO, "evidence/run.mp4"),
                     "-frames:v", "1", os.path.join(B, "menu.png")], check=True)
     print(", ".join(f"{k} {len(v)}" for k, v in data.items()))
 

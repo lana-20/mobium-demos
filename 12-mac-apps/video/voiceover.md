@@ -20,11 +20,11 @@ says Mobium as MOH-bee-um.
 
 This is Mobium. Give your AI agent a Mac.
 
-## 1 · First, it refuses · 24.5 s
+## 1 · Your Mac, one mouse · 24.5 s
 
-@0.5 A Mac has one pointer and one keyboard, and somebody may be using them. A tool that drives the Mac takes both.
-@8.5 So on a Mac that isn't a virtual machine, Mobium says no. It gives the reason, and what to do instead.
-@16.1 You can set a variable to allow it. Everything that follows ran in a virtual machine, with that variable unset.
+@0.5 Mobium drives the Mac it runs on, your own. You have to name it. It's never picked for you.
+@9 It moves the real pointer, and types on the real keyboard. So leave them alone while it works.
+@15.8 Move the mouse during a scroll, and Mobium stops. It says somebody is using the computer.
 
 ## 2 · Read the window · 30 s
 
@@ -53,7 +53,7 @@ This is Mobium. Give your AI agent a Mac.
 @0.5 Now an agent. Claude Code gets the task in plain words, and Mobium's M C P server as its only tool, held to this one app.
 @10.1 This is real time. It signs in, opens the Probe menu, and resets the counter, which started at three.
 @17.9 Add ten, from the right-click menu. Then increment, twice.
-@23.8 Five calls to Mobium, nineteen seconds. It says the count is twelve.
+@23.8 Five calls to Mobium, sixteen seconds. It says the count is twelve.
 
 ## 6 · The window decides · 20 s
 
@@ -64,8 +64,8 @@ This is Mobium. Give your AI agent a Mac.
 ## 7 · Limits, and how to run it · 24 s
 
 @0.5 What this doesn't show. It's one app, from Mobium's own check. Hover, drag, double click, and Electron apps aren't supported on a Mac.
-@9.5 To run it yourself, you need a macOS virtual machine you can reach over S S H.
-@15.7 Pip install Mobium on both, copy the folder across, then run dot S H, and agent dot S H.
+@9.5 To run it yourself, you need a Mac, with Accessibility allowed for your terminal.
+@15.7 Pip install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
 
 ## Outro · 13 s
 

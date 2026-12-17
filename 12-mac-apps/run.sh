@@ -1,14 +1,12 @@
 #!/bin/sh
 # Drive a native Mac app with Mobium, step by step, and film it.
 #
-#   ./run.sh                          # inside a macOS virtual machine
-#   MOBIUM_DESKTOP_HOST=1 ./run.sh    # on this Mac: it moves the real pointer
-#                                     # and types on the real keyboard
+#   ./run.sh
 #
-# On a Mac that is not a virtual machine it first shows Mobium refusing, with
-# the variable unset. MOBIUM_APPS holds every call to MobiumDesk: an action
-# with another app in front is refused. Needs mobium and swiftc, and
-# Accessibility and Screen Recording for the terminal.
+# It moves the real pointer and types on the real keyboard: leave the Mac
+# alone until it ends, about a minute. MOBIUM_APPS holds every call to
+# MobiumDesk: an action with another app in front is refused. Needs mobium
+# and swiftc, and Accessibility and Screen Recording for the terminal.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
@@ -18,8 +16,7 @@ done
 MOBIUM="$(command -v "$MOBIUM")"
 APP=dev.mobium.desk
 unset MOBIUM_REMOTE MOBIUM_GRID
-if [ "$(sysctl -n kern.hv_vmm_present)" = 1 ]; then KIND=vm; else KIND=mac; fi
-EV="$HERE/evidence/$KIND"
+EV="$HERE/evidence"
 WORK="$(mktemp -d)"
 REC=
 cleanup() {
@@ -28,7 +25,7 @@ cleanup() {
   set +e
   [ -n "$REC" ] && kill -INT "$REC" 2>/dev/null && wait "$REC"
   pkill -x MobiumDesk
-  for s in demo12 demo12-refusal; do MOBIUM_SESSION=$s "$MOBIUM" daemon stop >/dev/null 2>&1; done
+  MOBIUM_SESSION=demo12 "$MOBIUM" daemon stop >/dev/null 2>&1
   rm -rf "$WORK"
   exit $st
 }
@@ -64,17 +61,6 @@ ok() { try "$@"; [ $code = 0 ] || fail "exit $code"; sleep "${PAUSE:-0.6}"; }
 no() { try "$@"; [ $code != 0 ] || fail "this should have been refused"; sleep "${PAUSE:-0.6}"; }
 quiet() { guard; "$MOBIUM" --device macos "$@" >/dev/null 2>&1; }
 count() { quiet wait "text=Count: $1" --timeout 5s || fail "the app does not say Count: $1"; put "# the app says Count: $1"; }
-
-if [ $KIND = mac ]; then
-  put "# without the override, on a Mac that is not a virtual machine"
-  put '$ mobium --device macos map'
-  set +e
-  ans=$(env -u MOBIUM_DESKTOP_HOST MOBIUM_SESSION=demo12-refusal "$MOBIUM" --device macos map 2>&1); code=$?
-  set -e
-  put "$ans"
-  echo "$ans" | grep -q "not a virtual machine" && [ $code = 8 ] || fail "Mobium did not refuse (exit $code)"
-  [ "$MOBIUM_DESKTOP_HOST" = 1 ] || { echo "Stopping: MOBIUM_DESKTOP_HOST=1 would drive this Mac." >&2; exit 2; }
-fi
 
 export MOBIUM_SESSION=demo12 MOBIUM_APPS=$APP
 "$HERE/build.sh" >/dev/null
@@ -129,6 +115,6 @@ sed -i '' "s#$WORK/##g" "$OUT"
 kill -INT $REC; wait $REC || fail "the recorder failed: $(cat "$WORK/rec.log")"
 REC=
 cp "$WORK/window.png" "$EV/window.png"
-mkdir -p "$HERE/capture/$KIND"
-cp "$WORK/take.mov" "$HERE/capture/$KIND/run.mov"
+mkdir -p "$HERE/capture"
+cp "$WORK/take.mov" "$HERE/capture/run.mov"
 put ""; put "PASS"

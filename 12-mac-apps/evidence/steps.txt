@@ -33,31 +33,31 @@ typed "mobium" into testid=username
 $ mobium --device macos fill testid=password hunter2
 typed 7 characters into testid=password, a password field — not echoed
 $ mobium --device macos tap 'label=Sign In,role=button'
-tapped label=Sign In,role=button at (221, 542)
+tapped label=Sign In,role=button at (157, 396)
 $ mobium --device macos wait 'text=Signed in as mobium'
-text=Signed in as mobium is visible after 207ms — (no ref) Signed in as mobium [156,586][408,618]
+text=Signed in as mobium is visible after 149ms — (no ref) Signed in as mobium [92,440][344,472]
 
 # click, then right-click
 $ mobium --device macos tap testid=increment
-tapped testid=increment at (241, 730)
+tapped testid=increment at (177, 584)
 # the app says Count: 1
 $ mobium --device macos tap testid=increment --button right
-right-clicked testid=increment at (241, 730)
+right-clicked testid=increment at (177, 584)
 $ mobium --device macos tap 'label=Add Ten'
-tapped label=Add Ten at (326, 752)
+tapped label=Add Ten at (262, 606)
 # the app says Count: 11
 
 # the menu bar, then its shortcut
 $ mobium --device macos tap label=Probe
-tapped label=Probe at (626, 30)
+tapped label=Probe at (626, 33)
 $ mobium --device macos tap testid=increment
 error: testid=increment failed check receivesEvents: the "Probe" menu is open, and a click outside it only closes it — choose one of its items, or close it first
 next: app_tap one of the menu's items from app_map, or app_press keys escape to close it, or app_tap label="Probe"
 $ mobium --device macos tap 'label=Reset Counter'
-tapped label=Reset Counter at (740, 96)
+tapped label=Reset Counter at (740, 102)
 # the app says Count: 0
 $ mobium --device macos tap testid=increment
-tapped testid=increment at (241, 730)
+tapped testid=increment at (177, 584)
 # the app says Count: 1
 $ mobium --device macos press cmd+shift+r
 pressed cmd+shift+r
@@ -65,7 +65,7 @@ pressed cmd+shift+r
 
 # a click behind a sheet is refused
 $ mobium --device macos tap testid=show-sheet
-tapped testid=show-sheet at (252, 662)
+tapped testid=show-sheet at (188, 516)
 $ mobium --device macos tap testid=increment
 error: testid=increment failed check receivesEvents: a dialog is over the app — "A sheet" — and it is underneath — answer the dialog first
 next: app_alert lists the dialog's buttons; press one with app_alert button, by its caption or its position from 1 (accept or dismiss answer a dialog of one or two buttons), or tap one from app_map
@@ -77,6 +77,6 @@ pressed "Dismiss" on the dialog "A sheet"
 $ mobium --device macos scroll-to 'text=Row 35'
 text=Row 35 is on screen after 7 scrolls down — @e13 Row 35 (button)
 $ mobium --device macos screenshot -o window.png
-saved window.png (92639 bytes)
+saved window.png (91156 bytes)
 
 PASS

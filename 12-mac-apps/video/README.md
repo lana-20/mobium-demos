@@ -1,7 +1,7 @@
 # Demo 12 as a video tutorial
 
-A walkthrough of this demo, about three and a half minutes: Mobium refusing
-a Mac that is not a virtual machine; the window read through Accessibility;
+A walkthrough of this demo, about three and a half minutes: your own Mac,
+named, and a moved mouse noticed; the window read through Accessibility;
 real clicks, keys and menus; the clicks that would go nowhere, refused; an
 agent doing a task over MCP; the Python check that decides; and the limits,
 with how to run it yourself.
@@ -11,11 +11,12 @@ in an SRT file. Music plays under the voice, ducked while it speaks.
 
 Every frame comes from something that ran:
 
-- **The app** is `evidence/vm/run.mp4`, from `run.sh`, and
-  `evidence/vm/agent/run.mp4`, from `agent.sh`: the virtual machine's
-  screen. The seconds at which it changes were read off the frames
-  (`timeline.py`, `TIMES`). The script's take is slowed where its label says
-  so. The agent's plays in real time, since it lasts 19 seconds.
+- **The app** is `evidence/run.mp4`, from `run.sh`, `evidence/agent/run.mp4`,
+  from `agent.sh`, and `evidence/moved.mp4`, where a small program moves the
+  pointer: a corner of the Mac's screen, over a plain backdrop. The seconds
+  at which it changes were read off the frames (`timeline.py`, `TIMES`). The
+  takes are slowed where their label says so. The agent's plays in real
+  time, since it lasts 16 seconds.
 - **The terminals** are the README's commands and their real output. In
   chapters 2 to 4, `--device macos` is left out of the commands to fit.
 - **The poster** is a frame of the script's take.
@@ -24,8 +25,8 @@ There is no chapter on real phones: this demo drives a Mac.
 
 ## Rebuild it
 
-Needs Google Chrome, ffmpeg, Node 22 or later, and Python 3. No virtual
-machine: everything comes from the evidence.
+Needs Google Chrome, ffmpeg, Node 22 or later, and Python 3. Everything else
+comes from the evidence.
 
 1. Put the Mobium logo animation at `build/logo-morph.mp4` and the wordmark
    at `build/mobium-wordmark-white.png`. They are not in this repository.

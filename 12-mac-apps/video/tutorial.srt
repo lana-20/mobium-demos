@@ -11,16 +11,16 @@ Nobody is touching the mouse.
 This is Mobium. Give your AI agent a Mac.
 
 4
-00:00:16,000 --> 00:00:23,250
-A Mac has one pointer and one keyboard, and somebody may be using them. A tool that drives the Mac takes both.
+00:00:16,000 --> 00:00:21,600
+Mobium drives the Mac it runs on, your own. You have to name it. It's never picked for you.
 
 5
-00:00:24,000 --> 00:00:30,850
-So on a Mac that isn't a virtual machine, Mobium says no. It gives the reason, and what to do instead.
+00:00:24,500 --> 00:00:30,325
+It moves the real pointer, and types on the real keyboard. So leave them alone while it works.
 
 6
-00:00:31,600 --> 00:00:38,925
-You can set a variable to allow it. Everything that follows ran in a virtual machine, with that variable unset.
+00:00:31,300 --> 00:00:37,200
+Move the mouse during a scroll, and Mobium stops. It says somebody is using the computer.
 
 7
 00:00:40,500 --> 00:00:49,625
@@ -87,8 +87,8 @@ This is real time. It signs in, opens the Probe menu, and resets the counter, wh
 Add ten, from the right-click menu. Then increment, twice.
 
 23
-00:02:31,800 --> 00:02:36,450
-Five calls to Mobium, nineteen seconds. It says the count is twelve.
+00:02:31,800 --> 00:02:36,500
+Five calls to Mobium, sixteen seconds. It says the count is twelve.
 
 24
 00:02:38,500 --> 00:02:45,100
@@ -107,12 +107,12 @@ Claim eleven about the same window, and it fails. The check says why.
 What this doesn't show. It's one app, from Mobium's own check. Hover, drag, double click, and Electron apps aren't supported on a Mac.
 
 28
-00:03:07,500 --> 00:03:13,025
-To run it yourself, you need a macOS virtual machine you can reach over S S H.
+00:03:07,500 --> 00:03:12,625
+To run it yourself, you need a Mac, with Accessibility allowed for your terminal.
 
 29
-00:03:13,700 --> 00:03:20,400
-Pip install Mobium on both, copy the folder across, then run dot S H, and agent dot S H.
+00:03:13,700 --> 00:03:20,775
+Pip install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
 
 30
 00:03:22,000 --> 00:03:29,225
