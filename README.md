@@ -24,4 +24,12 @@ Every command and output here was run as shown, on the devices named.
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app).
 
+## Explainers
+
+Short videos about how Mobium's tools work, built from their code.
+
+| Explainer | Shows |
+| --- | --- |
+| [How a trial works](explainers/how-a-trial-works/) | One trial in mobium-evals, from a reset device to a graded verdict, in 95 seconds: who does what, in order, and the four drivers each task runs under |
+
 Apache-2.0.

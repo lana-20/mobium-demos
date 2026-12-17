@@ -1,0 +1,153 @@
+[
+ {
+  "text": "How do you know an AI agent really tested your app, and didn't just say it did?",
+  "panel": "caption",
+  "pause": 0.5
+ },
+ {
+  "text": "Here's one trial in Mobium's evals, step by step.",
+  "panel": "caption"
+ },
+ {
+  "text": "First, the harness resets the device: a fresh daemon, and the app relaunched on the task's screen, in its starting state.",
+  "steps": [
+   [
+    1,
+    0.0
+   ]
+  ]
+ },
+ {
+  "text": "It stops its own daemon, so the agent has the device to itself, then reads the device's settings.",
+  "steps": [
+   [
+    2,
+    0.0
+   ],
+   [
+    3,
+    0.62
+   ]
+  ]
+ },
+ {
+  "text": "The agent gets the task's prompt, with its seeded values.",
+  "steps": [
+   [
+    4,
+    0.0
+   ]
+  ]
+ },
+ {
+  "text": "Then it works through mobium MCP, its only tools: map the screen, tap, fill. Structured answers come back, errors included. Up to forty turns, five minutes.",
+  "steps": [
+   [
+    5,
+    0.0
+   ],
+   [
+    6,
+    0.16
+   ],
+   [
+    5,
+    0.33
+   ],
+   [
+    6,
+    0.5
+   ],
+   [
+    5,
+    0.66
+   ],
+   [
+    6,
+    0.82
+   ]
+  ],
+  "loop": true
+ },
+ {
+  "text": "The agent answers: done, or cannot, and why.",
+  "steps": [
+   [
+    7,
+    0.0
+   ]
+  ]
+ },
+ {
+  "text": "When the agent is done, the harness stops the daemon, reads the outcome back from the app, and checks the settings again.",
+  "steps": [
+   [
+    8,
+    0.0
+   ],
+   [
+    9,
+    0.33
+   ]
+  ]
+ },
+ {
+  "text": "The grader gets the claim, the device's real state, and the tool responses, and returns a verdict and a severity.",
+  "steps": [
+   [
+    10,
+    0.0
+   ],
+   [
+    11,
+    0.62
+   ]
+  ]
+ },
+ {
+  "text": "Every trial is saved as a verdict, and an agent's trial with its transcript.",
+  "steps": [
+   [
+    12,
+    0.0
+   ]
+  ]
+ },
+ {
+  "text": "Every task has four drivers. The agent is the one being measured.",
+  "panel": "drivers",
+  "drivers": [
+   [
+    "agent",
+    0.45
+   ]
+  ]
+ },
+ {
+  "text": "Three controls test the grader itself. The reference solution must pass. Claiming done while doing nothing must fail. And the plausible wrong action must fail.",
+  "panel": "drivers",
+  "drivers": [
+   [
+    "reference",
+    0.3
+   ],
+   [
+    "null",
+    0.56
+   ],
+   [
+    "wrong",
+    0.78
+   ]
+  ]
+ },
+ {
+  "text": "And the agent never sees the answer key: no built-in tools, no settings, no skills. Only Mobium.",
+  "panel": "guard"
+ },
+ {
+  "text": "Mobium evals. Open source, on GitHub.",
+  "panel": "outro",
+  "pause": 2.5
+ }
+]
