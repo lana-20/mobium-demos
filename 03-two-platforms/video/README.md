@@ -90,6 +90,8 @@ layout without a full render.
 runs alone: the test file at twice its speed, then the agent at five times,
 then the Go check of the agent's claim, passing and with $70.00.
 
+https://github.com/user-attachments/assets/ff37a5a5-94b7-452a-9612-a4392535b38d
+
 ```sh
 CHROME=<chrome-headless-shell> python3 -I social/build.py --track <music.m4a>
 ```

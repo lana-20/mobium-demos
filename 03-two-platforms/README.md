@@ -45,6 +45,11 @@ has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
 
+For phones, a 37-second vertical cut of the real phones' runs: the test
+file, the agent, and the Go check of its claim.
+
+https://github.com/user-attachments/assets/ff37a5a5-94b7-452a-9612-a4392535b38d
+
 ## An agent with the CLI
 
 Claude Code gets one sentence, the `mobile-check` skill, and the `mobium`
