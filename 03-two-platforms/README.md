@@ -37,7 +37,7 @@ platforms at once, one locator vocabulary, an agent with the CLI checked
 from Go, an ambiguous locator refused, and the same test and agent on real
 phones.
 
-https://github.com/user-attachments/assets/fd9fac34-110d-48b6-88b0-1c6413eed524
+https://github.com/user-attachments/assets/35e9f644-a93c-4be3-8dec-24a65cc47934
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo3-video)
