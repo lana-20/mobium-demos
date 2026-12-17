@@ -23,97 +23,125 @@ It moves the real pointer, and types on the real keyboard. So leave them alone w
 Move the mouse during a scroll, and Mobium stops. It says somebody is using the computer.
 
 7
-00:00:40,500 --> 00:00:49,625
+00:00:40,506 --> 00:00:49,630
 Map reads the window through macOS Accessibility, the interface VoiceOver relies on. Buttons, fields and labels, not pixels.
 
 8
-00:00:50,300 --> 00:00:56,875
+00:00:50,413 --> 00:00:56,988
 Each line is something to act on, with its name and its role. Probe is a menu, up in the menu bar.
 
 9
-00:00:57,600 --> 00:01:01,475
-The list has forty rows, and map names the eight on screen.
+00:00:57,794 --> 00:01:01,794
+The list has forty rows, and map names the five on screen.
 
 10
-00:01:02,200 --> 00:01:06,275
+00:01:02,444 --> 00:01:06,519
 Scroll to turns the wheel until row thirty-five is in view.
 
 11
-00:01:10,500 --> 00:01:15,375
-Fill types with real key events, and tap moves the real pointer and clicks.
+00:01:10,830 --> 00:01:15,705
+Fill types with real key events, and click moves the real pointer and clicks.
 
 12
-00:01:17,200 --> 00:01:20,125
+00:01:17,530 --> 00:01:20,455
 The app says it: signed in as mobium.
 
 13
-00:01:21,800 --> 00:01:26,975
+00:01:22,130 --> 00:01:27,305
 A right-click opens the button's menu, and add ten takes the counter to eleven.
 
 14
-00:01:27,700 --> 00:01:32,675
+00:01:28,030 --> 00:01:33,005
 The menu bar works too. Probe, then reset counter, and it's back to zero.
 
 15
-00:01:34,600 --> 00:01:38,375
+00:01:34,930 --> 00:01:38,705
 Command shift R, the menu's shortcut, does the same.
 
 16
-00:01:40,500 --> 00:01:46,725
-With a menu open, a Mac takes a click outside it as closing the menu. The button never gets it.
+00:01:40,837 --> 00:01:43,637
+Some work on a Mac takes more than a click.
 
 17
-00:01:47,500 --> 00:01:51,725
-Mobium refuses that click, and names the menu that's in the way.
+00:01:45,304 --> 00:01:49,728
+A double click opens the file, and the app counts it: opened, one.
 
 18
-00:01:53,600 --> 00:02:00,175
-A sheet is the same. The window behind it ignores clicks, so Mobium refuses, and names the sheet.
+00:01:50,378 --> 00:01:55,279
+Drag picks the file up, carries it, and lets go over the tray. Dropped, one.
 
 19
-00:02:00,900 --> 00:02:06,725
-Neither click moved the counter. A test that thinks it clicked is worse than one that stops.
+00:01:59,310 --> 00:02:05,086
+Hover rests the pointer on help, and a tip appears. It stays until the pointer moves.
 
 20
-00:02:08,500 --> 00:02:17,225
-Now an agent. Claude Code gets the task in plain words, and Mobium's M C P server as its only tool, held to this one app.
+00:02:08,235 --> 00:02:14,460
+With a menu open, a Mac takes a click outside it as closing the menu. The button never gets it.
 
 21
-00:02:18,100 --> 00:02:24,825
-This is real time. It signs in, opens the Probe menu, and resets the counter, which started at three.
+00:02:15,235 --> 00:02:19,460
+Mobium refuses that click, and names the menu that's in the way.
 
 22
-00:02:25,900 --> 00:02:29,825
-Add ten, from the right-click menu. Then increment, twice.
+00:02:21,335 --> 00:02:27,910
+A sheet is the same. The window behind it ignores clicks, so Mobium refuses, and names the sheet.
 
 23
-00:02:31,800 --> 00:02:36,500
-Five calls to Mobium, sixteen seconds. It says the count is twelve.
+00:02:28,635 --> 00:02:34,460
+Neither click moved the counter. A test that thinks it clicked is worse than one that stops.
 
 24
-00:02:38,500 --> 00:02:45,100
-The agent's word isn't the verdict. A Python check reads the window itself, through Mobium's client.
+00:02:36,248 --> 00:02:44,423
+This box sorts a customer's message with the language model built into the Mac. No account, no key, and nothing is sent away.
 
 25
-00:02:45,900 --> 00:02:50,600
-Signed in, count twelve. The claim matches the window, so it passes.
+00:02:45,072 --> 00:02:49,797
+To Mobium, it's a window like any other. Type the message, and click sort.
 
 26
-00:02:51,400 --> 00:02:55,925
-Claim eleven about the same window, and it fails. The check says why.
+00:02:51,843 --> 00:02:57,518
+A model takes its time. So wait for the answer, instead of guessing how long to sleep.
 
 27
-00:02:58,500 --> 00:03:06,750
-What this doesn't show. It's one app, from Mobium's own check. Hover, drag, double click, and Electron apps aren't supported on a Mac.
+00:02:59,743 --> 00:03:05,118
+And its wording can change. So check the kind it chose, billing, not a whole sentence.
 
 28
-00:03:07,500 --> 00:03:12,625
-To run it yourself, you need a Mac, with Accessibility allowed for your terminal.
+00:03:08,079 --> 00:03:14,954
+Now an agent gets the whole task, in plain words. Mobium's M C P server is its only tool.
 
 29
-00:03:13,700 --> 00:03:20,775
-Pip install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
+00:03:15,604 --> 00:03:20,654
+This is real time. It signs in, then opens the file with a double click.
 
 30
-00:03:22,000 --> 00:03:29,225
-Read the window, act with real clicks, refuse the ones that go nowhere, and let the app decide. Try it yourself.
+00:03:23,774 --> 00:03:27,199
+It drags the file to the tray, and sorts the message.
+
+31
+00:03:29,256 --> 00:03:32,631
+Six calls, eighteen seconds. It says billing.
+
+32
+00:03:34,524 --> 00:03:40,824
+But the agent's word isn't the verdict. A JavaScript check reads the window itself, and agrees.
+
+33
+00:03:42,479 --> 00:03:46,879
+Claim shipping about the same window, and the check fails, and says why.
+
+34
+00:03:51,041 --> 00:03:58,266
+What this doesn't show. It's one app and one model, and an easy message. Electron apps aren't supported on a Mac.
+
+35
+00:04:00,441 --> 00:04:07,316
+To run it yourself, you need a Mac with macOS twenty-six, and Accessibility allowed for your terminal.
+
+36
+00:04:08,441 --> 00:04:15,341
+Install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
+
+37
+00:04:16,541 --> 00:04:24,666
+Read the window, act with a real mouse and keyboard, refuse the clicks that go nowhere, and let the app decide. Try it yourself.

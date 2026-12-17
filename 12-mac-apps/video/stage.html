@@ -125,7 +125,7 @@ const short = steps => steps.map(s => ({ ...s, cmd: s.cmd.replace('mobium --devi
 const A = .62;
 const screen = (x, y, w, r = 18) => ({ x, y, w, h: Math.round(w * A / 2) * 2, r });
 const RUN = '../evidence/run.mp4', AGENT = '../evidence/agent/run.mp4', MOVED = '../evidence/moved.mp4';
-const TR = D.times.run, TA = D.times.agent;
+const TR = D.times.run, TA = D.times.agent, TM = D.times.moved;
 const M = screen(826, 290, 984);
 const tag = (p, text) => html(`<div class="abs" style="left:${p.x}px;top:${p.y - 52}px;width:${p.w}px;text-align:right;font-size:21px;color:var(--dim)">${text}</div>`);
 const MAC = 'MobiumDesk, on macOS 26.7.3';
@@ -147,7 +147,7 @@ S.push({ id: 'intro', dur: 6, chrome: false, holes: [],
     r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
     r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
     r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Give your AI agent a Mac</h2>
-      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 12 · under 4 minutes</div></div>`));
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">A step-by-step tutorial · Demo 12 · under 5 minutes</div></div>`));
   },
   draw(t) {
     const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
@@ -164,41 +164,41 @@ S.push({ id: 'host', dur: 24.5, chapter: 'Your Mac, one mouse',
   captions: [[.5, 8.7, 'It drives <b>your own Mac</b>, and only when you <b>name it</b>.'],
              [9, 15.5, 'Real pointer, real keyboard: <b>leave them alone</b> while it works.'],
              [15.8, 24, 'Move the mouse during a scroll: Mobium <b>stops, and says why</b>.']],
-  holes: [M], footage: [{ src: MOVED, hole: 0, start: 13, from: 1, to: 7.2, speed: .5 }],
+  holes: [M], footage: [{ src: MOVED, hole: 0, start: 13, from: TM.scroll - 1.2, to: TM.end, speed: .5 }],
   build(r) {
     r.append(heading(1, 'Your Mac, one mouse'));
     r.append(term('ho', 110, 290, 690, 610, 'Terminal', 22));
     r.append(bezel(M)); r.append(tag(M, MAC + ' · slowed to 0.5×'));
   },
-  draw(t) { set($('#ho').parentElement, appear(t, .5), 20);     // The scroll starts 15.6 s in; the error prints once the pointer is off the list.
-    typeInto('ho', at([...D.devices, ...D.moved.map(s => t < 19.6 ? { ...s, out: [] } : s)], [3.5, 14.2], 46), t); } });
+  draw(t) { set($('#ho').parentElement, appear(t, .5), 20);     // The scroll starts 15.4 s in; the error prints once the pointer is off the list.
+    typeInto('ho', at([...D.devices, ...D.moved.map(s => t < 19.1 ? { ...s, out: [] } : s)], [3.5, 14.2], 46), t); } });
 
 S.push({ id: 'read', dur: 30, chapter: 'Read the window',
   captions: [[.5, 10, '<code>map</code> reads through <b>macOS Accessibility</b>: buttons, fields, labels. Not pixels.'],
              [10.3, 17.3, 'A <b>ref</b>, a name, a role. <b>Probe</b> is in the menu bar.'],
-             [17.6, 21.9, 'Forty rows in the list. <code>map</code> names the <b>eight on screen</b>.'],
+             [17.6, 21.9, 'Forty rows in the list. <code>map</code> names the <b>five on screen</b>.'],
              [22.2, 29.5, '<code>scroll-to</code> turns the <b>wheel</b> until the row is in view.']],
-  holes: [M], footage: [{ src: RUN, hole: 0, start: 22.9, from: TR.scroll - .5, to: TR.row35 + .6, speed: 1 }],
+  holes: [M], footage: [{ src: RUN, hole: 0, start: 22.6, from: TR.scroll - .6, to: TR.row35 + .4, speed: 1.6 }],
   build(r) {
     r.append(heading(2, 'Read the window'));
     r.append(term('mp', 110, 290, 690, 610, 'run.sh · --device macos', 20));
-    r.append(bezel(M)); r.append(tag(M, MAC));
+    r.append(bezel(M)); r.append(tag(M, MAC + ' · sped up to 1.6×'));
   },
   draw(t) {
     set($('#mp').parentElement, appear(t, .5), 20);
     typeInto('mp', [...at(short(D.map), [1.5]), ...at(short(D.scroll), [22.2])], t);
     // The result prints when the row is on screen.
-    if (t < 28.8) $('#mp').innerHTML = $('#mp').innerHTML.replace(/<span class="out">text=Row 35[^<]*<\/span>/, '');
+    if (t < 29) $('#mp').innerHTML = $('#mp').innerHTML.replace(/<span class="out">text=Row 35[^<]*<\/span>/, '');
   } });
 
 const T0 = 1.9;  // where chapter 3 enters the take
 S.push({ id: 'act', dur: 30, chapter: 'Click, type and menus',
-  captions: [[.5, 6.9, '<code>fill</code> types with <b>real key events</b>. <code>tap</code> moves the <b>real pointer</b>.'],
+  captions: [[.5, 6.9, '<code>fill</code> types with <b>real key events</b>. <code>click</code> moves the <b>real pointer</b>.'],
              [7.2, 11.5, 'The app says it: <b>Signed in as mobium</b>.'],
              [11.8, 17.4, 'A <b>right-click</b>, then Add Ten: the counter goes to <b>11</b>.'],
              [17.7, 24.3, 'The <b>menu bar</b>: Probe, Reset Counter, back to <b>0</b>.'],
              [24.6, 29.5, '<b>⌘⇧R</b>, the menu\'s shortcut, does the same.']],
-  holes: [M], footage: [{ src: RUN, hole: 0, start: 2.2, from: T0, to: TR.sheet - .3, speed: .7 }],
+  holes: [M], footage: [{ src: RUN, hole: 0, start: 2.2, from: T0, to: TR.shortcut + .6, speed: .7 }],
   build(r) {
     r.append(heading(3, 'Click, type and menus'));
     r.append(term('ac', 110, 290, 690, 610, 'run.sh · --device macos', 20));
@@ -211,76 +211,114 @@ S.push({ id: 'act', dur: 30, chapter: 'Click, type and menus',
       [TR.user - 1, TR.password - .9, TR.signedIn - .9, TR.signedIn + .5, TR.context - 1, TR.eleven - .9, TR.menu - .9, TR.reset - 1, TR.shortcut - .9].map(on), 60), t);
   } });
 
-const B0 = 3.2, BF = TR.menu - 1;
+const P0 = 4.6, PF = TR.opened - .9;  // where chapter 4 enters the take
+S.push({ id: 'mouse', dur: 27, chapter: 'Double-click, drag and hover',
+  captions: [[.5, 4.6, 'Some work on a Mac takes <b>more than a click</b>.'],
+             [4.9, 9.6, '<code>click --double</code> opens the file. <b>Opened: 1</b>.'],
+             [9.9, 18.4, '<code>drag</code> picks it up, carries it, lets go. <b>Dropped: 1</b>.'],
+             [18.7, 26.5, '<code>hover</code> rests the pointer, and a <b>tip</b> appears.']],
+  holes: [M], footage: [{ src: RUN, hole: 0, start: P0, from: PF, to: TR.sheet - .4, speed: .4 }],
+  build(r) {
+    r.append(heading(4, 'Double-click, drag and hover'));
+    r.append(term('mo', 110, 290, 690, 610, 'run.sh · --device macos', 21));
+    r.append(bezel(M)); r.append(tag(M, MAC + ' · slowed to 0.4×'));
+  },
+  draw(t) {
+    const on = x => P0 + (x - PF) / .4;
+    set($('#mo').parentElement, appear(t, .5), 20);
+    // An answer prints once the app has changed.
+    const when = [TR.opened, TR.dropped, TR.tip].map(on);
+    typeInto('mo', at(short(D.mouse).map((s, i) => t < when[i] ? { ...s, out: [] } : s), [5.2, 10.2, 18.6], 60), t);
+  } });
+
+const B0 = 3.2, BF = TR.menu - 1, B1 = 13.2, BG = TR.sheet - .3;
 S.push({ id: 'blocked', dur: 28, chapter: 'A click that would go nowhere',
   captions: [[.5, 7.2, 'A menu is open: a click outside it only <b>closes the menu</b>.'],
              [7.5, 13.3, 'Mobium <b>refuses</b> it, and names the menu.'],
              [13.6, 20.6, 'A sheet is up: the window behind <b>ignores clicks</b>. Refused, and named.'],
              [20.9, 27.5, '<b>Neither click</b> moved the counter.']],
-  holes: [M], footage: [{ src: RUN, hole: 0, start: B0, from: BF, to: TR.dismissed + 1.2, speed: .8 }],
+  holes: [M], footage: [{ src: RUN, hole: 0, start: B0, from: BF, to: TR.oneAgain - .3, speed: .8 },
+                        { src: RUN, hole: 0, start: B1, from: BG, to: TR.dismissed + 1.2, speed: .8 }],
   build(r) {
-    r.append(heading(4, 'A click that would go nowhere'));
+    r.append(heading(5, 'A click that would go nowhere'));
     r.append(term('bl', 110, 290, 690, 610, 'run.sh · --device macos', 19));
     r.append(bezel(M)); r.append(tag(M, MAC + ' · slowed to 0.8×'));
   },
   draw(t) {
     set($('#bl').parentElement, appear(t, .5), 20);
-    typeInto('bl', at(short([D.blocked[0], D.menu[1], ...D.blocked.slice(1)]), [6.8, 8.9, 16.4, 18.5], 60), t);
+    typeInto('bl', at(short([D.blocked[0], D.menu[1], ...D.blocked.slice(1)]), [6.8, 8.9, 16, 17.8], 60), t);
   } });
 
-const G0 = 8.2;
-S.push({ id: 'agent', dur: 30, chapter: 'The agent',
-  captions: [[.5, 9.8, 'The task in plain words. Mobium over <b>MCP</b> is its <b>only tool</b>, held to one app.'],
-             [10.1, 17.6, 'In <b>real time</b>: it signs in and resets the counter, which started at <b>3</b>.'],
-             [17.9, 23.5, '<b>Add Ten</b> from the right-click menu, then Increment, twice.'],
-             [23.8, 29.5, '<b>5 calls, 16 seconds.</b> It says the count is <b>12</b>.']],
-  holes: [M], footage: [{ src: AGENT, hole: 0, start: G0, from: 1, to: TA.end, speed: 1 }],
+const I0 = 9.4, IF = TR.message - .4;
+S.push({ id: 'ai', dur: 31, chapter: 'An app with AI inside',
+  captions: [[.5, 8.8, 'This box asks the <b>model built into the Mac</b>. No account, no key, nothing sent.'],
+             [9.1, 15.4, 'To Mobium it is <b>a window like any other</b>.'],
+             [15.7, 23.1, 'A model <b>takes its time</b>: <code>wait</code> for the answer, don\'t sleep.'],
+             [23.4, 30.5, 'Its wording <b>can change</b>: check the <b>kind</b>, not the sentence.']],
+  holes: [M], footage: [{ src: RUN, hole: 0, start: I0, from: IF, to: TR.scroll - .2, speed: .4 }],
   build(r) {
-    r.append(heading(5, 'The agent'));
+    r.append(heading(6, 'An app with AI inside'));
+    r.append(term('ai', 110, 290, 690, 330, 'run.sh · --device macos', 20));
+    r.append(html(`<div class="card" id="kd" style="left:110px;top:645px;width:690px;height:255px;padding:24px 32px;box-sizing:border-box">
+      <div class="kicker" style="font-size:22px">The four kinds</div>
+      <div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:24px">${['Billing', 'Shipping', 'Account', 'Other'].map((x, i) => `<div id="kd${i}" style="font-size:25px;padding:12px 20px;border-radius:14px;border:2px solid var(--line)">${x}</div>`).join('')}</div></div>`));
+    r.append(bezel(M)); r.append(tag(M, MAC + ' · slowed to 0.4×'));
+  },
+  draw(t) {
+    const on = x => I0 + (x - IF) / .4;
+    set($('#ai').parentElement, appear(t, 8.6), 20);
+    const done = t >= on(TR.sorted) + .2;
+    typeInto('ai', at(short(D.ai).map((s, i) => i === 2 && !done ? { ...s, out: [] } : s), [9.2, 12.6, 14.1], 60), t);
+    set($('#kd'), appear(t, 1.2), 20);
+    $('#kd0').style.borderColor = done ? 'var(--ok)' : 'var(--line)'; $('#kd0').style.color = done ? 'var(--ok)' : '';
+  } });
+
+const G0 = 7.2, GF = TA.user - 1.5, V0 = 25;
+S.push({ id: 'agent', dur: 40, chapter: 'The agent, and who decides',
+  captions: [[.5, 7.2, 'The whole task, <b>in plain words</b>. Mobium over <b>MCP</b> is its <b>only tool</b>.'],
+             [7.5, 14.8, 'In <b>real time</b>: it signs in, then double-clicks the file.'],
+             [15.1, 19.9, 'It <b>drags</b> the file to the tray, and <b>sorts</b> the message.'],
+             [20.2, 24.8, '<b>6 calls, 18 seconds.</b> It says: Billing.'],
+             [25.1, 32.2, 'Its word isn\'t the verdict. A <b>JavaScript check</b> reads the window.'],
+             [32.5, 39.5, 'Claim <b>Shipping</b> about the same window: it <b>fails</b>, and says why.']],
+  holes: [M], footage: [{ src: AGENT, hole: 0, start: G0, from: GF, to: TA.end, speed: 1 }],
+  build(r) {
+    r.append(heading(7, 'The agent, and who decides'));
     r.append(html(`<div class="card" id="pr" style="left:110px;top:290px;width:690px;height:330px;padding:26px 32px;box-sizing:border-box">
       <div class="kicker" style="font-size:22px">The task</div>
-      <div style="font-size:25px;line-height:1.42;margin-top:12px">In MobiumDesk, the Mac app in front, sign in as mobium with the password hunter2. Reset the counter from the Probe menu in the menu bar, then add ten from the Increment button's right-click menu, then press Increment twice. …</div></div>`));
+      <div style="font-size:25px;line-height:1.42;margin-top:12px">In MobiumDesk, the Mac app in front, sign in as mobium with the password hunter2. Open Notes.txt with a double click, then drag it into the tray. Type this message into the Message box and sort it: I was charged twice for my order. …</div></div>`));
     r.append(html(`<div class="card" id="dn" style="left:110px;top:645px;width:690px;height:255px;padding:22px 32px;box-sizing:border-box">
-      ${['Signed in as mobium', 'Count: 0 · reset', 'Count: 10 · Add Ten', 'Count: 12 · Increment, twice'].map((x, i) => `<div id="d${i}" style="font-size:27px;padding:9px 0"><span style="color:var(--ok)">✓</span>&nbsp; ${x}</div>`).join('')}</div>`));
+      ${['Signed in as mobium', 'Opened: 1 · double click', 'Dropped: 1 · drag', 'Sorted as: Billing'].map((x, i) => `<div id="d${i}" style="font-size:27px;padding:9px 0"><span style="color:var(--ok)">✓</span>&nbsp; ${x}</div>`).join('')}</div>`));
+    r.append(term('vp', 110, 290, 690, 270, 'verdict.mjs · Mobium\'s JavaScript client', 20));
+    r.append(term('vf', 110, 585, 690, 315, 'verdict.mjs · a wrong claim', 20));
     r.append(bezel(M)); r.append(tag(M, MAC + ' · real time'));
   },
   draw(t) {
-    set($('#pr'), appear(t, .6), 20); set($('#dn'), appear(t, 9.5), 20);
-    [TA.signedIn, TA.reset, TA.ten, TA.twelve].forEach((x, i) => set($('#d' + i), appear(t, G0 + x - 1 + .1), 10));
+    const gone = 1 - appear(t, V0 - .3, .4);
+    set($('#pr'), Math.min(appear(t, .6), gone), 20); set($('#dn'), Math.min(appear(t, G0 + .6), gone), 20);
+    [TA.signedIn, TA.opened, TA.dropped, TA.sorted].forEach((x, i) => set($('#d' + i), appear(t, G0 + x - GF + .1), 10));
+    set($('#vp').parentElement, appear(t, V0 + .2), 20);
+    $('#vp').innerHTML = D.verdict.map((l, i) => t >= V0 + 3.4 + i * .9 ? `<span class="${l.startsWith('PASS') ? 'ok' : 'out'}">${esc(l)}</span>` : '').join('\n');
+    set($('#vf').parentElement, appear(t, V0 + 7.4), 20);
+    typeInto('vf', at(D.wrong, [V0 + 7.7], 60), t);
   } });
 
-S.push({ id: 'verdict', dur: 20, chapter: 'The window decides',
-  captions: [[.5, 7.6, 'The agent\'s word isn\'t the verdict. A <b>Python check</b> reads the window.'],
-             [7.9, 13.1, 'Signed in, count 12: the claim <b>matches the window</b>.'],
-             [13.4, 19.5, 'Claim 11 about the same window: it <b>fails</b>, and says why.']],
+S.push({ id: 'run', dur: 26, chapter: 'Limits, and how to run it',
+  captions: [[.5, 9.6, '<b>One app</b> and <b>one model</b>. No Electron apps yet.'],
+             [9.9, 17.6, 'You need a <b>Mac</b> with macOS 26, and <b>Accessibility</b> for your terminal.'],
+             [17.9, 25.5, 'Install, then <code>run.sh</code> and <code>agent.sh</code>. <b>Hands off</b> until each ends.']],
   holes: [],
   build(r) {
-    r.append(heading(6, 'The window decides'));
-    r.append(term('vp', 110, 290, 1700, 250, 'verdict.py · Mobium\'s Python client', 28));
-    r.append(term('vf', 110, 580, 1700, 290, 'verdict.py · a wrong claim', 28));
-  },
-  draw(t) {
-    set($('#vp').parentElement, appear(t, .5), 20);
-    $('#vp').innerHTML = D.verdict.map((l, i) => t >= 7.4 + i * 1.1 ? `<span class="${l.startsWith('PASS') ? 'ok' : 'out'}">${esc(l)}</span>` : '').join('\n');
-    set($('#vf').parentElement, appear(t, 13.2), 20); typeInto('vf', at(D.wrong, [13.6], 60), t);
-  } });
-
-S.push({ id: 'run', dur: 24, chapter: 'Limits, and how to run it',
-  captions: [[.5, 9.2, 'One app, from Mobium\'s own check. Not supported on a Mac: <b>hover, drag, double click, Electron</b>.'],
-             [9.5, 15.4, 'You need a <b>Mac</b>, with <b>Accessibility</b> allowed for your terminal.'],
-             [15.7, 23.5, '<code>pip install</code>, then <code>run.sh</code> and <code>agent.sh</code>. Hands off until each ends.']],
-  holes: [],
-  build(r) {
-    r.append(heading(7, 'Limits, and how to run it'));
-    const L = [['One app verified', 'MobiumDesk, SwiftUI'], ['Not supported on a Mac', 'hover, drag, double click'], ['Not supported on a Mac', 'Electron apps'], ['Not tested', 'apps that run AI models on the device']];
+    r.append(heading(8, 'Limits, and how to run it'));
+    const L = [['One app tested', 'MobiumDesk, SwiftUI'], ['One model tested', 'Apple\'s, on the Mac'], ['Not tested here', 'how good the model is'], ['Not supported on a Mac', 'Electron apps']];
     r.append(html(`<div class="abs" style="left:110px;top:290px;width:560px">${L.map(([a, b], i) => `<div id="li${i}" class="card" style="position:relative;padding:22px 28px;margin-bottom:20px"><div style="font-size:20px;color:#ffd27a">${a}</div><div style="font-size:28px;font-weight:600;margin-top:6px">${b}</div></div>`).join('')}</div>`));
     r.append(term('rn', 710, 290, 1100, 520, '12-mac-apps', 24));
     r.append(html(`<div class="abs" id="pv" style="left:710px;top:835px;width:1100px;font-size:22px;color:var(--dim)">The runs shown: 2026-12-16 · a Mac with macOS 26.7.3 · Mobium built from source</div>`));
   },
   draw(t) {
-    [.6, 4.2, 6.6, 8.2].forEach((a, i) => set($('#li' + i), appear(t, a), 16));
-    set($('#rn').parentElement, appear(t, 9.5), 20); set($('#pv'), appear(t, 18), 10);
-    $('#rn').innerHTML = D.run.filter(l => l.trim()).map((l, i) => t >= 10 + i * .7 ? (l.startsWith('#') ? `<span style="color:var(--dim)">${esc(l)}</span>` : '<span class="prompt">$</span> ' + esc(l.replace(/\s+#.*$/, ''))) : null).filter(l => l !== null).join('\n');
+    [1.4, 3, 4.6, 7.4].forEach((a, i) => set($('#li' + i), appear(t, a), 16));
+    set($('#rn').parentElement, appear(t, 10), 20); set($('#pv'), appear(t, 18), 10);
+    $('#rn').innerHTML = D.run.filter(l => l.trim()).map((l, i) => t >= 12 + i * .9 ? (l.startsWith('#') ? `<span style="color:var(--dim)">${esc(l)}</span>` : '<span class="prompt">$</span> ' + esc(l.replace(/\s+#.*$/, ''))) : null).filter(l => l !== null).join('\n');
   } });
 
 S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
@@ -289,7 +327,7 @@ S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
   footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
   build(r) {
     r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
-    const L = [['Read', 'through Accessibility', 'var(--cyan)'], ['Act', 'real clicks, keys and menus', 'var(--ok)'], ['Refuse', 'a click that goes nowhere', '#ffd27a'], ['Decide', 'by the app\'s own window', 'var(--ok)']];
+    const L = [['Read', 'through Accessibility', 'var(--cyan)'], ['Act', 'click, drag, hover, type', 'var(--ok)'], ['Refuse', 'a click that goes nowhere', '#ffd27a'], ['Decide', 'by the app\'s own window', 'var(--ok)']];
     r.append(html(`<div class="abs" style="left:760px;top:170px;width:1060px">
       <div class="kicker" id="o0">Give your AI agent a Mac</div>
       <div style="margin-top:30px">${L.map(([a, b, c], i) => `<div id="ol${i}" style="display:flex;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-size:36px"><b style="min-width:240px">${a}</b><span style="color:${c}">${b}</span></div>`).join('')}</div>
@@ -310,7 +348,7 @@ S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
       <h1 style="font-size:108px;margin-top:44px;line-height:1.04">Give your<br>AI agent<br><span class="grad">a Mac</span></h1>
       <div style="margin-top:36px;font-size:36px;color:var(--dim)">Real clicks, keys and menus in a native app</div></div>`));
     r.append(html(`<div class="abs" style="left:900px;top:230px;width:930px;height:577px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 12px #05070d,0 40px 120px rgba(80,90,255,.4);transform:rotate(2deg)"><img src="build/menu.png" style="width:100%;display:block"></div>`));
-    r.append(html(`<div class="abs" style="left:1290px;top:850px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:34px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">tapped label=Probe</div>`));
+    r.append(html(`<div class="abs" style="left:1290px;top:850px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--ok);font-size:34px;font-weight:700;color:var(--ok);box-shadow:0 20px 60px rgba(0,0,0,.5)">clicked label=Probe</div>`));
   },
   draw() {} });
 

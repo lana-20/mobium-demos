@@ -1,10 +1,11 @@
 # Demo 12 as a video tutorial
 
-A walkthrough of this demo, about three and a half minutes: your own Mac,
-named, and a moved mouse noticed; the window read through Accessibility;
-real clicks, keys and menus; the clicks that would go nowhere, refused; an
-agent doing a task over MCP; the Python check that decides; and the limits,
-with how to run it yourself.
+A walkthrough of this demo, about four and a half minutes, from one click to
+an agent doing a whole task: your own Mac, and a moved mouse noticed; the
+window read through Accessibility; real clicks, keys and menus; a double
+click, a drag and a hover; the clicks that would go nowhere, refused; an app
+with AI inside; an agent over MCP, and the JavaScript check that decides; and
+the limits, with how to run it yourself.
 Narrated by Kokoro's `af_heart` voice (Apache-2.0, run locally) from
 [`voiceover.md`](voiceover.md), with captions on screen and the narration
 in an SRT file. Music plays under the voice, ducked while it speaks.
@@ -15,13 +16,14 @@ Every frame comes from something that ran:
   from `agent.sh`, and `evidence/moved.mp4`, where a small program moves the
   pointer: a corner of the Mac's screen, over a plain backdrop. The seconds
   at which it changes were read off the frames (`timeline.py`, `TIMES`). The
-  takes are slowed where their label says so. The agent's plays in real
-  time, since it lasts 16 seconds.
+  takes are slowed or sped up where their label says so. The agent's plays in real
+  time, since it lasts 18 seconds.
 - **The terminals** are the README's commands and their real output. In
-  chapters 2 to 4, `--device macos` is left out of the commands to fit.
+  chapters 2 to 6, `--device macos` is in the terminal's title, to fit.
 - **The poster** is a frame of the script's take.
 
-There is no chapter on real phones: this demo drives a Mac.
+There is no chapter on real phones: this demo drives a Mac. The page's two
+sections on the agent and its check share chapter 7.
 
 ## Rebuild it
 

@@ -30,43 +30,53 @@ This is Mobium. Give your AI agent a Mac.
 
 @0.5 Map reads the window through macOS Accessibility, the interface VoiceOver relies on. Buttons, fields and labels, not pixels.
 @10.3 Each line is something to act on, with its name and its role. Probe is a menu, up in the menu bar.
-@17.6 The list has forty rows, and map names the eight on screen.
+@17.6 The list has forty rows, and map names the five on screen.
 @22.2 Scroll to turns the wheel until row thirty-five is in view.
 
 ## 3 · Click, type and menus · 30 s
 
-@0.5 Fill types with real key events, and tap moves the real pointer and clicks.
+@0.5 Fill types with real key events, and click moves the real pointer and clicks.
 @7.2 The app says it: signed in as mobium.
 @11.8 A right-click opens the button's menu, and add ten takes the counter to eleven.
 @17.7 The menu bar works too. Probe, then reset counter, and it's back to zero.
 @24.6 Command shift R, the menu's shortcut, does the same.
 
-## 4 · A click that would go nowhere · 28 s
+## 4 · Double-click, drag and hover · 27 s
+
+@0.5 Some work on a Mac takes more than a click.
+@4.9 A double click opens the file, and the app counts it: opened, one.
+@9.9 Drag picks the file up, carries it, and lets go over the tray. Dropped, one.
+@18.7 Hover rests the pointer on help, and a tip appears. It stays until the pointer moves.
+
+## 5 · A click that would go nowhere · 28 s
 
 @0.5 With a menu open, a Mac takes a click outside it as closing the menu. The button never gets it.
 @7.5 Mobium refuses that click, and names the menu that's in the way.
 @13.6 A sheet is the same. The window behind it ignores clicks, so Mobium refuses, and names the sheet.
 @20.9 Neither click moved the counter. A test that thinks it clicked is worse than one that stops.
 
-## 5 · The agent · 30 s
+## 6 · An app with AI inside · 31 s
 
-@0.5 Now an agent. Claude Code gets the task in plain words, and Mobium's M C P server as its only tool, held to this one app.
-@10.1 This is real time. It signs in, opens the Probe menu, and resets the counter, which started at three.
-@17.9 Add ten, from the right-click menu. Then increment, twice.
-@23.8 Five calls to Mobium, sixteen seconds. It says the count is twelve.
+@0.5 This box sorts a customer's message with the language model built into the Mac. No account, no key, and nothing is sent away.
+@9.1 To Mobium, it's a window like any other. Type the message, and click sort.
+@15.7 A model takes its time. So wait for the answer, instead of guessing how long to sleep.
+@23.4 And its wording can change. So check the kind it chose, billing, not a whole sentence.
 
-## 6 · The window decides · 20 s
+## 7 · The agent, and who decides · 40 s
 
-@0.5 The agent's word isn't the verdict. A Python check reads the window itself, through Mobium's client.
-@7.9 Signed in, count twelve. The claim matches the window, so it passes.
-@13.4 Claim eleven about the same window, and it fails. The check says why.
+@0.5 Now an agent gets the whole task, in plain words. Mobium's M C P server is its only tool.
+@7.5 This is real time. It signs in, then opens the file with a double click.
+@15.1 It drags the file to the tray, and sorts the message.
+@20.2 Six calls, eighteen seconds. It says billing.
+@25.1 But the agent's word isn't the verdict. A JavaScript check reads the window itself, and agrees.
+@32.5 Claim shipping about the same window, and the check fails, and says why.
 
-## 7 · Limits, and how to run it · 24 s
+## 8 · Limits, and how to run it · 26 s
 
-@0.5 What this doesn't show. It's one app, from Mobium's own check. Hover, drag, double click, and Electron apps aren't supported on a Mac.
-@9.5 To run it yourself, you need a Mac, with Accessibility allowed for your terminal.
-@15.7 Pip install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
+@0.5 What this doesn't show. It's one app and one model, and an easy message. Electron apps aren't supported on a Mac.
+@9.9 To run it yourself, you need a Mac with macOS twenty-six, and Accessibility allowed for your terminal.
+@17.9 Install Mobium, then run dot S H, and agent dot S H. Keep your hands off until each one ends.
 
 ## Outro · 13 s
 
-Read the window, act with real clicks, refuse the ones that go nowhere, and let the app decide. Try it yourself.
+Read the window, act with a real mouse and keyboard, refuse the clicks that go nowhere, and let the app decide. Try it yourself.

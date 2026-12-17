@@ -44,11 +44,13 @@ def steps(block):
 # When the recordings change, read off every frame of evidence/run.mp4
 # and evidence/agent/run.mp4.
 TIMES = {
-    "run": {"user": 2.5, "password": 3.7, "signedIn": 5.0, "one": 7.07, "context": 8.47, "eleven": 9.9,
-            "menu": 11.03, "reset": 15.53, "oneAgain": 16.6, "shortcut": 17.6, "sheet": 19.1,
-            "dismissed": 23.2, "scroll": 24.93, "row35": 29.7, "end": 33.7},
-    "agent": {"user": 4.43, "signedIn": 5.63, "menu": 6.17, "reset": 9.1, "context": 9.87, "ten": 12.8,
-              "eleven": 13.8, "twelve": 14.47, "end": 16.6},
+    "run": {"user": 2.7, "password": 3.87, "signedIn": 5.23, "one": 7.3, "context": 8.7, "eleven": 9.9,
+            "menu": 11.33, "reset": 15.83, "oneAgain": 16.93, "shortcut": 17.9, "opened": 19.4,
+            "carried": 22.1, "dropped": 23.5, "tip": 24.8, "sheet": 26.5, "dismissed": 30.75,
+            "message": 32.5, "sorting": 34.23, "sorted": 34.93, "scroll": 36.13, "row35": 45.83, "end": 48.6},
+    "agent": {"user": 4.33, "signedIn": 5.93, "opened": 6.63, "dropped": 12.5, "sorting": 14.17,
+              "sorted": 14.77, "end": 18.2},
+    "moved": {"scroll": 1.5, "away": 3.25, "end": 6.3},
 }
 
 
@@ -60,12 +62,14 @@ def main():
         "moved": steps(block_with(readme, cmd + "scroll-to", "the pointer moved")),
         "map": steps(block_with(readme, cmd + "map", "@e1 Username")),
         "scroll": steps(block_with(readme, cmd + "scroll-to", "is on screen")),
-        "type": steps(block_with(readme, cmd + "fill")),
-        "context": steps(block_with(readme, cmd + "tap testid=increment --button right")),
-        "menu": steps(block_with(readme, cmd + "tap label=Probe")),
-        "blocked": steps(block_with(readme, cmd + "tap testid=increment", '"Probe" menu is open')),
-        "verdict": block_with(readme, "agent says:"),
-        "wrong": steps(block_with(readme, "$ python3 verdict.py")),
+        "type": steps(block_with(readme, cmd + "fill testid=username")),
+        "context": steps(block_with(readme, cmd + "click testid=increment --button right")),
+        "menu": steps(block_with(readme, cmd + "click label=Probe")),
+        "mouse": steps(block_with(readme, cmd + "click testid=file --double")),
+        "blocked": steps(block_with(readme, cmd + "click testid=increment", '"Probe" menu is open')),
+        "ai": steps(block_with(readme, cmd + "fill testid=message")),
+        "verdict": block_with(readme, "agent says:", "PASS"),
+        "wrong": steps(block_with(readme, "$ node verdict.mjs")),
         "run": block_with(readme, "python3 -m venv"),
         "times": TIMES,
     }

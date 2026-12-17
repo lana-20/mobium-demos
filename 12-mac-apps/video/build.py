@@ -50,7 +50,10 @@ def scene(s):
             f"[{k + 1}:v]trim=start={f['from']}:end={f['to']},setpts=(PTS-STARTPTS)/{f['speed']},fps={FPS},"
             + fit(f, hole) +
             f"tpad=start_mode=clone:start_duration={f['start']}:stop_mode=clone:stop_duration={dur}[f{k}]")
-        graph.append(f"[b{k}][f{k}]overlay={hole['x']}:{hole['y']}:eof_action=repeat[b{k + 1}]")
+        # A second recording in the same hole takes over when it starts.
+        later = any(g["hole"] == f["hole"] for g in s["footage"][:k])
+        when = f":enable='gte(t,{f['start']})'" if later else ""
+        graph.append(f"[b{k}][f{k}]overlay={hole['x']}:{hole['y']}:eof_action=repeat{when}[b{k + 1}]")
     n = len(s["footage"])
     graph.append(f"[b{n}][0:v]overlay=0:0,format=yuv420p[v]")
     out = os.path.join(B, "scenes", f"{s['id']}.mp4")

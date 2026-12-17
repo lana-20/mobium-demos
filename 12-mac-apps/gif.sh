@@ -10,4 +10,4 @@ make() {  # take, out without extension
 }
 make capture/run.mov evidence/run
 make capture/agent.mov evidence/agent/run
-make capture/moved.mov evidence/moved
+make capture/moved.mov evidence/moved; rm -f evidence/moved.gif  # the page shows no GIF of it
