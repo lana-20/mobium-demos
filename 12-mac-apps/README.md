@@ -11,6 +11,20 @@ real mouse and keyboard events.
 Here a script, then an agent, use MobiumDesk, a small SwiftUI app, inside a
 macOS virtual machine. The app's own words decide whether each one worked.
 
+## Watch the tutorial
+
+Three and a half minutes, narrated: a Mac that is not a virtual machine,
+refused; the window read through Accessibility; clicks, keys and menus; the
+clicks that would go nowhere, refused; an agent over MCP; and the check that
+decides.
+
+[<img src="video/tutorial.png" width="640" alt="The tutorial's first frame: Give your AI agent a Mac, beside MobiumDesk with its Probe menu open">](https://github.com/lana-20/mobium-demos/releases/tag/demo12-video)
+
+The [release](https://github.com/lana-20/mobium-demos/releases/tag/demo12-video)
+has the video in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## First, it refuses
 
 A Mac has one pointer and one keyboard, and somebody may be using them. On
