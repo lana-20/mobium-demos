@@ -82,3 +82,22 @@ layout without a full render.
 | `music.py` | Generates the music bed, or loops a given track to the video's length |
 | `tts.py` | Speaks any text in a chosen voice, for trying voices |
 | `fonts/` | Outfit and JetBrains Mono, both under the SIL Open Font License |
+
+## The vertical cut
+
+[`social/`](social/) makes a 37-second vertical video for phones and feeds:
+1080x1920, music only, every headline on screen. It uses the real phones'
+runs alone: the test file at twice its speed, then the agent at five times,
+then the Go check of the agent's claim, passing and with $70.00.
+
+https://github.com/user-attachments/assets/ff37a5a5-94b7-452a-9612-a4392535b38d
+
+```sh
+CHROME=<chrome-headless-shell> python3 -I social/build.py --track <music.m4a>
+```
+
+`social/cards.html` draws each layer: the headlines, the phone frames, the
+badges, the terminals and the end card. `social/build.py` screenshots them
+and lays the recordings under them with ffmpeg, into
+`social/out/mobium-demo3-vertical.mp4`. Use a headless shell for `CHROME`,
+not the Chrome you browse with.

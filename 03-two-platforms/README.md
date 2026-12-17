@@ -26,8 +26,9 @@ which platform it is on:
 ]}
 ```
 
-The store's own suite works the same way: 26 tests in two files, all 26
-passing on each platform in one run.
+The store's own suite works the same way: 27 tests in two files, all 27
+passing on each platform in one run
+([`evidence/suite.txt`](evidence/suite.txt)).
 
 ## Watch the tutorial
 
@@ -36,13 +37,18 @@ platforms at once, one locator vocabulary, an agent with the CLI checked
 from Go, an ambiguous locator refused, and the same test and agent on real
 phones.
 
-https://github.com/user-attachments/assets/fd9fac34-110d-48b6-88b0-1c6413eed524
+https://github.com/user-attachments/assets/35e9f644-a93c-4be3-8dec-24a65cc47934
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo3-video)
 has it in 1080p with its chapters, and the captions are in
 [`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
 rebuild it, is in [`video/`](video/).
+
+For phones, a 37-second vertical cut of the real phones' runs: the test
+file, the agent, and the Go check of its claim.
+
+https://github.com/user-attachments/assets/ff37a5a5-94b7-452a-9612-a4392535b38d
 
 ## An agent with the CLI
 
@@ -314,6 +320,9 @@ branch, on an Android 17 emulator and an iOS 27.0 simulator; the agent and
 the Go tests ran on v0.2.0-rc2, on the same emulator and an iOS 26.5
 simulator. The phone runs were on 2026-12-09, with Mobium built from main at
 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on iOS 27.2.1.
+The store's suite ran on 2026-12-17, on v0.2.0-rc2, Morpho Market's tests at
+620eee4, the same emulator and the iOS 26.5 simulator: 54 passed in 11
+minutes.
 
 Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**.
 Next: **[4. Turn off animations, and your taps stop
