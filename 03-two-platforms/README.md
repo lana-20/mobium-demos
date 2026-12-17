@@ -26,8 +26,9 @@ which platform it is on:
 ]}
 ```
 
-The store's own suite works the same way: 26 tests in two files, all 26
-passing on each platform in one run.
+The store's own suite works the same way: 27 tests in two files, all 27
+passing on each platform in one run
+([`evidence/suite.txt`](evidence/suite.txt)).
 
 ## Watch the tutorial
 
@@ -314,6 +315,9 @@ branch, on an Android 17 emulator and an iOS 27.0 simulator; the agent and
 the Go tests ran on v0.2.0-rc2, on the same emulator and an iOS 26.5
 simulator. The phone runs were on 2026-12-09, with Mobium built from main at
 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on iOS 27.2.1.
+The store's suite ran on 2026-12-17, on v0.2.0-rc2, Morpho Market's tests at
+620eee4, the same emulator and the iOS 26.5 simulator: 54 passed in 11
+minutes.
 
 Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**.
 Next: **[4. Turn off animations, and your taps stop
