@@ -21,6 +21,7 @@ Every command and output here was run as shown, on the devices named.
 | 10 | [Can your test hear?](10-can-your-test-hear/) | What an app played, heard and asserted on an emulator and a simulator: a player that plays nothing, pitch and order, a call over the sound; and a capture that checks it can hear before it says silence |
 | 11 | [Find the one element you mean](11-find-one-element/) | A locator that matches ten buttons: what the tree, an XPath and Vibium on the web make of it, and how Mobium refuses it and names the row with `within`, on both platforms, checked from Python |
 | 12 | [Give your AI agent a Mac](12-mac-apps/) | A native Mac app in a virtual machine, read through Accessibility and driven with real clicks, keys and menus; a Mac that is not a virtual machine refused, and a click that would go nowhere; an agent over MCP, and Python decides |
+| 13 | [One store, two desktops](13-one-store-two-desktops/) | One sentence buys the same order in a native Mac app and a native Windows app; the same ids and commands on both, a click behind a dialog refused, and plain code that reads each receipt and catches the same tax bug twice |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
 and [MobiumApp](https://github.com/mobiumdev/mobium-app), and on a Mac

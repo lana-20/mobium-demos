@@ -191,3 +191,5 @@ The runs shown are from 2026-12-16, with Mobium 0.2.0rc2 from pip, in a
 virtual machine on macOS 26.6.2. The refusal is from a Mac on macOS 26.7.3.
 
 Previous: **[11. Find the one element you mean](../11-find-one-element/)**.
+
+Next: **[13. One store, two desktops](../13-one-store-two-desktops/)**.

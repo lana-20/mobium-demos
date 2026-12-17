@@ -1,0 +1,47 @@
+$ mobium --device macos map
+@e1 Shop (button, selected)
+@e2 Cart, 0 items (button)
+@e3 Orders (button)
+@e4 Search (input)
+@e5 ScrollArea (list)
+@e6 All (button, selected)
+@e7 Apparel (button)
+@e8 Drinkware (button)
+@e9 Accessories (button)
+@e10 Gift Cards (button)
+@e11 Price (button)
+@e12 Sort: Featured (button)
+@e13 catalogList (list)
+@e14 Logo Tee $24.00 (button)
+@e15 Map Before You Tap Hoodie $58.00 (button)
+@e16 Morpho Dad Hat $26.00 (button)
+@e17 Headless Beanie $22.00 Out of stock (button)
+@e18 Zero Runtime Dependencies Socks $13.99 (button)
+@e19 Wait For It Mug $16.00 (button)
+@e20 No sleep() Tumbler $32.00 (button)
+@e21 Real Device Verified Phone Case $29.00 (button)
+@e22 Close (button)
+@e23 Full Screen (button)
+@e24 Minimize (button)
+@e25 Apple (button)
+@e26 Morpho Market (button)
+@e27 Edit (button)
+@e28 View (button)
+@e29 Store (button)
+@e30 Window (button)
+@e31 Help (button)
+$ mobium --device macos tap testid=product_mug
+tapped testid=product_mug at (995, 1029)
+$ mobium --device macos tap testid=addToCart
+tapped testid=addToCart at (1555, 545)
+$ mobium --device macos tap testid=viewCart
+tapped testid=viewCart at (1819, 1314)
+$ mobium --device macos tap testid=lineMinus_mug
+tapped testid=lineMinus_mug at (1633, 300)
+$ mobium --device macos tap testid=checkoutBtn
+error: testid=checkoutBtn failed check receivesEvents: a dialog is over the app — "alert" — and it is underneath — answer the dialog first
+next: app_alert lists the dialog's buttons; press one with app_alert button, by its caption or its position from 1 (accept or dismiss answer a dialog of one or two buttons), or tap one from app_map
+$ mobium --device macos alert --button Cancel
+pressed "Cancel" on the dialog "alert\nRemove Wait For It Mug?"
+$ mobium --device macos text testid=lineQty_mug
+1

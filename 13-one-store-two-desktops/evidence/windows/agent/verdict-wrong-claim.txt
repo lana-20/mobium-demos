@@ -1,0 +1,7 @@
+Merchandise              $64.00   want $64.00
+Discount (WELCOME10)     -$6.40   want -$6.40
+Shipping                  $5.99   want $5.99
+Tax                       $5.64   want $5.64
+Total                    $69.23   want $69.23
+the agent says           $64.00
+FAIL: the agent said $64.00, the receipt says $69.23

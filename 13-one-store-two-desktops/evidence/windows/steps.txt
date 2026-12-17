@@ -1,0 +1,40 @@
+$ mobium --device windows map
+@e1 Minimize (button)
+@e2 Maximize (button)
+@e3 Close (button)
+@e4 Store (button)
+@e5 Shop (button, selected)
+@e6 Cart, 0 items (button)
+@e7 Orders (button)
+@e8 Search (input)
+@e9 All (button, selected)
+@e10 Apparel (button)
+@e11 Drinkware (button)
+@e12 Accessories (button)
+@e13 Gift Cards (button)
+@e14 Price (button)
+@e15 Sort: Featured (button)
+@e16 catalogList (list)
+@e17 Logo Tee (button)
+@e18 Map Before You Tap Hoodie (button)
+@e19 Morpho Dad Hat (button)
+@e20 Headless Beanie (button)
+@e21 Zero Runtime Dependencies Socks (button)
+@e22 Wait For It Mug (button)
+@e23 No sleep() Tumbler (button)
+@e24 Real Device Verified Phone Case (button)
+$ mobium --device windows tap testid=product_mug
+tapped testid=product_mug at (510, 593)
+$ mobium --device windows tap testid=addToCart
+tapped testid=addToCart at (780, 327)
+$ mobium --device windows tap testid=viewCart
+tapped testid=viewCart at (904, 655)
+$ mobium --device windows tap testid=lineMinus_mug
+tapped testid=lineMinus_mug at (805, 183)
+$ mobium --device windows tap testid=checkoutBtn
+error: testid=checkoutBtn failed check receivesEvents: a dialog is over the app — "Please confirm" — and it is underneath — answer the dialog first
+next: app_alert lists the dialog's buttons; press one with app_alert button, by its caption or its position from 1 (accept or dismiss answer a dialog of one or two buttons), or tap one from app_map
+$ mobium --device windows alert --button Cancel
+pressed "Cancel" on the dialog "Please confirm\nPlease confirm\nRemove Wait For It Mug?"
+$ mobium --device windows text testid=lineQty_mug
+1

@@ -1,0 +1,8 @@
+Merchandise              $64.00   want $64.00
+Discount (WELCOME10)     -$6.40   want -$6.40
+Shipping                  $5.99   want $5.99
+Tax                       $6.21   want $5.64
+Total                    $69.80   want $69.23
+the agent says           $69.80
+FAIL: Tax is $6.21, and should be $5.64
+FAIL: Total is $69.80, and should be $69.23
