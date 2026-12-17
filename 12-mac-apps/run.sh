@@ -60,7 +60,8 @@ try() {
 ok() { try "$@"; [ $code = 0 ] || fail "exit $code"; sleep "${PAUSE:-0.6}"; }
 no() { try "$@"; [ $code != 0 ] || fail "this should have been refused"; sleep "${PAUSE:-0.6}"; }
 quiet() { guard; "$MOBIUM" --device macos "$@" >/dev/null 2>&1; }
-count() { quiet wait "text=Count: $1" --timeout 5s || fail "the app does not say Count: $1"; put "# the app says Count: $1"; }
+says() { quiet wait "text=$1" --timeout 5s || fail "the app does not say $1"; put "# the app says $1"; }
+count() { says "Count: $1"; }
 
 export MOBIUM_SESSION=demo12 MOBIUM_APPS=$APP
 "$HERE/build.sh" >/dev/null
@@ -83,29 +84,44 @@ ok map
 put ""; put "# type, and sign in"
 ok fill testid=username mobium
 ok fill testid=password hunter2
-ok tap 'label=Sign In,role=button'
+ok click 'label=Sign In,role=button'
 ok wait 'text=Signed in as mobium'
 put ""; put "# click, then right-click"
-ok tap testid=increment
+ok click testid=increment
 count 1
-ok tap testid=increment --button right
-ok tap 'label=Add Ten'
+ok click testid=increment --button right
+ok click 'label=Add Ten'
 count 11
 put ""; put "# the menu bar, then its shortcut"
-ok tap label=Probe
-no tap testid=increment
-ok tap 'label=Reset Counter'
+ok click label=Probe
+no click testid=increment
+ok click 'label=Reset Counter'
 count 0
-ok tap testid=increment
+ok click testid=increment
 count 1
 ok press cmd+shift+r
 count 0
+put ""; put "# double-click, drag, hover"
+ok click testid=file --double
+says 'Opened: 1'
+ok drag testid=file testid=tray
+says 'Dropped: 1'
+ok hover testid=help
+says 'Drag the file into the tray'
 put ""; put "# a click behind a sheet is refused"
-ok tap testid=show-sheet
+ok click testid=show-sheet
 quiet wait testid=dismiss --timeout 5s || fail "the sheet did not open"
-no tap testid=increment
+no click testid=increment
 ok alert --button Dismiss
 count 0
+put ""; put "# an answer from the model on this Mac"
+if [ "$("$HERE/build/MobiumDesk.app/Contents/MacOS/MobiumDesk" --model)" = ready ]; then
+  ok fill testid=message 'I was charged twice for my order.'
+  ok click testid=sort
+  ok wait 'text=Sorted as: Billing' --timeout 30s
+else
+  put "# skipped: Apple Intelligence is not on, so this Mac has no model to ask"
+fi
 put ""; put "# scroll to a row out of view"
 ok scroll-to 'text=Row 35'
 sleep 1
