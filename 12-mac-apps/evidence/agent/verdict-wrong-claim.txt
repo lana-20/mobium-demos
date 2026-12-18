@@ -1,0 +1,3 @@
+agent says:  Shipping
+window says: Signed in as mobium, Opened: 1, Dropped: 1, Sorted as: Billing
+FAIL: the agent said Shipping, the window says Billing

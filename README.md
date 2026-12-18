@@ -20,9 +20,11 @@ Every command and output here was run as shown, on the devices named.
 | 9 | [Test the bad network, not just the good one](09-bad-network/) | Latency, a slow 3G and airplane mode on an emulator, timed by the app; the cache and adb reverse that hide them; checks only a bad network can make |
 | 10 | [Can your test hear?](10-can-your-test-hear/) | What an app played, heard and asserted on an emulator and a simulator: a player that plays nothing, pitch and order, a call over the sound; and a capture that checks it can hear before it says silence |
 | 11 | [Find the one element you mean](11-find-one-element/) | A locator that matches ten buttons: what the tree, an XPath and Vibium on the web make of it, and how Mobium refuses it and names the row with `within`, on both platforms, checked from Python |
+| 12 | [Give your AI agent a Mac](12-mac-apps/) | A native Mac app on your own Mac, read through Accessibility and driven with a real mouse and keyboard: click, double-click, drag, hover and menus; a click that would go nowhere refused; a model on the Mac asked and its answer checked; an agent over MCP, and a JavaScript check decides |
 
 The apps under test are [Morpho Market](https://github.com/mobiumdev/morpho-market)
-and [MobiumApp](https://github.com/mobiumdev/mobium-app).
+and [MobiumApp](https://github.com/mobiumdev/mobium-app), and on a Mac
+MobiumDesk, from Mobium's own macOS check.
 
 ## Explainers
 
