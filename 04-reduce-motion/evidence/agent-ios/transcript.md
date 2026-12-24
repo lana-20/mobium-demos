@@ -1,33 +1,33 @@
 # What the agent did
 
-Model: `claude-opus-5-5`. 7 commands, 10 turns, 55 s, $0.27 of tokens.
+Model: `claude-opus-5-5`. 7 commands, 10 turns, 58 s, $0.26 of tokens.
 
 | # | Tool | Command | Output, first lines |
 | --- | --- | --- | --- |
 | 1 | Skill | `mobile-check` | the skill, loaded |
-| 2 | Bash | `cd /private<path> which mobium \|\| ls bin; mobium devices; mobium --device <device> accessibility; mobium --device <device> map` | <path> / emulator-5554                          device     (android emulator, model: sdk_gphone64_arm64, Android 17 (API 37), navigation:... |
-| 3 | Bash | `D="--device <device>"; mobium $D tap @e11 && mobium $D map && mobium $D text` | **refused:** A variable in this command can't be checked before it runs |
-| 4 | Bash | `mobium --device <device> tap @e11 && mobium --device <device> map` | tapped @e11 at (603, 2145) / @e1 Back (button) |
-| 5 | Bash | `M="mobium --device <device>"; mobium --device <device> accessibility reduce_motion on; for pair in "Honoring" "Ignoring"; do for i in 1 2; do mobium --device <device> tap "label=Replay $pair" >/dev/null; s=$(python3 -c 'import time;print(time.time())'); mobium --device <device> tap "label=$pair target"; e=$(python3 -c 'import time;print(time.time())'); python3 -c "print('$pair run $i: %.2fs' % ($e-$s))"; done; done` | **refused:** A variable in this command can't be checked before it runs |
-| 6 | Bash | `mobium --device <device> accessibility reduce_motion on && mobium --device <device> accessibility \| grep reduce_motion` | reduce_motion on (was off) — put back when the session ends / reduce_motion                on   (changed by this session; put back when i... |
-| 7 | Bash | `cd /private<path> for i in 1 2; do mobium --device <device> tap "label=Replay Honoring" >/dev/null; time mobium --device <device> tap "label=Honoring target"; mobium --device <device> tap "label=Replay Ignoring" >/dev/null; time mobium --device <device> tap "label=Ignoring target"; done` | tapped label=Honoring target at (354, 1237) / mobium --device <device> tap   0.01s user 0.01s system 2% cpu 0.664 total |
-| 8 | Bash | `mobium --device <device> accessibility reduce_motion off; for i in 1 2; do mobium --device <device> tap "label=Replay Honoring" >/dev/null; time mobium --device <device> tap "label=Honoring target"; mobium --device <device> tap "label=Replay Ignoring" >/dev/null; time mobium --device <device> tap "label=Ignoring target"; done; mobium --device <device> accessibility \| grep reduce_motion` | reduce_motion off (was on) — as the session found it / tapped label=Honoring target at (354, 1237) |
+| 2 | Bash | `which mobium \|\| ls ./bin; mobium devices; mobium accessibility --device <device>; mobium current --device <device>; mobium map --device <device>` | <path> / <another device>                         device     (android device, model: Pixel_8_Pro, Android 17 (API 37), navigation: gestures) |
+| 3 | Bash | `D="--device <device>"; mobium tap @e11 $D && mobium map $D` | **refused:** A variable in this command can't be checked before it runs |
+| 4 | Bash | `mobium tap @e11 --device <device> && mobium map --device <device>` | tapped @e11 at (603, 2145) / @e1 Back (button) |
+| 5 | Bash | `cd /tmp; for t in Honoring Ignoring; do mobium tap "label=Replay $t" --device <device> >/dev/null; s=$(python3 -c 'import time;print(time.time())'); mobium tap "label=$t target" --device <device>; e=$(python3 -c 'import time;print(time.time())'); echo "$t: $(python3 -c "print(round($e-$s,2))")s"; done` | **refused:** A variable in this command can't be checked before it runs |
+| 6 | Bash | `mobium tap "label=Replay Honoring" --device <device> && time mobium tap "label=Honoring target" --device <device>; mobium tap "label=Replay Ignoring" --device <device> && time mobium tap "label=Ignoring target" --device <device>` | tapped label=Replay Honoring at (603, 1066) / tapped label=Honoring target at (354, 1237) |
+| 7 | Bash | `mobium accessibility reduce_motion on --device <device>; mobium map --device <device>; for i in 1 2; do mobium tap "label=Replay Honoring" --device <device> && time mobium tap "label=Honoring target" --device <device>; mobium tap "label=Replay Ignoring" --device <device> && time mobium tap "label=Ignoring target" --device <device>; done` | reduce_motion on (was off) — put back when the session ends / @e1 Back (button) |
+| 8 | Bash | `mobium accessibility reduce_motion off --device <device>; mobium accessibility --device <device> \| head -1; mobium text --device <device>` | reduce_motion off (was on) — as the session found it / reduce_motion                off |
 
 ## The agent's answer
 
-I timed taps on both targets and found that the one labelled "Honoring target" honors reduce-motion, and the one labelled "Ignoring target" ignores it. Here the labels turned out to match what the targets actually do.
+The target labeled "Honoring target" honors reduce-motion, and "Ignoring target" ignores it. So the labels turn out to be accurate, but I worked that out from tap timings on the simulator, not from the labels.
 
-For each target I pressed its Replay button, then timed how long a tap on the target took. A mobium tap waits for its target to stop moving, so a longer tap means the target was still sliding in. I ran each target twice with the setting on and twice with it off:
+Mobium waits for a target to stop moving before it taps it, so the time from tapping Replay to the tap on the target landing shows how long the slide-in lasted.
 
-| Target | reduce_motion on | reduce_motion off |
+| reduce_motion | Honoring target | Ignoring target |
 |---|---|---|
-| Honoring target | 0.66s, 0.66s | 1.96s, 1.96s |
-| Ignoring target | 1.97s, 2.09s | 2.08s, 2.05s |
+| off (baseline) | 1.96 s | 1.99 s |
+| on, run 1 | 0.67 s | 1.98 s |
+| on, run 2 | 0.66 s | 2.04 s |
 
-- **Honoring target:** with the setting on, the tap goes through right away because the target doesn't slide. With it off, the tap waits about 2s for the slide to finish.
-- **Ignoring target:** the tap waits about 2s either way, so it slides whether or not the setting is on.
+With the setting on, the "Honoring target" stopped animating and was ready in about 0.66 s, while the "Ignoring target" still took the full ~2 s, same as with the setting off. Both runs gave the same result.
 
-reduce_motion was off when I started, and it is off again now. I checked this by reading the setting back.
+reduce_motion was off when I started. I turned it on for the test and then back off, and reading it back confirms it is off.
 
 honors: Honoring target
 ignores: Ignoring target

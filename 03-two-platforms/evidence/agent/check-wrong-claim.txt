@@ -4,9 +4,9 @@
     agent_test.go:63: the agent said "$70.00", the screen says $80.00
 === RUN   TestAgentCart/ios
     agent_test.go:55: ios: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
---- FAIL: TestAgentCart (0.82s)
-    --- FAIL: TestAgentCart/android (0.07s)
-    --- PASS: TestAgentCart/ios (0.75s)
+--- FAIL: TestAgentCart (0.94s)
+    --- FAIL: TestAgentCart/android (0.10s)
+    --- PASS: TestAgentCart/ios (0.84s)
 FAIL
 exit status 1
-FAIL	github.com/lana-20/mobium-demos/03-two-platforms/go	1.069s
+FAIL	github.com/lana-20/mobium-demos/03-two-platforms/go	1.099s

@@ -19,7 +19,7 @@ tapped label=Replay Honoring at (540, 935)
 $ mobium tap 'label=Honoring target'
 tapped label=Honoring target at (316, 1092)
 $ mobium text testid=honoringResult
-Honoring: tapped 2567ms after replay
+Honoring: tapped 3270ms after replay
 ```
 
 There was no sleep between the two taps. The second one waited for the
@@ -60,10 +60,10 @@ launch each time, and puts the device's setting back however it ends:
 
 | Device | reduce_motion | Honoring target | Control | The honoring step, wall clock |
 | --- | --- | --- | --- | --- |
-| Android 17 emulator | off | 2600 ms | 2584 ms | 4.5 s |
-| | **on** | **666 ms** | 2584 ms | **2.7 s** |
-| iPhone 17 Pro simulator, iOS 26.5 | off | 2000 ms | 2033 ms | 2.7 s |
-| | **on** | **650 ms** | 2016 ms | **1.4 s** |
+| Android 17 emulator | off | 2582 ms | 2583 ms | 4.6 s |
+| | **on** | **617 ms** | 2584 ms | **2.6 s** |
+| iPhone 17 Pro simulator, iOS 26.5 | off | 2000 ms | 2016 ms | 2.7 s |
+| | **on** | **667 ms** | 2017 ms | **1.4 s** |
 
 Medians of five. Every value is in [`evidence/`](evidence/). The control
 didn't move, which is the point of having it: what changed was the app's
@@ -80,24 +80,24 @@ MobiumApp, and asks:
 > ignores it, by turning the setting on and timing taps, not by reading the
 > app's labels or notes. Leave reduce_motion as you found it.
 
-On the Android emulator it took 10 commands and 41 seconds. It turned the
-setting on, replayed each target and timed the tap with `time`, ran the pair
-again in the other order, and turned the setting off to see the honoring
-target slow down again. Then it put the setting back and read it to make
-sure:
+On the Android emulator it took 10 commands and 89 seconds. It turned the
+setting on, replayed each target and timed the tap, first with `time`, then
+with a clock read before and after each command. It turned the setting off
+to time both targets again, and on once more. Then it put the setting back
+and read it to make sure:
 
 ```
-| Reduce motion | Target | Tap time |
-|---|---|---|
-| on | Honoring target | 0.27 s, then 0.87 s |
-| on | Ignoring target | 2.58 s, then 2.60 s |
-| off | Honoring target | 2.47 s |
+| Reduce motion | Honoring target | Ignoring target |
+| --- | --- | --- |
+| Off (baseline) | 2.96 s | 2.92 s |
+| On, run 1 | 0.52 s | 2.95 s |
+| On, run 2 | 1.14 s | 2.83 s |
 
 honors: Honoring target
 ignores: Ignoring target
 ```
 
-On the simulator it took 7 commands and 55 seconds, and ran both conditions
+On the simulator it took 7 commands and 58 seconds, and ran the setting on
 twice. The full transcripts are in
 [`evidence/agent-android/`](evidence/agent-android/transcript.md) and
 [`evidence/agent-ios/`](evidence/agent-ios/transcript.md).
@@ -128,8 +128,8 @@ Replay, and the one claimed to ignore it must still take 1.8 s or more:
 ```
 $ java -cp $JAR MotionCheck.java emulator-5554 "Honoring target" "Ignoring target"
 reduce_motion on (was off)
-Honoring target (claimed to honor it): 251 ms, under 1500
-Ignoring target (claimed to ignore it): 2583 ms, at least 1800
+Honoring target (claimed to honor it): 364 ms, under 1500
+Ignoring target (claimed to ignore it): 2717 ms, at least 1800
 PASS
 ```
 
@@ -139,12 +139,12 @@ with the claim swapped, and it fails:
 ```
 $ java -cp $JAR MotionCheck.java emulator-5554 "Ignoring target" "Honoring target"
 reduce_motion on (was off)
-Ignoring target (claimed to honor it): 2549 ms, NOT under 1500
-Honoring target (claimed to ignore it): 251 ms, NOT at least 1800
+Ignoring target (claimed to honor it): 2734 ms, NOT under 1500
+Honoring target (claimed to ignore it): 435 ms, NOT at least 1800
 FAIL
 ```
 
-The simulator gave the same verdicts: 750 ms and 1950 ms, PASS; swapped,
+The simulator gave the same verdicts: 733 ms and 1966 ms, PASS; swapped,
 FAIL. Both runs also read reduce_motion before and after the agent:
 `off` both times.
 
@@ -167,12 +167,13 @@ kinder to use.
 
 ### What Mobium refuses, and why
 
-Some things never hold still. Press Celebrate and the Motion Demo drops
-confetti. Each piece can be found, but none of them stops moving:
+Some things never hold still. Turn on "Pieces visible to automation",
+press Celebrate, and the Motion Demo drops confetti. Each piece can be
+found, but none of them stops moving. On the iOS simulator:
 
 ```
 $ mobium tap testid=confetti37
-error: testid=confetti37 failed check stable: it is still moving after 5s — it was at [512,1415][533,1448] and is now at [498,1834][519,1868] — something on this screen animates continuously, so act on it with app_tap x/y if that is expected
+error: testid=confetti37 failed check stable: it is still moving after 5s — it was at [87,915][111,954] and is now at [90,996][114,1038] — something on this screen animates continuously, so act on it with app_tap x/y if that is expected
 ```
 
 Tapping it anyway would mean tapping where it was, which is no longer where
@@ -183,15 +184,14 @@ at all.
 
 ## On real phones
 
-The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five,
-run on 2026-12-01:
+The same switch on an iPhone 15 Plus and a Pixel 8 Pro, medians of five:
 
 | Device | reduce_motion | Honoring target | Control | The honoring step, wall clock |
 | --- | --- | --- | --- | --- |
-| iPhone 15 Plus | off | 3130 ms | 3296 ms | 4.4 s |
-| | **on** | **831 ms** | 3297 ms | **2.1 s** |
-| Pixel 8 Pro | off | 3101 ms | 3109 ms | 5.7 s |
-| | **on** | **835 ms** | 2978 ms | **3.9 s** |
+| iPhone 15 Plus | off | 3080 ms | 3279 ms | 4.3 s |
+| | **on** | **816 ms** | 3213 ms | **2.0 s** |
+| Pixel 8 Pro | off | 3110 ms | 3059 ms | 5.6 s |
+| | **on** | **820 ms** | 3085 ms | **3.7 s** |
 
 On the iPhone the switch goes through Xcode 27.1's devicectl, about a second
 a change. Each phone's settings were read before and compared after, and
@@ -204,8 +204,8 @@ The agent and the Java check ran on both phones too, with the same prompt:
 
 | Phone | The agent | `MotionCheck.java` on its claim | With the claim swapped |
 | --- | --- | --- | --- |
-| Pixel 8 Pro | right, 14 commands, 81 s | PASS: 877 ms and 3116 ms | FAIL |
-| iPhone 15 Plus | right, 9 commands, 73 s | PASS: 666 ms and 3295 ms | FAIL |
+| Pixel 8 Pro | right, 8 commands, 66 s | PASS: 1177 ms and 3084 ms | FAIL |
+| iPhone 15 Plus | right, 8 commands, 76 s | PASS: 699 ms and 3080 ms | FAIL |
 
 ```
 reduce_motion was off before the agent, off after it, and off after the checks
@@ -227,15 +227,15 @@ You need:
   or later, and Python 3.
 - Mobium from pip, in a venv: the CLI and the skill. Mobium's Java client
   isn't on Maven Central yet, so it is built from a clone at the same
-  release.
+  release, 0.2.0.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium
+pip install mobium
 
-git clone --depth 1 --branch v0.2.0-rc2 https://github.com/mobiumdev/mobium.git
+git clone --depth 1 --branch v0.2.0 https://github.com/mobiumdev/mobium.git
 (cd mobium/clients/java && ./mvnw -q install -DskipTests)    # into ~/.m2
-JAR=~/.m2/repository/dev/mobium/mobium/0.1.0-SNAPSHOT/mobium-0.1.0-SNAPSHOT.jar
+JAR=~/.m2/repository/dev/mobium/mobium/0.2.0-SNAPSHOT/mobium-0.2.0-SNAPSHOT.jar
 
 ./run.sh emulator-5554 5        # the table, Android
 ./run.sh <simulator-udid> 5     # the table, iOS
@@ -249,17 +249,16 @@ JAR=~/.m2/repository/dev/mobium/mobium/0.1.0-SNAPSHOT/mobium-0.1.0-SNAPSHOT.jar
 
 The scripts change a device-wide setting and always put it back. `MODEL`
 picks the agent's model (default `claude-opus-5-5`), and `BUDGET_USD` caps
-its spend (default 5; each run above cost $0.27 to $0.32). `MotionCheck.java`
+its spend (default 5; each run above cost $0.26 to $0.28). `MotionCheck.java`
 runs on its own too:
 
 ```sh
 java -cp $JAR MotionCheck.java emulator-5554 "Honoring target" "Ignoring target"
 ```
 
-The runs above were on 2026-12-09 with Mobium v0.2.0-rc2 and MobiumApp
-v1.0.0. The agent's phone runs were the same day, with Mobium built from
-main at 6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on
-iOS 27.2.1; the phone table is from 2026-12-01.
+Every run above was on 2026-12-23 with Mobium 0.2.0: on an Android 17
+emulator, an iPhone 17 Pro simulator on iOS 26.5, a Pixel 8 Pro on Android
+17 and an iPhone 15 Plus on iOS 27.2.1.
 
 Previous: **[3. One test, two platforms](../03-two-platforms/)**. Next:
 **[5. Skip the setup with a deep link](../05-deep-link-setup/)**.
