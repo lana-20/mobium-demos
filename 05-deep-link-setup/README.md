@@ -66,7 +66,7 @@ shows nothing.
 On Android, Mobium can ask which app a link resolves to before opening it.
 If that is the app already in front, no other app can arrive, so there is
 nothing to wait for but the app's own screen
-([CHALLENGES 436](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#436-a-link-into-the-app-in-front-waited-for-an-app-that-could-not-come)).
+([CHALLENGES 436](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#436-a-link-into-the-app-in-front-waited-for-an-app-that-could-not-come)).
 The link that shows nothing now takes 1.3 s, and the reset 0.51 s, with
 the empty cart already on screen when `open` answers. A web link still waits
 for Chrome and names it.
@@ -74,7 +74,7 @@ for Chrome and names it.
 iOS itself can't say which app a link opens until it has opened. On a
 simulator, Mobium reads the link schemes the installed apps declare, so it
 knows `mobiumshop://` stays in the store and skips the wait there too
-([CHALLENGES 493](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#493-an-app-limit-refused-the-apps-own-links-on-an-ios-simulator)). Measured on the same simulator, three rounds
+([CHALLENGES 493](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#493-an-app-limit-refused-the-apps-own-links-on-an-ios-simulator)). Measured on the same simulator, three rounds
 without that change and five with it: the bug link went from 4.3 s to
 2.5 s, and the reset from 3.2 s to 2.8 s. A real iPhone's apps can't be read
 from the Mac, so it keeps the wait.
@@ -213,7 +213,7 @@ next: check the link's scheme, or install the app that handles it; app_list_apps
 Before Mobium v0.1.0 it failed in each platform's own words: adb's "Activity not
 started, unable to resolve Intent" and simctl's "LSApplicationWorkspaceErrorDomain
 error 115", with nothing an agent or a test could act on
-([CHALLENGES 437](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#437-a-link-nothing-opens-failed-in-the-platforms-words-with-no-remedy)).
+([CHALLENGES 437](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#437-a-link-nothing-opens-failed-in-the-platforms-words-with-no-remedy)).
 A setup step that silently did nothing would let every test after it run in
 the wrong state, so a dead link has to fail where it is opened.
 
@@ -233,7 +233,7 @@ Morpho Market?" prompt. [`setup.py`](setup.py) passed on both.
 A dead link on the iPhone first failed in WebDriverAgent's words,
 `LSApplicationWorkspaceErrorDomain Code=115`, because the fix above read
 only the simulator's. Mobium now refuses it on a phone in the same plain
-words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#447-a-link-nothing-opens-still-failed-in-webdriveragents-words-on-a-real-iphone)).
+words ([CHALLENGES 447](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#447-a-link-nothing-opens-still-failed-in-webdriveragents-words-on-a-real-iphone)).
 
 ## Run it yourself
 
