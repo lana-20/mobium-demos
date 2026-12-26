@@ -13,25 +13,25 @@ and an emulator, and it shops:
 The app is [Morpho Market](https://github.com/mobiumdev/morpho-market), a
 checkout built for testing: a catalog, a cart, codes, shipping, tax, a card
 form and an order number. Below, Claude Code does it on an Android 17
-emulator, at double speed. It took 29 Mobium calls and 65 seconds, and the
+emulator, at double speed. It took 25 Mobium calls and 76 seconds, and the
 store's own confirmation read **Order MS-000001 placed, $69.23**.
 
 <p align="center">
   <img src="evidence/run.gif" width="280" alt="An agent buys two tees and a mug in Morpho Market on an Android emulator, from the catalog to order MS-000001 placed, shown at double speed">
 </p>
 
-It was run three times from a fresh store, on Mobium v0.1.0 and
+It was run three times from a fresh store, on Mobium 0.2.0 and
 `claude-opus-5-5`. Each run placed the order. No script told it where
 anything was, and no two runs took the same path:
 
 | Run | Mobium calls | Time | Tokens |
 | --- | --- | --- | --- |
-| 1 | 26 | 83 s | $0.90 |
-| 2 | 23 | 80 s | $0.55 |
-| 3 (shown) | 29 | 65 s | $0.49 |
+| 1 | 23 | 77 s | $0.91 |
+| 2 | 25 | 95 s | $0.59 |
+| 3 (shown) | 25 | 76 s | $0.57 |
 
-Runs 1 and 2, and two more on a Pixel 8 Pro, are in
-[`support/takes-2026-12-07/`](support/takes-2026-12-07/).
+Runs 1 and 2, and another on a Pixel 8 Pro, are in
+[`support/takes-2026-12-23/`](support/takes-2026-12-23/).
 
 ## Watch the tutorial
 
@@ -54,7 +54,7 @@ Python client:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium
+pip install mobium
 mobium boot <your-avd-or-simulator>     # an AVD's name, or a simulator's name or UDID
 
 # On an Android emulator:
@@ -86,7 +86,8 @@ locator that will still find it after the screen changes:
 
 ```json
 {"ref": "@e1", "label": "Search", "role": "input",
- "locator": {"kind": "testid", "value": "searchField", "exact": true}}
+ "locator": {"kind": "testid", "value": "searchField", "exact": true,
+             "string": "testid=\"searchField\""}}
 ```
 
 From there the transcript reads like a tester's notes. The agent opens the
@@ -104,7 +105,7 @@ grades the agent's answer against the store's screen:
 ./run.sh emulator-5554
 # resetting the store
 # asking claude-opus-5-5: In Morpho Market, buy two Logo Tees ...
-# took 65s
+# took 76s
 # agent says:  MS-000001, $69.23
 # screen says: MS-000001, $69.23
 # task costs:  $69.23
@@ -160,7 +161,7 @@ far). Given the right total it passes. Given `$70.00`, it fails and says
 why:
 
 ```
-TimedOutError: timed out after 10.04s waiting for text=$70.00 to become visible — it is not on screen
+TimedOutError: timed out after 10.064s waiting for text=$70.00 to become visible — it is not on screen
 ```
 
 This matters more for an agent than for a script. A script fails where it
@@ -170,7 +171,7 @@ it on the device.
 ### A non-deterministic agent, graded by deterministic checks
 
 The agent will not do the same thing twice. Across the three runs above it
-made 23 to 29 calls, batched steps differently, and checked its work at
+made 23 to 25 calls, batched steps differently, and checked its work at
 different points. A test that asserts the agent's path would fail on a run
 that bought the right things.
 
@@ -216,7 +217,7 @@ it opens:
 
 ```
 https://example.com would open in com.android.chrome, and this Mobium may act only on dev.mobium.shop
-next: open a link an allowed app handles, or open the app with app_launch
+next: give the link to an allowed app with app, or open a link an allowed app handles
 ```
 
 The store's own links, such as `mobiumshop://reset`, still open.
@@ -233,24 +234,34 @@ it was given.
 The same sentence, on an iPhone 18 Pro simulator (iOS 27.0), a Pixel 8 Pro
 (Android 17) and an iPhone 15 Plus (iOS 27.2.1), each from a reset store.
 Each placed **Order MS-000001, $69.23**, and `verdict.py` checked the
-agent's claim on the device. All four ran on Mobium v0.1.0 on 2026-12-07.
-Two more emulator runs and two more Pixel runs are in
-[`support/`](support/takes-2026-12-07/). On the phones, the status bar is
-blurred: its notification icons say which apps the owner uses.
+agent's claim on the device. All four ran on Mobium 0.2.0 on 2026-12-23.
+Two more emulator runs and another Pixel run are in
+[`support/`](support/takes-2026-12-23/).
 
 | Android 17 emulator | iOS 27.0 simulator | Pixel 8 Pro | iPhone 15 Plus |
 | :---: | :---: | :---: | :---: |
 | <img src="evidence/run.gif" width="160" alt="The agent's run on an Android 17 emulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/simulator/run.gif" width="160" alt="The agent's run on an iPhone 18 Pro simulator, ending on order MS-000001 placed, at double speed"> | <img src="evidence/android-phone/run.gif" width="160" alt="The agent's run on a Pixel 8 Pro, ending on order MS-000001 placed, at double speed"> | <img src="evidence/iphone/run.gif" width="160" alt="The agent's run on an iPhone 15 Plus, ending on order MS-000001 placed, at double speed"> |
-| 29 calls, 65 s | 35 calls, 118 s | 21 calls, 117 s | 42 calls, 156 s |
+| 25 calls, 76 s | 37 calls, 132 s | 24 calls, 103 s | 36 calls, 160 s |
 
 Each phone's transcript is in [`evidence/`](evidence/), with the device
 written as `<iphone>` or `<android-phone>`: a phone's id is its owner's.
 
 The limit held on both. The Pixel refused the web link by name, as the
 emulator did, and opened the store's own. An iPhone can't say which app a
-link opens before it opens, so under `--apps` it refuses every link, the
-store's `mobiumshop://reset` included. An agent held to one app on an
-iPhone gets there with `app_launch` and taps.
+link opens before it opens, so under `--apps` it refuses a link on its own,
+the store's `mobiumshop://reset` included:
+
+```
+app_open_url cannot tell which app mobiumshop://reset would open in before it opens, and this Mobium may act only on dev.mobium.shop
+next: give the link to an allowed app with app, which opens it there and nowhere else
+```
+
+Given to the store by name, the same link opens there:
+
+```
+$ MOBIUM_APPS=dev.mobium.shop mobium open mobiumshop://reset --app dev.mobium.shop
+gave mobiumshop://reset to dev.mobium.shop
+```
 
 Before running on your own phone, turn on Do Not Disturb: the recording
 and the agent's screenshots are of the whole screen, banners included.
@@ -276,13 +287,14 @@ iPhone UDID, and holds the agent to that device: Mobium refuses a call that
 names another one. It checks for what it needs before it starts. On a
 simulator, the video ends at the agent's last call. `MODEL` picks the
 agent's model (default `claude-opus-5-5`); `BUDGET_USD` caps a run's spend
-(default 5). A run cost $0.49 to $0.99 of tokens. `EVIDENCE=<dir>` keeps a
+(default 5). A run cost $0.51 to $0.91 of tokens. `EVIDENCE=<dir>` keeps a
 run's evidence apart from the one shown here. However a run ends, `run.sh`
 stops the recording and Mobium's daemons before it exits.
 
 [`evidence/`](evidence/) holds the run shown here: the screen recording
 (`run.mp4`), the GIF, the store's last screen as text and as an image, the
-transcript and the verdict. The runs above were on 2026-12-07 with Mobium
-v0.1.0.
+transcript and the verdict. The runs above were on 2026-12-23 with Mobium
+0.2.0, on an Android 17 emulator, an iPhone 18 Pro simulator (iOS 27.0), a
+Pixel 8 Pro (Android 17) and an iPhone 15 Plus (iOS 27.2.1).
 
 Next: **[2. When the screen lies to your agent](../02-screen-lies/)**.

@@ -47,19 +47,19 @@ to report back. The agent has to work out the store from the screen.
 ## 4 · Watch the agent shop · 70 s
 
 @0 This is the real run, sped up. On the right, every call it makes.
-@4.6 First it asks what's on screen. App map gives each element a locator
-that lasts.
-@11 It opens the Logo Tee, picks size M, adds a second one, and checks that
-M is really selected before it moves on.
-@20.5 Back to the catalog for the mug. Then the cart, where it types the
-code welcome ten and applies it.
-@33.8 On the address form, a single batch call fills every field and picks
-the state.
-@44.8 Here, a Continue tap doesn't go through. The agent reads the screen
-again, and tries once more.
-@52.6 The card goes in with one more batch. It checks the review against
+@6.0 First it asks what it can work with: the device, and the one app it
+may use.
+@11.7 It opens a session on the store. App map gives each element a
+locator that lasts.
+@17.9 It opens the Logo Tee, picks size M, adds a second one, and checks
+that M is really selected before it moves on.
+@27.5 Back to the catalog for the mug. Then the cart, where it types the
+code welcome ten and applies it. Standard shipping is already picked.
+@43.7 On the address form, a single batch call fills every field, and then
+it picks the state.
+@53.8 The card goes in with one more batch. It checks the review against
 the task, and places the order.
-@61.2 Order M S one placed. At sixty-nine dollars and twenty-three cents.
+@61.3 Order M S one placed. At sixty-nine dollars and twenty-three cents.
 
 ## 5 · Don't take its word for it · 30 s
 
@@ -85,8 +85,8 @@ Chrome? Also refused.
 
 @0 Here's the same sentence on four devices: an Android emulator, an iOS
 simulator, a Pixel, and an iPhone.
-@8 No two runs took the same path. They used anywhere from twenty-one to
-forty-two calls.
+@8 No two runs took the same path. They used anywhere from twenty-four to
+thirty-seven calls.
 @15 And every one placed the same order, for the same total, and passed the
 same check.
 

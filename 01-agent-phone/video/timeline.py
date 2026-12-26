@@ -19,8 +19,8 @@ EV = os.path.join(HERE, "..", "evidence")
 # When each screen first shows on the take, read off its frames. A call's
 # time cannot say it: a batch can tap Back and nothing changes, and the next
 # call does it.
-STAGES = [(0.0, "Catalog"), (7.51, "Logo Tee"), (24.65, "Mug"), (34.66, "Cart"), (41.85, "Delivery"),
-          (44.23, "Address"), (68.3, "Payment"), (81.18, "Review"), (85.5, "Placed")]
+STAGES = [(0.0, "Catalog"), (22.58, "Logo Tee"), (46.46, "Mug"), (53.94, "Cart"), (64.48, "Delivery"),
+          (71.19, "Address"), (90.54, "Payment"), (100.95, "Review"), (107.83, "Placed")]
 
 
 def short(name, args):

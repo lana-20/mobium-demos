@@ -11,8 +11,8 @@ This is Mobium. Turn off animations, and your taps stop waiting.
 Press Replay, and the target slides in. Then tap it, with no sleep in between.
 
 4
-00:00:22,000 --> 00:00:26,475
-The tap waits for the slide to end. The app says two point six seconds.
+00:00:22,000 --> 00:00:26,575
+The tap waits for the slide to end. The app says three point three seconds.
 
 5
 00:00:27,700 --> 00:00:32,200
@@ -35,8 +35,8 @@ The control slides whatever the setting says. Its time didn't move.
 Which animations honor the setting? Ask an agent: Claude Code, the mobile check skill, and only the Mobium command.
 
 10
-00:01:11,042 --> 00:01:16,142
-It turns the setting on, times each tap, and turns it off again, as a control.
+00:01:11,042 --> 00:01:16,417
+It turns the setting on, times each tap, turns it off as a control, and on again.
 
 11
 00:01:19,042 --> 00:01:22,492
@@ -83,8 +83,8 @@ Confetti never holds still. After five seconds, Mobium refuses, and shows both p
 Tapping a moving thing on purpose? Ask for a point.
 
 22
-00:02:43,042 --> 00:02:51,067
-On a Pixel and an iPhone, the honoring target drops to about eight hundred and thirty milliseconds. The control doesn't move.
+00:02:43,042 --> 00:02:50,967
+On a Pixel and an iPhone, the honoring target drops to about eight hundred and twenty milliseconds. The control doesn't move.
 
 23
 00:02:52,042 --> 00:02:56,067

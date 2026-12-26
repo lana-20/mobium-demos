@@ -13,7 +13,7 @@ the simulator is on its home screen: a new session starts WebDriverAgent, whose 
 === NAME  TestCart/ios
     cart_test.go:65: ios: merchandise $80.00
 --- PASS: TestCart (0.00s)
-    --- PASS: TestCart/android (10.10s)
-    --- PASS: TestCart/ios (21.33s)
+    --- PASS: TestCart/android (11.17s)
+    --- PASS: TestCart/ios (22.82s)
 PASS
-ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	21.635s
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	23.148s

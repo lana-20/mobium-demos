@@ -11,9 +11,9 @@ checks what it left.
 
 ```sh
 $ mobium test --config mobium.config.json --reporter list
-  ok    [android · emulator-5554] cart.test.json › the cart's plus buttons, found the same way on both (13.4s)
-  ok    [ios · B2580DC0-…] cart.test.json › the cart's plus buttons, found the same way on both (25s)
-2 passed (25s)
+  ok    [android · emulator-5554] cart.test.json › the cart's plus buttons, found the same way on both (28.9s)
+  ok    [ios · B2580DC0-…] cart.test.json › the cart's plus buttons, found the same way on both (40.3s)
+2 passed (40.3s)
 ```
 
 The config names two projects, one device each. Nothing in the test says
@@ -53,7 +53,7 @@ https://github.com/user-attachments/assets/ff37a5a5-94b7-452a-9612-a4392535b38d
 ## An agent with the CLI
 
 Claude Code gets one sentence, the `mobile-check` skill, and the `mobium`
-command, and fills both carts. Below, at double speed: 16 commands, 70
+command, and fills both carts. Below, at double speed: 16 commands, 77
 seconds, `claude-opus-5-5`.
 
 <img src="evidence/agent/both.gif" width="480" alt="An agent fills the cart on an Android emulator, left, then an iOS simulator, right: two Logo Tees in size M and two mugs, ending on both carts at $80.00, shown at double speed">
@@ -111,16 +111,16 @@ if claim := os.Getenv(p.claim); claim != merch {
 $ go test -run TestAgentCart -v
     agent_test.go:55: android: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
     agent_test.go:55: ios: the cart shows 2 Logo Tee (M), 2 Wait For It Mug, merchandise $80.00
---- PASS: TestAgentCart (0.83s)
-    --- PASS: TestAgentCart/android (0.08s)
-    --- PASS: TestAgentCart/ios (0.75s)
+--- PASS: TestAgentCart (0.92s)
+    --- PASS: TestAgentCart/android (0.11s)
+    --- PASS: TestAgentCart/ios (0.81s)
 ```
 
 Given a claim the screen does not back, it fails, saying both:
 
 ```
     agent_test.go:63: the agent said "$70.00", the screen says $80.00
-    --- FAIL: TestAgentCart/android (0.07s)
+    --- FAIL: TestAgentCart/android (0.10s)
 ```
 
 ## One vocabulary
@@ -131,7 +131,8 @@ the same locator for each button:
 ```
 $ mobium map --json     # the mug's + button, trimmed; the same on Android and iOS
 {"label": "+", "role": "button",
- "locator": {"kind": "testid", "value": "linePlus_mug", "exact": true}}
+ "locator": {"kind": "testid", "value": "linePlus_mug", "exact": true,
+             "string": "testid=\"linePlus_mug\""}}
 ```
 
 `testid=` is the id the app gave: `testTag` in Compose and
@@ -197,20 +198,20 @@ $ MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> go test -v
     cart_test.go:65: android: merchandise $80.00
     cart_test.go:65: ios: merchandise $80.00
 --- PASS: TestCart (0.00s)
-    --- PASS: TestCart/android (10.10s)
-    --- PASS: TestCart/ios (21.33s)
+    --- PASS: TestCart/android (11.17s)
+    --- PASS: TestCart/ios (22.82s)
 PASS
-ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	21.635s
+ok  	github.com/lana-20/mobium-demos/03-two-platforms/go	23.148s
 ```
 
 Both platforms together took as long as iOS alone. Expect `$70.00` instead,
 and both fail at that line, saying what the screen shows:
 
 ```
---- FAIL: TestCart/android (19.95s)
-    cart_test.go:62: app_wait_for: timed out after 10.022s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
---- FAIL: TestCart/ios (30.96s)
-    cart_test.go:62: app_wait_for: timed out after 10.191s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+--- FAIL: TestCart/android (20.82s)
+    cart_test.go:62: app_wait_for: timed out after 10.004s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
+--- FAIL: TestCart/ios (33.34s)
+    cart_test.go:62: app_wait_for: timed out after 10.227s waiting for testid=sumMerch to say exactly "$70.00" — its text is "$80.00"
 ```
 
 ### What Mobium refuses, and why
@@ -237,9 +238,9 @@ takes an emulator and a simulator:
 
 ```
 $ ./run.sh <pixel> <iphone>
-  ok    [android · Pixel_8_Pro] cart.test.json › the cart's plus buttons, found the same way on both (19.2s)
-  ok    [ios · iPhone 15 Plus] cart.test.json › the cart's plus buttons, found the same way on both (32.4s)
-2 passed (32.4s)
+  ok    [android · Pixel_8_Pro] cart.test.json › the cart's plus buttons, found the same way on both (23s)
+  ok    [ios · iPhone 15 Plus] cart.test.json › the cart's plus buttons, found the same way on both (36.4s)
+2 passed (36.4s)
 ```
 
 The steps from Go passed on both phones too, in one parallel run:
@@ -249,12 +250,12 @@ $ MOBIUM_ANDROID_DEVICE=<pixel> MOBIUM_IOS_DEVICE=<iphone> go test -run 'TestCar
     cart_test.go:65: ios: merchandise $80.00
     cart_test.go:65: android: merchandise $80.00
 --- PASS: TestCart (0.00s)
-    --- PASS: TestCart/ios (28.78s)
-    --- PASS: TestCart/android (55.79s)
+    --- PASS: TestCart/ios (28.40s)
+    --- PASS: TestCart/android (56.77s)
 ```
 
 And the agent filled both carts, with the same sentence and the same skill:
-18 commands, 67 seconds. `TestAgentCart` read both screens and agreed, and
+15 commands, 82 seconds. `TestAgentCart` read both screens and agreed, and
 failed on a claim of `$70.00`, as on the emulator and the simulator.
 
 <img src="evidence/agent-phones/both.gif" width="480" alt="The agent fills the cart on a Pixel 8 Pro, left, and an iPhone 15 Plus, right: two Logo Tees in size M and two mugs, ending on both carts at $80.00, shown at double speed">
@@ -289,16 +290,16 @@ You need:
   CLI, the MCP server and the skill.
 
 ```sh
-go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2
+go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0
 mobium skill install               # the mobile-check skill, into .claude/skills
 
 MOBIUM_ANDROID_DEVICE=emulator-5554 MOBIUM_IOS_DEVICE=<udid> \
   mobium test --config mobium.config.json
 ./run.sh emulator-5554 <udid>      # the same, with both screens recorded
-./gif.sh 23 14 "" 37.7             # its GIF: from where the store first shows, to the test's end
+./gif.sh 27.6 21.9 "" 55.9         # its GIF: from where the store first shows, to the test's end
 
 ./agent.sh emulator-5554 <udid>    # the agent, both screens recorded, then TestAgentCart
-EVIDENCE=$PWD/evidence/agent ./gif.sh 3.5 3.5
+EVIDENCE=$PWD/evidence/agent ./gif.sh 5.3 5.9
 
 ./run.sh <phone-serial> <iphone-udid>      # the same on phones, into evidence/phones/
 ./agent.sh <phone-serial> <iphone-udid>    # into evidence/agent-phones/
@@ -314,15 +315,12 @@ and recordings, the Go test's output, passing and with the wrong total, and
 in [`evidence/agent/`](evidence/agent/) the agent's transcript, recordings
 and check; [`evidence/phones/`](evidence/phones/) and
 [`evidence/agent-phones/`](evidence/agent-phones/) hold the same for the
-phones. On phones the recordings start where the store first shows. The test
-file's run was recorded on 2026-12-01, with Mobium built from its main
-branch, on an Android 17 emulator and an iOS 27.0 simulator; the agent and
-the Go tests ran on v0.2.0-rc2, on the same emulator and an iOS 26.5
-simulator. The phone runs were on 2026-12-09, with Mobium built from main at
-6a0a2ad, on a Pixel 8 Pro on Android 17 and an iPhone 15 Plus on iOS 27.2.1.
-The store's suite ran on 2026-12-17, on v0.2.0-rc2, Morpho Market's tests at
-620eee4, the same emulator and the iOS 26.5 simulator: 54 passed in 11
-minutes.
+phones. On phones the recordings start where the store first shows. Every
+run shown is from 2026-12-23, with Mobium 0.2.0: the test file, the agent,
+the Go tests and the store's suite on an Android 17 emulator and an iPhone
+18 Pro simulator on iOS 27.0, and the phone runs on a Pixel 8 Pro on
+Android 17 and an iPhone 15 Plus on iOS 27.2.1. The store's suite, Morpho
+Market's tests at 620eee4: 54 passed in 14 minutes.
 
 Previous: **[2. When the screen lies to your agent](../02-screen-lies/)**.
 Next: **[4. Turn off animations, and your taps stop

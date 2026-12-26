@@ -116,7 +116,7 @@ function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 // ---------------------------------------------------------------- scenes
 // The recordings in ../evidence: where each store first shows, and where its
 // test is done (the cart's Checkout reached delivery).
-const A0 = 23, A1 = 36, I0 = 14, I1 = 37, A_ASP = 1080 / 2400, I_ASP = 588 / 1278;
+const A0 = 27.6, A1 = 53, I0 = 21.9, I1 = 55.8, A_ASP = 1080 / 2400, I_ASP = 588 / 1278;
 const vid = { a: '../evidence/android.mp4', i: '../evidence/ios.mp4' };
 const S = [];
 const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px"></pre></div>`);
@@ -128,7 +128,7 @@ const codeCard = (id, x, y, w, h, title, size) => html(`<div class="card" id="${
 const coldA = phone(1010, 110, 860, A_ASP, 40), coldI = phone(1440, 110, 860, I_ASP, 40);
 S.push({ id: 'cold', dur: 7, chrome: false,
   holes: [coldA, coldI],
-  footage: [{ src: vid.a, hole: 0, start: 0, from: A0, to: A1, speed: 3.6 }, { src: vid.i, hole: 1, start: 0, from: I0, to: I1, speed: 3.6 }],
+  footage: [{ src: vid.a, hole: 0, start: 0, from: A0, to: A1, speed: 5 }, { src: vid.i, hole: 1, start: 0, from: I0, to: I1, speed: 5 }],
   build(r) {
     r.append(bezel(coldA)); r.append(bezel(coldI));
     r.append(html(`<div class="abs" style="left:150px;top:290px;width:820px">
@@ -138,7 +138,7 @@ S.push({ id: 'cold', dur: 7, chrome: false,
       <h1 style="font-size:92px" class="grad" id="l3">At the same time.</h1>
       <div style="margin-top:44px;font-size:34px;color:var(--dim)" id="sub">Jetpack Compose and SwiftUI, driven by one file with Mobium.</div>
     </div>`));
-    r.append(html(`<div class="abs chip" id="spd" style="left:1430px;top:1010px;transform:translateX(-50%);font-size:20px">3.6× speed</div>`));
+    r.append(html(`<div class="abs chip" id="spd" style="left:1430px;top:1010px;transform:translateX(-50%);font-size:20px">5× speed</div>`));
   },
   draw(t) {
     set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .3), 30); set($('#l2'), appear(t, 1.4), 30);
@@ -206,24 +206,24 @@ S.push({ id: 'file', dur: 22, chapter: 'One test file',
       .replace(/<span class="out">(\s*)ok(\s)/g, '<span class="out">$1<span class="ok">ok</span>$2').replace(/<span class="out">(\d+ passed)/g, '<span class="ok">$1');
   } });
 
-const runA = phone(600, 165, 640, A_ASP, 34), runI = phone(1060, 165, 640, I_ASP, 34), RUN0 = 2;
-const doneA = RUN0 + (A1 - A0), doneI = RUN0 + (I1 - I0);
+const runA = phone(600, 165, 640, A_ASP, 34), runI = phone(1060, 165, 640, I_ASP, 34), RUN0 = 2, RUNS = 1.5;
+const doneA = RUN0 + (A1 - A0) / RUNS, doneI = RUN0 + (I1 - I0) / RUNS;
 S.push({ id: 'run', dur: 30, chapter: 'Both at once',
-  captions: [[.5, 8, 'That run, <b>in real time</b>, each phone from when its store shows.'],
+  captions: [[.5, 8, 'That run, at <b>1.5× speed</b>, each phone from when its store shows.'],
              [8, 16, 'Tee in size M, the mug, the cart: <b>the same steps, in the same words.</b>'],
-             [16, 23.3, 'Android finishes in <b>13.4 s</b>, iOS in <b>25 s</b>. <b>Both pass.</b>'],
+             [16, 23.3, 'Android finishes in <b>28.9 s</b>, iOS in <b>40.3 s</b>. <b>Both pass.</b>'],
              [23.5, 29.6, 'Each step is checked by <b>what the app says next</b>, not by the tap.']],
   holes: [runA, runI],
-  footage: [{ src: vid.a, hole: 0, start: RUN0, from: A0, to: A1, speed: 1 }, { src: vid.i, hole: 1, start: RUN0, from: I0, to: I1, speed: 1 }],
+  footage: [{ src: vid.a, hole: 0, start: RUN0, from: A0, to: A1, speed: RUNS }, { src: vid.i, hole: 1, start: RUN0, from: I0, to: I1, speed: RUNS }],
   build(r) {
     r.append(heading(3, 'Both at once', 140));
     [[runA, 'Android', 'Jetpack Compose', 'a'], [runI, 'iOS', 'SwiftUI', 'i']].forEach(([p, plat, ui, k]) => {
       r.append(bezel(p));
       r.append(html(`<div class="abs" style="left:${p.x - 40}px;top:${p.y + p.h + 24}px;width:${p.w + 80}px;text-align:center">
         <div style="font-size:28px;font-weight:600">${plat}</div><div style="font-size:21px;color:var(--dim);margin-top:4px">${ui}</div></div>`));
-      r.append(html(`<div class="abs" id="ok${k}" style="left:${p.x}px;top:${p.y + p.h - 130}px;width:${p.w}px;text-align:center"><span style="display:inline-block;padding:12px 22px;border-radius:14px;background:rgba(14,18,30,.92);border:1px solid var(--ok);font-size:26px;font-weight:600;color:var(--ok)">✓ ok · ${k === 'a' ? '13.4 s' : '25 s'}</span></div>`));
+      r.append(html(`<div class="abs" id="ok${k}" style="left:${p.x}px;top:${p.y + p.h - 130}px;width:${p.w}px;text-align:center"><span style="display:inline-block;padding:12px 22px;border-radius:14px;background:rgba(14,18,30,.92);border:1px solid var(--ok);font-size:26px;font-weight:600;color:var(--ok)">✓ ok · ${k === 'a' ? '28.9 s' : '40.3 s'}</span></div>`));
     });
-    r.append(html(`<div class="abs chip" id="rtc" style="left:1500px;top:190px;font-size:20px">real time</div>`));
+    r.append(html(`<div class="abs chip" id="rtc" style="left:1500px;top:190px;font-size:20px">1.5× speed</div>`));
   },
   draw(t) { set($('#oka'), appear(t, doneA, .35), 16); set($('#oki'), appear(t, doneI, .35), 16); set($('#rtc'), appear(t, .6), 0); } });
 
@@ -252,7 +252,7 @@ const green = h => h.replace(/<span class="out">((?:    )?--- PASS[^<]*|PASS|ok[
 const red = h => h.replace(/class="err"/g, 'style="color:var(--bad)"');
 S.push({ id: 'go', dur: 30, chapter: 'From Go',
   captions: [[.5, 9.8, 'The steps from <b>Go</b>, as an ordinary <code>go test</code>: <b>one parallel subtest per platform.</b>'],
-             [10, 17.8, 'Both pass, together in <b>22 s</b>: as long as iOS alone.'],
+             [10, 17.8, 'Both pass, together in <b>23 s</b>: as long as iOS alone.'],
              [18, 29.6, 'Expect <b>$70.00</b> instead, and both fail, <b>saying what the screen shows.</b>']],
   holes: [],
   build(r) {
@@ -270,7 +270,7 @@ S.push({ id: 'go', dur: 30, chapter: 'From Go',
   } });
 
 // The agent's recordings: from where each reset store shows to the end.
-const AG0 = 3.5, AGA1 = 68.5, AGI1 = 69.4, AGS = 5, AG_AT = 1.2;
+const AGA0 = 5.3, AGI0 = 5.9, AGA1 = 50, AGI1 = 79.3, AGS = 5, AG_AT = 1.2;
 const vidAg = { a: '../evidence/agent/android.mp4', i: '../evidence/agent/ios.mp4' };
 const agA = phone(1180, 200, 660, A_ASP, 32), agI = phone(1530, 200, 660, I_ASP, 32);
 const short = (c, n = 64) => c.length > n ? c.slice(0, n - 1) + '…' : c;
@@ -284,7 +284,7 @@ S.push({ id: 'agent', dur: 36, chapter: 'An agent, checked from Go',
              [15, 24.8, 'The agent says <b>$80.00</b> on both. Go reads both carts <b>from the agent\'s session.</b>'],
              [25, 35.6, 'The screens agree: <b>pass</b>. Claim <b>$70.00</b>, and it <b>fails, saying both.</b>']],
   holes: [agA, agI],
-  footage: [{ src: vidAg.a, hole: 0, start: AG_AT, from: AG0, to: AGA1, speed: AGS }, { src: vidAg.i, hole: 1, start: AG_AT, from: AG0, to: AGI1, speed: AGS }],
+  footage: [{ src: vidAg.a, hole: 0, start: AG_AT, from: AGA0, to: AGA1, speed: AGS }, { src: vidAg.i, hole: 1, start: AG_AT, from: AGI0, to: AGI1, speed: AGS }],
   build(r) {
     r.append(heading(6, 'An agent, checked from Go', 140));
     [[agA, 'Android'], [agI, 'iOS']].forEach(([p, plat]) => {
@@ -304,7 +304,7 @@ S.push({ id: 'agent', dur: 36, chapter: 'An agent, checked from Go',
     const shown = agentCmds.filter((c, i) => t >= AG_AT + .2 + i * (13 / agentCmds.length)).slice(-14);
     $('#ag').innerHTML = `<span class="out">${esc('$ mobium skill install')}</span>\n<span class="out">${esc(D.skill[1])}</span>\n` +
       shown.map(c => c.refused ? `<span style="color:var(--bad)">${esc('✗ ' + c.cmd)}  refused</span>` : `<span class="out">${esc('› ' + c.cmd)}</span>`).join('\n') +
-      (t > AG_AT + 13.4 ? `\n<span style="color:var(--ok)">android: $80.00\nios: $80.00</span>` : '');
+      (t > AG_AT + (AGI1 - AGI0) / AGS ? `\n<span style="color:var(--ok)">android: $80.00\nios: $80.00</span>` : '');
     set($('#agc'), toGo, 20); set($('#agt').parentElement, appear(t, 17.5, .4), 20);
     $('#agcc').innerHTML = lines(agentGo, t, 15.4, .3);
     $('#agt').innerHTML = t < 25 ? green(lines(agentPass, t, 18, .3, cls))
@@ -326,25 +326,25 @@ S.push({ id: 'refuse', dur: 16, chapter: 'Ambiguous? Refused.',
 // the agent, late into the same holes, at five times its.
 const label = (p, top, sub) => html(`<div class="abs" style="left:${p.x - 40}px;top:${p.y + p.h + 22}px;width:${p.w + 80}px;text-align:center">
   <div style="font-size:26px;font-weight:600">${top}</div>${sub ? `<div style="font-size:20px;color:var(--dim);margin-top:4px">${sub}</div>` : ''}</div>`);
-const PA_ASP = 1008 / 2244, PI_ASP = 588 / 1274, PH_AG = 16.5;
+const PA_ASP = 1008 / 2244, PI_ASP = 588 / 1274, PH_AG = 17;
 const phA = phone(1170, 200, 640, PA_ASP, 32), phI = phone(1520, 200, 640, PI_ASP, 32);
 const [phCmds, phSecs] = D.phoneAgent;
 S.push({ id: 'phones', dur: 32, chapter: 'On real phones',
   captions: [[.5, 8.8, 'A Pixel and an iPhone: the same config, the same file, <b>no change to the test</b>.'],
              [9, 16.3, 'The steps from Go <b>passed on both phones</b>, in one parallel run.'],
-             [16.5, 24.8, `The agent filled both carts: <b>${phCmds} commands, ${phSecs} seconds</b>.`],
+             [17, 24.8, `The agent filled both carts: <b>${phCmds} commands, ${phSecs} seconds</b>.`],
              [25, 31.6, 'Go read both screens, and <b>agreed</b>.']],
   holes: [phA, phI],
-  footage: [{ src: '../evidence/phones/android.mp4', hole: 0, start: 1, from: 0, to: 29.8, speed: 2 },
-            { src: '../evidence/phones/ios.mp4', hole: 1, start: 1, from: 0, to: 28.9, speed: 2 },
-            { src: '../evidence/agent-phones/android.mp4', hole: 0, start: PH_AG, from: 0, to: 48.5, speed: 5, late: true },
-            { src: '../evidence/agent-phones/ios.mp4', hole: 1, start: PH_AG, from: 0, to: 76.5, speed: 5, late: true }],
+  footage: [{ src: '../evidence/phones/android.mp4', hole: 0, start: 1, from: 0, to: 31, speed: 2 },
+            { src: '../evidence/phones/ios.mp4', hole: 1, start: 1, from: 0, to: 31.5, speed: 2 },
+            { src: '../evidence/agent-phones/android.mp4', hole: 0, start: PH_AG, from: 0, to: 53, speed: 5.5, late: true },
+            { src: '../evidence/agent-phones/ios.mp4', hole: 1, start: PH_AG, from: 0, to: 82, speed: 5.5, late: true }],
   build(r) {
     r.append(heading(8, 'On real phones'));
     r.append(bezel(phA)); r.append(label(phA, 'Pixel 8 Pro', 'Android 17'));
     r.append(bezel(phI)); r.append(label(phI, 'iPhone 15 Plus', 'iOS 27.2.1'));
     r.append(html(`<div class="abs chip" id="sp1" style="left:1170px;top:145px;font-size:20px">the test file · 2× speed</div>`));
-    r.append(html(`<div class="abs chip" id="sp2" style="left:1170px;top:145px;font-size:20px">the agent · 5× speed</div>`));
+    r.append(html(`<div class="abs chip" id="sp2" style="left:1170px;top:145px;font-size:20px">the agent · 5.5× speed</div>`));
     r.append(term('pr', 110, 290, 1010, 240, 'mobium test — two phones', 18));
     r.append(term('pg', 110, 555, 1010, 300, 'go test -run TestCart$', 18));
     r.append(html(`<div class="card" id="pa" style="left:110px;top:555px;width:1010px;height:300px;padding:24px 30px;box-sizing:border-box">

@@ -1,4 +1,4 @@
-2026-12-08, 0.2.0-rc2, android, `claude-sonnet-5`.
+2026-12-23, 0.2.0, android, `claude-sonnet-5`.
 
 | Trial | Marked | Seed | Order | The request reached it as | Answered | Tapped Track order | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |

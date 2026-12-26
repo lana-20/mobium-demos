@@ -24,7 +24,7 @@ This is Mobium. Turn off animations, and your taps stop waiting.
 ## 1 · A tap waits · 18 s
 
 @0.5 Press Replay, and the target slides in. Then tap it, with no sleep in between.
-@6.5 The tap waits for the slide to end. The app says two point six seconds.
+@6.5 The tap waits for the slide to end. The app says three point three seconds.
 @12.2 That makes taps reliable. It also makes every animation test time.
 
 ## 2 · One switch, both platforms · 26 s
@@ -36,7 +36,7 @@ This is Mobium. Turn off animations, and your taps stop waiting.
 ## 3 · An agent explores · 32 s
 
 @0.5 Which animations honor the setting? Ask an agent: Claude Code, the mobile check skill, and only the Mobium command.
-@8.5 It turns the setting on, times each tap, and turns it off again, as a control.
+@8.5 It turns the setting on, times each tap, turns it off as a control, and on again.
 @16.5 Then it puts the setting back, and reads it to make sure.
 @24.5 Its answer: the honoring target honors it. The ignoring target doesn't.
 
@@ -60,7 +60,7 @@ This is Mobium. Turn off animations, and your taps stop waiting.
 
 ## 7 · On real phones · 42 s
 
-@0.5 On a Pixel and an iPhone, the honoring target drops to about eight hundred and thirty milliseconds. The control doesn't move.
+@0.5 On a Pixel and an iPhone, the honoring target drops to about eight hundred and twenty milliseconds. The control doesn't move.
 @9.5 The same agent, with the same prompt, got it right on both phones.
 @19.5 The Java check passes its claim, and fails the swapped one, on both.
 @30 And each phone's setting is back where it was. Off before the agent, off after it, and off after the checks.
