@@ -92,10 +92,10 @@ $ mobium logs                 # Android
 On iOS the same error reads `ReferenceError: Can't find variable: checkout
 (about:blank:1)`. A page loaded from a string with no origin gets the whole
 error on both platforms, not only "Script error."
-([CHALLENGES 441](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#441-an-uncaught-error-on-ios-read-script-error)).
+([CHALLENGES 441](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#441-an-uncaught-error-on-ios-read-script-error)).
 A page loaded with a base URL is listed where it is, not as `about:blank`:
 `WEBVIEW_dev.mobium.mobiumapp — https://mobiumapp.test/`
-([CHALLENGES 440](https://github.com/mobiumdev/mobium/blob/main/docs/CHALLENGES.md#440-a-page-loaded-with-a-base-url-was-listed-as-aboutblank)).
+([CHALLENGES 440](https://github.com/mobiumdev/mobium/blob/main/docs/challenges/401-500.md#440-a-page-loaded-with-a-base-url-was-listed-as-aboutblank)).
 
 From Python, the WebView is a context like any other, and the script is the
 same on both platforms. An excerpt of [`hybrid.py`](hybrid.py):
