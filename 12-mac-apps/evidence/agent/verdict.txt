@@ -1,0 +1,3 @@
+agent says:  Billing
+window says: Signed in as mobium, Opened: 1, Dropped: 1, Sorted as: Billing
+PASS: the agent's claim is what the window shows
