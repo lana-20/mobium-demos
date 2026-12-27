@@ -106,7 +106,9 @@ function typer(steps) {
         }
       });
     }
-    return h + (cur || Math.floor(t * 2) % 2 ? '<span class="cursor"></span>' : '');
+    // The cursor is always there, hidden between blinks: a cursor that comes
+    // and goes on a line of its own changes the height, and the text jumps.
+    return h + `<span class="cursor"${cur || Math.floor(t * 2) % 2 ? '' : ' style="visibility:hidden"'}></span>`;
   };
 }
 const cmdOf = l => l.replace(/^\$ /, '');
