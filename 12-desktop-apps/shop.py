@@ -23,10 +23,10 @@ def open_store(bug=None):
     """The store in front, empty, with its bugs off, or with one switched on."""
     shop = start(device=DEVICE, app=APP)
     try:
-        shop.open_url("mobiumshop://bugs?off=all", app=APP)
-        shop.open_url("mobiumshop://reset", app=APP)
+        shop.open_url("mobiumshop://bugs?off=all")
+        shop.open_url("mobiumshop://reset")
         if bug:
-            shop.open_url(f"mobiumshop://bugs?on={bug}", app=APP)
+            shop.open_url(f"mobiumshop://bugs?on={bug}")
         shop.wait_for("testid=catalogList")
     except BaseException:
         shop.quit()
