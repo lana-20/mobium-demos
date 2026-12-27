@@ -23,7 +23,7 @@ paths of a biometric sign-in; the same on Android, and its sensor's
 cooldown; how each platform gives up after strangers, and the way back;
 what Mobium refuses; and real phones answered through the gray box.
 
-https://github.com/user-attachments/assets/0f26c778-c80b-4c15-9529-77d71bfb6684
+https://github.com/user-attachments/assets/7059b29e-eaa3-46ba-b3c7-17e4fe0c69c1
 
 That is 720p. The
 [release](https://github.com/lana-20/mobium-demos/releases/tag/demo8-video)
