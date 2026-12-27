@@ -223,7 +223,7 @@ FAIL: the agent said Shipping, the window says Billing
   box added.
 - One model: Apple's, on the Mac itself. The message is an easy one, so this
   tests the app around the model, not how good the model is.
-- Electron apps are not supported on a Mac.
+- Mobium does not support Electron apps yet, on a Mac or on Windows.
 - `--apps` holds the agent's actions to MobiumDesk. They are still real
   clicks on your Mac, so stay near it.
 
