@@ -23,16 +23,16 @@ The steps tap and wait by ID, and never say which platform they're on.
 Mobium test runs the file on both devices at once. Two passed.
 
 7
-00:00:53,500 --> 00:00:58,575
-Here is that run, in real time, each phone from the moment its store appears.
+00:00:53,500 --> 00:00:59,300
+Here is that run, at one and a half times speed, each phone from the moment its store appears.
 
 8
 00:01:01,500 --> 00:01:07,325
 The Logo Tee in size M, then the mug, then the cart. The same steps, in the same words.
 
 9
-00:01:09,500 --> 00:01:15,025
-Android finishes in thirteen seconds, and iOS in twenty-five. Both pass.
+00:01:09,500 --> 00:01:14,825
+Android finishes in twenty-nine seconds, and iOS in forty. Both pass.
 
 10
 00:01:17,000 --> 00:01:21,150
@@ -55,8 +55,8 @@ And where the platforms differ, Mobium says so. On Android, label plus finds not
 The test file's steps also run from Go, as an ordinary go test, with one parallel subtest per platform.
 
 15
-00:01:59,838 --> 00:02:04,538
-Both pass, together in twenty-two seconds: as long as iOS alone.
+00:01:59,838 --> 00:02:04,588
+Both pass, together in twenty-three seconds: as long as iOS alone.
 
 16
 00:02:07,838 --> 00:02:14,013
@@ -95,8 +95,8 @@ On a Pixel and an iPhone, the same config ran the same test file, with no change
 The steps from Go passed on both phones too, in one parallel run.
 
 25
-00:03:28,338 --> 00:03:36,088
-And the agent filled both carts, with the same sentence and the same skill: eighteen commands, in sixty seven seconds.
+00:03:28,838 --> 00:03:36,188
+And the agent filled both carts, with the same sentence and the same skill: fifteen commands, in eighty-two seconds.
 
 26
 00:03:36,838 --> 00:03:39,388

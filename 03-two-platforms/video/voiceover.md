@@ -35,11 +35,11 @@ same. And one test file has to drive both.
 
 ## 3 · Both at once · 30 s
 
-@0 Here is that run, in real time, each phone from the moment its store
-appears.
+@0 Here is that run, at one and a half times speed, each phone from the
+moment its store appears.
 @8 The Logo Tee in size M, then the mug, then the cart. The same steps, in
 the same words.
-@16 Android finishes in thirteen seconds, and iOS in twenty-five. Both pass.
+@16 Android finishes in twenty-nine seconds, and iOS in forty. Both pass.
 @23.5 Each step is checked by what the app says next, not by the tap.
 
 ## 4 · One vocabulary · 26 s
@@ -55,7 +55,7 @@ finds nothing, and Mobium says what to use instead.
 
 @0 The test file's steps also run from Go, as an ordinary go test, with
 one parallel subtest per platform.
-@10 Both pass, together in twenty-two seconds: as long as iOS alone.
+@10 Both pass, together in twenty-three seconds: as long as iOS alone.
 @18 Expect seventy dollars instead, and both fail at that line, saying what
 the screen really shows.
 
@@ -81,7 +81,7 @@ written, not later, somewhere else.
 
 @0.5 On a Pixel and an iPhone, the same config ran the same test file, with no change to the test. Both passed.
 @9 The steps from Go passed on both phones too, in one parallel run.
-@16.5 And the agent filled both carts, with the same sentence and the same skill: eighteen commands, in sixty seven seconds.
+@17 And the agent filled both carts, with the same sentence and the same skill: fifteen commands, in eighty-two seconds.
 @25 Go read both screens, and agreed.
 
 ## Outro · 13 s

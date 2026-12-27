@@ -37,6 +37,6 @@ if best[0] < 2:
 _, a, b = best
 a, b = a + MARGIN, b - MARGIN
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", raw,
-                "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip],
+                "-fps_mode", "passthrough", "-enc_time_base:v", "demux", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip],
                check=True)
 print(f"{clip}: {a:.2f}-{b:.2f} s of {end:.2f}")

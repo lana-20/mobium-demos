@@ -21,10 +21,10 @@ L, R, TOP, PW, PH = 60, 564, 620, 456, 1000
 # the cut's second it starts at. It holds its last frame until `until`.
 A0, B0, C0, D0 = 0.0, 8.5, 21.0, 31.5
 CLIPS = [
-    ('phones/android.mp4', 8.3, 17.6, 2, A0, B0, L),
-    ('phones/ios.mp4', 15.3, 27.6, 2, A0, B0, R),
-    ('agent-phones/android.mp4', 24.6, 47.6, 5, B0 + .3, D0, L),
-    ('agent-phones/ios.mp4', 25.6, 76.5, 5, B0 + .3, D0, R),
+    ('phones/android.mp4', 10.0, 21.5, 2, A0, B0, L),
+    ('phones/ios.mp4', 18.5, 31.9, 2, A0, B0, R),
+    ('agent-phones/android.mp4', 25.5, 52.5, 5, B0 + .3, D0, L),
+    ('agent-phones/ios.mp4', 50.5, 81.5, 5, B0 + .3, D0, R),
 ]
 def clip_end(c): return c[4] + (c[2] - c[1]) / c[3]
 

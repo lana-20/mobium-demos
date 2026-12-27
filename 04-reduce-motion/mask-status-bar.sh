@@ -17,7 +17,9 @@ for f in "$@"; do
   filter="[0:v]split[a][b];[b]crop=$w:$bar:0:0,scale=4:1:flags=area,scale=$w:$bar:flags=neighbor[s];[a][s]overlay=0:0"
   tmp="$(dirname "$f")/.masked.$(basename "$f")"
   case $f in
-    *.mp4) ffmpeg -v error -y -i "$f" -filter_complex "$filter" -an -c:v libx264 -crf 24 -preset slow \
+    # Android records at a variable frame rate: passthrough keeps each frame
+    # at its own time, where a guessed constant rate dropped some.
+    *.mp4) ffmpeg -v error -y -i "$f" -filter_complex "$filter" -fps_mode passthrough -enc_time_base:v demux -an -c:v libx264 -crf 24 -preset slow \
              -pix_fmt yuv420p -movflags +faststart "$tmp" ;;
     *) ffmpeg -v error -y -i "$f" -filter_complex "$filter" "$tmp" ;;
   esac

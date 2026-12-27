@@ -5,7 +5,7 @@
 #   ./run.sh <android-serial | iphone-udid>
 #
 # Needs mobium on PATH (or MOBIUM=<path>) and python3 with Mobium's client:
-# `pip install --pre mobium` in an activated venv brings both. Also Claude
+# `pip install mobium` in an activated venv brings both. Also Claude
 # Code (`claude`, logged in), ffmpeg, and Morpho Market (dev.mobium.shop) on
 # the device.
 # The store is reset first, the screen is recorded, and what the agent did is
@@ -41,7 +41,7 @@ need claude "Claude Code"
 need ffmpeg
 need ffprobe "it comes with ffmpeg"
 need python3
-python3 -I -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install --pre mobium)" >&2; exit 2; }
+python3 -I -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install mobium)" >&2; exit 2; }
 MOBIUM_BIN="$(command -v "$MOBIUM")"
 
 EV="${EVIDENCE:-$HERE/evidence}"
@@ -106,8 +106,10 @@ echo "resetting the store"
 case "$KIND" in
   android|android-phone) $M clear-data dev.mobium.shop >/dev/null
     $M launch dev.mobium.shop >/dev/null ;;
+  # A reset keeps the store's bugs: turn them all off as well.
   *) $M launch dev.mobium.shop >/dev/null
-    $M open mobiumshop://reset >/dev/null ;;
+    $M open mobiumshop://reset >/dev/null
+    $M open 'mobiumshop://bugs?off=all' >/dev/null ;;
 esac
 $M record start >/dev/null
 RECORDING=1
@@ -174,11 +176,22 @@ verdict=0
 SCREEN_OUT="$EV/final-screen.txt" MOBIUM="$MOBIUM_BIN" python3 -I "$HERE/verdict.py" "$WORK/agent.jsonl" "$TOTAL" \
   "$DEV" $([ "$KIND" = simulator ] && echo simulator) > "$EV/verdict.txt" || verdict=$?
 C="env MOBIUM_SESSION=demo1-check $MOBIUM_BIN --device $DEV"
-$C screenshot -o "$WORK/placed.png" >/dev/null
-ffmpeg -v error -y -i "$WORK/placed.png" \
-  -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
+# Only the store is photographed, never what an agent left in front.
+if $C current 2>/dev/null | grep -q 'dev\.mobium\.shop'; then
+  $C screenshot -o "$WORK/placed.png" >/dev/null
+  ffmpeg -v error -y -i "$WORK/placed.png" \
+    -vf "scale='if(gt(iw,ih),min(800,iw),-2)':'if(gt(iw,ih),-2,min(800,ih))'" "$EV/placed.png"
+else
+  rm -f "$EV/placed.png"
+fi
 # A phone's status bar shows which apps sent it notifications.
-case $KIND in android-phone | iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/run.mp4" "$EV/placed.png" ;; esac
+# The raw take is kept in capture/, which git ignores.
+case $KIND in android-phone | iphone)
+  mkdir -p "$HERE/capture/$KIND"
+  cp "$EV/run.mp4" "$HERE/capture/$KIND/"
+  [ -f "$EV/placed.png" ] && cp "$EV/placed.png" "$HERE/capture/$KIND/"
+  "$HERE/mask-status-bar.sh" "$KIND" "$EV/run.mp4" $([ -f "$EV/placed.png" ] && echo "$EV/placed.png") ;;
+esac
 # The README's GIF: twice the speed, 300 px wide. The last frame is held:
 # a recording stopped as the screen changed shows it for a few ms, which
 # the GIF's 8 fps would skip.

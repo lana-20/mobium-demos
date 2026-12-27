@@ -1,22 +1,29 @@
 """Turn Claude Code's stream-json into a readable transcript: each command
 the agent ran, the first lines of what it printed, then the agent's own
-last words. Paths on this machine are left out, and the two devices are
-written <android> and <ios>.
+last words. Paths on this machine are left out, the two devices are
+written <android> and <ios>, any other device the agent saw, such as in
+`mobium devices`, <another device>, and an iPhone's name <name>.
 
-    python3 transcript.py agent.jsonl <seconds> <android-serial> <ios-udid> > transcript.md
+    python3 transcript.py agent.jsonl <seconds> <android-serial> <ios-udid> [other-id ...] > transcript.md
 """
 import json
 import re
 import sys
 
 PATHS = re.compile(r"/(Users|home|private/tmp|tmp|var/folders)/[^\s\"']*")
+# `mobium devices` names an iPhone as its owner named it.
+NAMES = re.compile(r"(\(ios device, )[^,)]*,")
 
 
 def main():
     path, took, android, ios = sys.argv[1:5]
+    others = [o for o in sys.argv[5:] if o not in (android, ios)]
 
     def clean(text):
         text = PATHS.sub("<path>", text)
+        text = NAMES.sub(r"\1<name>,", text)
+        for o in others:
+            text = text.replace(o, "<another device>")
         return text.replace(android, "<android>").replace(ios, "<ios>")
 
     def result_text(content):

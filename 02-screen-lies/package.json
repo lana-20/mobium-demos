@@ -2,6 +2,6 @@
   "private": true,
   "description": "Demo 2's verdict, through Mobium's JavaScript client",
   "dependencies": {
-    "mobium": "^0.1.0"
+    "mobium": "^0.2.0"
   }
 }

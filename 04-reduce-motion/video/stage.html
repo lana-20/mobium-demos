@@ -119,7 +119,7 @@ function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 const ASP = 1080 / 2400, I_ASP = 540 / 1174;
 const vid = { off: '../evidence/motion-off.mp4', on: '../evidence/motion-on.mp4',
   agA: '../evidence/agent-android/agent.mp4', agI: '../evidence/agent-ios/agent.mp4' };
-const OFF1 = 5.27, ON1 = 4.68, AGA1 = 38.9, AGI1 = 49.2;
+const OFF1 = 4.74, ON1 = 2.27, AGA1 = 81.6, AGI1 = 52.8;
 const S = [];
 const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px"></pre></div>`);
 const heading = (n, title, top = 150) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
@@ -175,7 +175,7 @@ const waitP = phone(1350, 140, 680, ASP, 36), WAIT_AT = 1.2;
 const introSteps = D.intro.map((s, i) => ({ at: WAIT_AT + i * 2.6, cps: 40, cmd: s.cmd, out: s.out }));
 S.push({ id: 'wait', dur: 18, chapter: 'A tap waits',
   captions: [[.5, 6.3, 'Replay, then tap the target. <b>No sleep</b> between the two.'],
-             [6.5, 12, 'The tap <b>waits for the slide to end</b>: the app says <b>2.6 seconds</b>.'],
+             [6.5, 12, 'The tap <b>waits for the slide to end</b>: the app says <b>3.3 seconds</b>.'],
              [12.2, 17.6, 'Reliable taps, and <b>every animation is test time.</b>']],
   holes: [waitP],
   footage: [{ src: vid.off, hole: 0, start: WAIT_AT, from: 0, to: OFF1, speed: 1 }],
@@ -212,13 +212,13 @@ S.push({ id: 'switch', dur: 26, chapter: 'One switch, both platforms',
     set($('#tb'), appear(t, SW_AT - .4), 20);
   } });
 
-const agA = phone(1180, 215, 640, ASP, 32), agI = phone(1530, 215, 640, I_ASP, 32), AGS = 2, AG_AT = 1;
+const agA = phone(1180, 215, 640, ASP, 32), agI = phone(1530, 215, 640, I_ASP, 32), AGS = 3.5, AG_AT = 1;
 const short = (c, n = 60) => c.length > n ? c.slice(0, n - 1) + '…' : c;
 const agCmds = D.agentAndroid.cmds.map(c => c.tool === 'Skill' ? 'skill: mobile-check' : short(c.cmd));
 const AG_ANS = AG_AT + AGA1 / AGS;
 S.push({ id: 'agent', dur: 32, chapter: 'An agent explores',
   captions: [[.5, 8.3, 'Claude Code, the <code>mobile-check</code> skill, and <b>only the <code>mobium</code> command.</b>'],
-             [8.5, 16.3, 'It turns the setting on, <b>times each tap</b>, and turns it off as a control.'],
+             [8.5, 16.3, 'It turns the setting on, <b>times each tap</b>, then off as a control, and on again.'],
              [16.5, 24.3, 'Then it <b>puts the setting back</b> and reads it to make sure.'],
              [24.5, 31.6, 'Its answer: <b>honors</b>, Honoring target. <b>Ignores</b>, Ignoring target.']],
   holes: [agA, agI],
@@ -307,8 +307,8 @@ S.push({ id: 'phones', dur: 42, chapter: 'On real phones',
              [19.5, 29.8, 'The Java check passes its claim, and <b>fails the swapped one</b>, on both.'],
              [30, 41.6, 'And each phone\'s setting is <b>back where it was</b>: off, off, and off.']],
   holes: [phA, phI],
-  footage: [{ src: '../evidence/agent-android-phone/agent.mp4', hole: 0, start: PH_AT, from: 0, to: 60.8, speed: 1.6 },
-            { src: '../evidence/agent-iphone/agent.mp4', hole: 1, start: PH_AT, from: 0, to: 41.5, speed: 1.6 }],
+  footage: [{ src: '../evidence/agent-android-phone/agent.mp4', hole: 0, start: PH_AT, from: 0, to: 46.7, speed: 1.6 },
+            { src: '../evidence/agent-iphone/agent.mp4', hole: 1, start: PH_AT, from: 0, to: 44.8, speed: 1.6 }],
   build(r) {
     r.append(heading(7, 'On real phones'));
     r.append(bezel(phA)); r.append(label(phA, 'Pixel 8 Pro', 'Android 17'));

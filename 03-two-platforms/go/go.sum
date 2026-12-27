@@ -1,2 +1,2 @@
-github.com/mobiumdev/mobium/clients/go v0.2.0-rc2 h1:nLYIiFmtQ3LLWxqDj0XIbE2OKdzmvZVLNP5FwYu8uPg=
-github.com/mobiumdev/mobium/clients/go v0.2.0-rc2/go.mod h1:AUOU6Zx4ED3Qshb5KnP8P/8YkDpqem1Z2e13DU2mxLg=
+github.com/mobiumdev/mobium/clients/go v0.2.0 h1:D4bqeZ5rW2aEfchBp6rMYlbC4aYaE2BNENkY5yQ0wtw=
+github.com/mobiumdev/mobium/clients/go v0.2.0/go.mod h1:AUOU6Zx4ED3Qshb5KnP8P/8YkDpqem1Z2e13DU2mxLg=

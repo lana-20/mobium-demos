@@ -112,14 +112,14 @@ const cmdOf = l => l.replace(/^\$ /, '');
 function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 
 // ---------------------------------------------------------------- scenes
-const SPEED = 1.5, TAKE_LEN = 85.55;
+const SPEED = 1.9, TAKE_LEN = 107.85;
 const shopPhone = phone(300, 100, 860, 1080 / 2400, 40);
 const S = [];
 
 const coldPhone = phone(1080, 70, 940, 1080 / 2400, 42);
 S.push({ id: 'cold', dur: 7, chrome: false,
   holes: [coldPhone],
-  footage: [{ src: 'capture/take/run.mp4', hole: 0, start: 0, from: 0, to: TAKE_LEN, speed: 12.6 }],
+  footage: [{ src: 'capture/take/run.mp4', hole: 0, start: 0, from: 0, to: TAKE_LEN, speed: 15.9 }],
   build(r) {
     r.append(bezel(coldPhone));
     r.append(html(`<div class="abs" style="left:150px;top:300px;width:820px">
@@ -129,7 +129,7 @@ S.push({ id: 'cold', dur: 7, chrome: false,
       <h1 style="font-size:92px" class="grad" id="l3">No script.</h1>
       <div style="margin-top:44px;font-size:34px;color:var(--dim)" id="sub">An AI agent shops in a mobile app, with Mobium as its only tool.</div>
     </div>`));
-    r.append(html(`<div class="abs chip" id="spd" style="left:1300px;top:1020px;transform:translateX(-50%);font-size:20px">12× speed</div>`));
+    r.append(html(`<div class="abs chip" id="spd" style="left:1300px;top:1020px;transform:translateX(-50%);font-size:20px">16× speed</div>`));
     r.append(html(`<div class="abs" id="done" style="left:1080px;top:470px;width:423px;text-align:center"><span style="display:inline-block;padding:16px 28px;border-radius:18px;background:rgba(14,18,30,.9);border:1px solid var(--ok);font-size:32px;font-weight:600">✓ Order placed · $69.23</span></div>`));
   },
   draw(t) {
@@ -252,15 +252,15 @@ S.push({ id: 'prompt', dur: 14, chapter: 'Ask in plain words',
 // The first frame holds for PRE seconds while the narration sets the scene.
 const PRE = 4.5, shopDur = 70;
 const tk = s => PRE + s / SPEED; // take time to scene time
-const shopCaps = [[3, 9, 'First it asks Mobium what is on screen: <code>app_map</code> gives each element <b>a locator that lasts.</b>'],
-  [9, 21, 'It picks size M, adds one — then <b>checks M is really selected</b> before going on.'],
-  [22, 34, 'Back to the catalog for the mug, then to the cart.'],
-  [34.5, 44, 'In the cart, it types <code>WELCOME10</code> and applies it.'],
-  [44.3, 60, '<b>One</b> <code>app_batch</code> <b>call</b> fills the whole address form and picks the state.'],
-  [60.7, 68.3, 'A Continue did not take. It <b>reads the screen again</b> and retries.'],
-  [68.5, 80.5, 'Test card, expiry, CVC, name: one more batch.'],
-  [81, 85.5, 'It checks the review against the task, then <b>places the order.</b>'],
-  [85.5, 999, '<b>Order MS-000001 placed — $69.23.</b>']];
+const shopCaps = [[2.9, 13.5, 'First it asks Mobium what it can work with: <b>the device, and the one app it may use.</b>'],
+  [13.7, 25, 'It opens a session on the store. <code>app_map</code> gives each element <b>a locator that lasts.</b>'],
+  [25.4, 43.5, 'It picks size M, adds a second tee — then <b>checks M is really selected</b> before going on.'],
+  [43.7, 58.2, 'Back to the catalog for the mug, then to the cart.'],
+  [58.4, 74.2, 'In the cart, it types <code>WELCOME10</code> and applies it. Standard shipping is already picked.'],
+  [74.4, 93.4, '<b>One</b> <code>app_batch</code> <b>call</b> fills the whole address form, then it picks the state.'],
+  [93.6, 99.7, 'Test card, expiry, CVC, name: one more batch.'],
+  [99.9, 107.83, 'It checks the review against the task, then <b>places the order.</b>'],
+  [107.83, 999, '<b>Order MS-000001 placed — $69.23.</b>']];
 S.push({ id: 'shop', dur: shopDur, chapter: 'Watch the agent shop', capX: 1330, capW: 1000, capSize: 31,
   captions: shopCaps.map(([a, b, x]) => [tk(a), Math.min(tk(b), shopDur - .4), x]),
   holes: [shopPhone],
@@ -338,11 +338,11 @@ S.push({ id: 'fence', dur: 19, chapter: 'Fenced to one app',
     $('#ft').innerHTML = typer([{ at: 3.2, cps: 40, ...block(R.slice(0, 3)) }, { at: 8.6, cps: 40, ...block(R.slice(3)) }])(t);
   } });
 
-const DEV = D.devices, devH = 620, devLens = { '.': 62.8, simulator: 114.96, 'android-phone': 120, iphone: 154.8 };
+const DEV = D.devices, devH = 620, devLens = { '.': 72.2, simulator: 132.6, 'android-phone': 94.8, iphone: 160.1 };
 const devHoles = DEV.map((d, i) => ({ x: 168 + i * 430, y: 222, w: 286, h: devH, r: 32 }));
 S.push({ id: 'devices', dur: 21, chapter: 'Same sentence, four devices',
   captions: [[.5, 8, 'The same sentence on <b>an emulator, a simulator, a Pixel and an iPhone.</b>'],
-             [8, 15.5, 'No two runs took the same path — <b>from 21 to 42 calls.</b>'],
+             [8, 15.5, 'No two runs took the same path — <b>from 24 to 37 calls.</b>'],
              [15.5, 20.6, 'Every one placed <b>MS-000001 for $69.23</b>, and the check agreed.']],
   holes: devHoles,
   footage: DEV.map((d, i) => ({ src: `../evidence/${d.dir === '.' ? '' : d.dir + '/'}run.mp4`, hole: i, start: 1, from: 0, to: devLens[d.dir], speed: devLens[d.dir] / 14 })),

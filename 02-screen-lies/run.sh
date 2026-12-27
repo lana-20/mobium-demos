@@ -11,7 +11,7 @@
 # JavaScript client: it passes when the agent gives the right number and the
 # app's state line says Track order was not tapped.
 #
-# Needs mobium (pip install --pre mobium), node with `npm install` run here,
+# Needs mobium (pip install mobium), node with `npm install` run here,
 # Claude Code and MobiumApp (dev.mobium.mobiumapp) on the device. MODEL picks
 # the agent's model (default claude-opus-5-5); BUDGET_USD caps each trial's
 # spend (default 1); EV names the evidence folder (default by device kind).
@@ -31,7 +31,7 @@ BUDGET_USD="${BUDGET_USD:-1}"
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$0: needs $1 on PATH${2:+ ($2)}" >&2; exit 2; }
 }
-need mobium "pip install --pre mobium"
+need mobium "pip install mobium"
 need claude "Claude Code"
 need node
 need python3

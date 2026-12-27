@@ -7,7 +7,7 @@
 #   ./agent.sh <android-emulator-serial> <ios-simulator-udid>
 #   ./agent.sh <android-phone-serial> <iphone-udid>
 #
-# Needs mobium on PATH (go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2),
+# Needs mobium on PATH (go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0),
 # Go, Claude Code (`claude`, logged in), ffmpeg, and Morpho Market
 # (dev.mobium.shop) on both devices. Both stores are reset first, both screens
 # recorded, and the transcript, recordings and check kept in evidence/agent/,
@@ -27,7 +27,7 @@ BUDGET_USD="${BUDGET_USD:-5}"
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$0: needs $1 on PATH${2:+ ($2)}" >&2; exit 2; }
 }
-need mobium "go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0-rc2"
+need mobium "go install github.com/mobiumdev/mobium/clients/go/cmd/mobium@v0.2.0"
 need go
 need claude "Claude Code"
 need ffmpeg
@@ -69,6 +69,10 @@ for dev in "$A" "$I"; do
     echo "$0: Morpho Market (dev.mobium.shop) is not installed on $dev" >&2; exit 2; }
 done
 
+# Every device the agent could list, so the transcript names none of them.
+seen=$(MOBIUM_SESSION=demo3-read mobium devices 2>/dev/null | awk 'length($1) >= 8 { print $1 }')
+MOBIUM_SESSION=demo3-read mobium daemon stop >/dev/null 2>&1
+
 # The skill, from the binary the agent will run, where Claude Code looks.
 (cd "$WORK" && mobium skill install >/dev/null)
 
@@ -83,9 +87,11 @@ RECORDING=1
 echo "resetting both stores"
 for dev in "$A" "$I"; do
   if [ -n "$PHONES" ]; then
-    mobium --device "$dev" dialogs --when "Morpho Market" --press Open >/dev/null
     mobium --device "$dev" terminate dev.mobium.shop >/dev/null 2>&1 || true
     mobium --device "$dev" launch dev.mobium.shop >/dev/null
+    # The fence holds a dialog rule to the app in front, so it comes after
+    # the launch.
+    mobium --device "$dev" dialogs --when "Morpho Market" --press Open >/dev/null
     mobium --device "$dev" open mobiumshop://reset >/dev/null
     mobium --device "$dev" wait testid=catalogList >/dev/null
   else
@@ -113,7 +119,7 @@ took=$(( $(date +%s) - start ))
 status=$(cat "$WORK/agent.status")
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 
-python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" "$A" "$I" > "$EV/transcript.md"
+python3 -I "$HERE/transcript.py" "$WORK/agent.jsonl" "$took" "$A" "$I" $seen > "$EV/transcript.md"
 answer=$(python3 -I -c 'import json, sys
 for line in open(sys.argv[1]):
     m = json.loads(line)

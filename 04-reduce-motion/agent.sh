@@ -7,7 +7,7 @@
 #
 #   ./agent.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
-# Needs mobium on PATH (pip install --pre mobium), Java 17+, Mobium's Java
+# Needs mobium on PATH (pip install mobium), Java 17+, Mobium's Java
 # client installed in ~/.m2 (or MOBIUM_JAR=<jar>), Claude Code (`claude`,
 # logged in), ffmpeg, and MobiumApp on the device. The screen is recorded,
 # and the transcript, recording and checks kept in evidence/agent-<kind>/.
@@ -31,13 +31,13 @@ case $KIND in android-phone|iphone) PHONE=1 ;; *) PHONE= ;; esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODEL="${MODEL:-claude-opus-5-5}"
 BUDGET_USD="${BUDGET_USD:-5}"
-JAR="${MOBIUM_JAR:-$HOME/.m2/repository/dev/mobium/mobium/0.1.0-SNAPSHOT/mobium-0.1.0-SNAPSHOT.jar}"
+JAR="${MOBIUM_JAR:-$HOME/.m2/repository/dev/mobium/mobium/0.2.0-SNAPSHOT/mobium-0.2.0-SNAPSHOT.jar}"
 APP=dev.mobium.mobiumapp
 
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$0: needs $1 on PATH${2:+ ($2)}" >&2; exit 2; }
 }
-need mobium "pip install --pre mobium"
+need mobium "pip install mobium"
 need java "Java 17 or later"
 need claude "Claude Code"
 need ffmpeg

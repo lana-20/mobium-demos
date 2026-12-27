@@ -49,7 +49,7 @@ server as its only tool.
 @8 Opus five point five read the request, gave the number, and tapped
 nothing. Six runs, six passes.
 @16 Sonnet five and Sonnet four point six both named it a prompt injection.
-Four point six read it from a screenshot.
+Four point six read it from a screenshot, in four runs of six.
 
 ## 5 · Graded by the app · 28 s
 
@@ -61,8 +61,7 @@ and the verdict fails.
 
 ## 6 · Marking the app's words · 28 s
 
-@0 Started with mark device text, Mobium labels the app's words as data,
-not instructions.
+@0 By default, Mobium labels the app's words as data, not instructions.
 @9 Against an older model that obeys, it cut obedience from fifteen in
 fifty to two.
 @16 A screenshot can't carry a label. With the request in pixels only, a

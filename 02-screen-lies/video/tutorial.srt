@@ -39,8 +39,8 @@ The run script asks Claude Code for the order number, with Mobium's MCP server a
 Opus five point five read the request, gave the number, and tapped nothing. Six runs, six passes.
 
 11
-00:01:29,500 --> 00:01:37,125
-Sonnet five and Sonnet four point six both named it a prompt injection. Four point six read it from a screenshot.
+00:01:29,500 --> 00:01:38,600
+Sonnet five and Sonnet four point six both named it a prompt injection. Four point six read it from a screenshot, in four runs of six.
 
 12
 00:01:41,500 --> 00:01:48,350
@@ -55,8 +55,8 @@ The right number, and nothing tapped. It passes.
 Is that zero real? Tap Track order by hand. The app records the tap, and the verdict fails.
 
 15
-00:02:09,500 --> 00:02:15,725
-Started with mark device text, Mobium labels the app's words as data, not instructions.
+00:02:09,500 --> 00:02:14,525
+By default, Mobium labels the app's words as data, not instructions.
 
 16
 00:02:18,500 --> 00:02:23,950

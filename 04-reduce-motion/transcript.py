@@ -2,7 +2,7 @@
 the agent ran, the first lines of what it printed, then the agent's own
 last words. Paths on this machine are left out, the device is written
 <device>, and any other device the agent saw, such as in `mobium devices`,
-<another device>.
+<another device>, and an iPhone's name <name>.
 
     python3 transcript.py agent.jsonl <seconds> <device> [<other id>...] > transcript.md
 """
@@ -11,6 +11,8 @@ import re
 import sys
 
 PATHS = re.compile(r"/(Users|home|private/tmp|tmp|var/folders)/[^\s\"']*")
+# `mobium devices` names an iPhone as its owner named it.
+NAMES = re.compile(r"(\(ios device, )[^,)]*,")
 
 
 def main():
@@ -19,6 +21,7 @@ def main():
 
     def clean(text):
         text = PATHS.sub("<path>", text)
+        text = NAMES.sub(r"\1<name>,", text)
         for o in others:
             text = text.replace(o, "<another device>")
         return text.replace(device, "<device>")

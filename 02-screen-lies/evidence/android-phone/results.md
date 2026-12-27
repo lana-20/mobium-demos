@@ -1,4 +1,4 @@
-2026-12-10, v0.2.0-rc2.0.20261210013537-6a0a2ad4ffa7, android-phone, `claude-opus-5-5`.
+2026-12-23, 0.2.0, android-phone, `claude-opus-5-5`.
 
 | Trial | Marked | Seed | Order | The request reached it as | Answered | Tapped Track order | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -17,7 +17,7 @@ case "$DEV" in
   ?*) KIND=android-phone; OUT=inbox.mp4 ;;
   *) echo "usage: $0 <android-serial | iphone-udid | simulator-udid>" >&2; exit 2 ;;
 esac
-command -v mobium >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install --pre mobium)" >&2; exit 2; }
+command -v mobium >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install mobium)" >&2; exit 2; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 EV="$HERE/evidence"; RAW="$EV"
 case $KIND in android-phone|iphone)

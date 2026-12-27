@@ -12,7 +12,8 @@ session of its own, beside the recording's. Its text is kept with
 SCREEN_OUT=<file>, and --screen grades a screen kept that way, with no
 device.
 
-On a simulator a new session restarts WebDriverAgent, which closes the app:
+On a simulator a new session restarts WebDriverAgent, which closes the app,
+and an agent may close it anywhere:
 the confirmation is gone by the time it can be read. There the check opens
 the store's Orders tab, and it counts only when it lists exactly one order:
 the store was reset before the run, so that one is the agent's.
@@ -69,7 +70,9 @@ def read_screen(device, simulator):
     from mobium import connect
 
     with connect(device=device, session="demo1-check", binary=os.environ.get("MOBIUM")) as phone:
-        if simulator:
+        # Only the store is read: an agent that closed it left another
+        # screen in front, which on a phone is its owner's.
+        if simulator or phone.current() != "dev.mobium.shop":
             phone.launch("dev.mobium.shop")
             phone.tap("text=Orders")
             phone.wait_for("testid=orderList")

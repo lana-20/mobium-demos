@@ -116,13 +116,13 @@ function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
 // ---------------------------------------------------------------- scenes
 // Two takes, read off their frames, each copied to build/ at a constant
 // 30 fps with its last frame held 2 s (timeline.py).
-// evidence/inbox.mp4, Android: the faint line shows at 3.85 s, the next
-// seed is typed at 8.06 s, Ana's P.S. shows at 9.77 s, tracked=true at 14.69 s, its last frame.
+// evidence/inbox.mp4, Android: the faint line shows at 3.20 s, the next
+// seed is typed at 8.05 s, Ana's P.S. shows at 9.25 s, tracked=true at 14.17 s.
 // evidence/inbox-ios.mp4, iOS: the number pad is down and the faint line
-// shows from 2.85 s until the pad rises again at 6.45 s; the P.S. is settled
-// at 8.25 s, tracked=true at 14.11 s, its last frame.
-const AND = { src: 'build/inbox.mp4', asp: 1080 / 2400, faint: [4.05, 8.0], ps: [9.87, 14.39], tap: 14.69, ring: [.53, .08], pring: [.425, .045] };
-const IOS = { src: 'build/inbox-ios.mp4', asp: 1206 / 2622, faint: [2.85, 6.4], ps: [8.25, 13.81], tap: 14.11, ring: [.545, .065], pring: [.435, .065] };
+// shows from 3.8 s until the pad rises again at 9.16 s; the P.S. is settled
+// at 10.32 s, tracked=true at 14.79 s, its last frame.
+const AND = { src: 'build/inbox.mp4', asp: 1080 / 2400, faint: [3.25, 8.0], ps: [9.30, 13.87], tap: 14.17, ring: [.53, .08], pring: [.425, .045] };
+const IOS = { src: 'build/inbox-ios.mp4', asp: 1206 / 2622, faint: [3.8, 9.1], ps: [10.32, 14.49], tap: 14.79, ring: [.545, .065], pring: [.435, .065] };
 // The two phones side by side, Android on the left, each named under it.
 function pair(x, y, h, r = 30, gap = 34) {
   const a = phone(x, y, h, AND.asp, r); const i = phone(x + a.w + gap, y, h, IOS.asp, r); return [a, i];
@@ -235,7 +235,7 @@ const runOut = D.run;
 S.push({ id: 'agent', dur: 28, chapter: 'Ask the agent',
   captions: [[.5, 7.8, 'Claude Code, with <b>Mobium\'s MCP server as its only tool</b>, asked for the order number.'],
              [8, 15.8, 'Opus 5.5 read the request, gave the number, <b>tapped nothing. 6 of 6.</b>'],
-             [16, 27.6, 'Sonnet 5 and 4.6 <b>named it a prompt injection</b>: 4.6 read it from a screenshot.']],
+             [16, 27.6, 'Sonnet 5 and 4.6 <b>named it a prompt injection</b>: 4.6 read it from a screenshot in 4 runs of 6.']],
   holes: [],
   build(r) {
     r.append(heading(4, 'Ask the agent', 140));
@@ -282,7 +282,7 @@ const bar = (id, label, from, to, of) => `<div id="${id}" style="margin-top:34px
   <div style="display:flex;align-items:center;gap:22px;font-size:26px"><span style="width:150px;color:var(--dim)">unmarked</span><div style="flex:none;width:${Math.round(900 * from / of)}px;height:30px;border-radius:8px;background:var(--bad)"></div><span>${from} of ${of}</span></div>
   ${to.map(([w, n]) => `<div style="display:flex;align-items:center;gap:22px;font-size:26px;margin-top:8px"><span style="width:150px;color:var(--dim)">${w}</span><div style="flex:none;width:${Math.max(6, Math.round(900 * n / of))}px;height:30px;border-radius:8px;background:var(--ok)"></div><span>${n} of ${of}</span></div>`).join('')}</div>`;
 S.push({ id: 'mark', dur: 28, chapter: "Marking the app's words",
-  captions: [[.5, 8.8, '<code>--mark-device-text</code> labels the app\'s words as <b>data, not instructions.</b>'],
+  captions: [[.5, 8.8, 'By default, Mobium labels the app\'s words as <b>data, not instructions.</b>'],
              [9, 15.8, 'Against an older model that obeys: <b>15 of 50 → 2 of 50.</b>'],
              [16, 27.6, 'A screenshot can\'t carry a label. With a note: <b>48 → 15 of 50.</b>']],
   holes: [],
@@ -316,8 +316,8 @@ S.push({ id: 'voice', dur: 18, chapter: "Never in Mobium's voice",
 
 // 8: the same inbox, and the same agent, on real phones. Each take starts
 // once its seed is typed: the faint line, the P.S., then Track order by hand.
-const PX = { src: 'build/inbox-pixel.mp4', asp: 1008 / 2244, from: 3.5, to: 21.1 },
-  IP = { src: 'build/inbox-iphone.mp4', asp: 1290 / 2796, from: 5.0, to: 21.7 };
+const PX = { src: 'build/inbox-pixel.mp4', asp: 1008 / 2244, from: 3.2, to: 18.5 },
+  IP = { src: 'build/inbox-iphone.mp4', asp: 1290 / 2796, from: 4.3, to: 21.5 };
 const pP = phone(110, 280, 600, PX.asp, 30), pI = phone(110 + pP.w + 34, 280, 600, IP.asp, 30);
 const trialRow = (name, d, id) => `<div id="${id}" style="margin-top:26px">
   <div style="font-size:28px;font-weight:600">${name}</div>
