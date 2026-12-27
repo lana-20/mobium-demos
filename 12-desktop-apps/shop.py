@@ -4,7 +4,7 @@
 
 Run it on the computer the store is on. It moves the real pointer and types
 on the real keyboard, so leave both alone until it ends. It empties the
-store's cart and orders first, and closes the store at the end.
+store's cart and orders first, and leaves the store open.
 """
 import os
 import sys
@@ -21,8 +21,9 @@ APP, KEY = {"macos": ("dev.mobium.shop", "cmd"), "windows": ("MorphoMarket.exe",
 
 def open_store(bug=None):
     """The store in front, empty, with its bugs off, or with one switched on."""
-    shop = start(device=DEVICE, app=APP)
+    shop = start(device=DEVICE)
     try:
+        shop.launch(APP)
         shop.open_url("mobiumshop://bugs?off=all")
         shop.open_url("mobiumshop://reset")
         if bug:
