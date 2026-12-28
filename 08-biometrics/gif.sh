@@ -10,8 +10,10 @@ PAL="split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:ba
 if [ "${1:-}" = phones ]; then
   # The shorter take holds its last frame until the longer one ends. The
   # Pixel's ends on the app's list, a change that only makes Android write
-  # the frame before it, so it is cut at that last frame.
-  END=$(ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -of csv=p=0 "$EV/android-phone/graybox.mp4" | tail -1)
+  # the frame before it, so it is cut where those last frames start, within
+  # a second of the end.
+  END=$(ffprobe -v error -select_streams v:0 -show_entries frame=pts_time -of csv=p=0 "$EV/android-phone/graybox.mp4" |
+    tr -d , | awk '{t[NR]=$1} END{for(i=1;i<=NR;i++) if(t[i]>t[NR]-1){print t[i]; exit}}')
   ffmpeg -v error -y -i "$EV/android-phone/graybox.mp4" -i "$EV/iphone/graybox.mp4" -filter_complex \
     "[0]trim=end=$END,fps=10,scale=-2:520:flags=lanczos,tpad=stop_mode=clone:stop_duration=30[a];[1]fps=10,scale=-2:520:flags=lanczos,tpad=stop_mode=clone:stop_duration=30[b];[a][b]hstack=inputs=2:shortest=0,trim=duration=20,$PAL" \
     "$EV/phones.gif"
