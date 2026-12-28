@@ -1,0 +1,139 @@
+1
+00:00:01,826 --> 00:00:05,301
+An agent placed this order. Nothing looks broken.
+
+2
+00:00:06,170 --> 00:00:08,745
+It's wrong, by fifty-seven cents.
+
+3
+00:00:09,645 --> 00:00:14,545
+This is Mobium. Give your AI agent a desktop, and then check its work.
+
+4
+00:00:17,147 --> 00:00:22,247
+This store is two native apps. One is built for the Mac, the other for Windows.
+
+5
+00:00:24,677 --> 00:00:30,402
+They share no interface code. So testing them usually means writing every test twice.
+
+6
+00:00:32,709 --> 00:00:38,584
+But the controls carry the same ids in both. The mug is product mug, on either one.
+
+7
+00:00:39,235 --> 00:00:43,010
+For Mobium, that's enough. One test runs on both.
+
+8
+00:00:45,257 --> 00:00:50,807
+Here's that test, in Python. It works out which computer it's on, and two things change.
+
+9
+00:00:52,257 --> 00:00:56,832
+The app's name, and the key its shortcuts start with. The rest is the same.
+
+10
+00:00:59,757 --> 00:01:03,107
+Click the mug. Add it to the cart. That's the Mac.
+
+11
+00:01:05,757 --> 00:01:10,357
+And that's Windows. The same lines, and nothing about where the buttons are.
+
+12
+00:01:15,257 --> 00:01:21,807
+A desktop has things a phone doesn't. Keyboard shortcuts, and a menu bar. The test uses both.
+
+13
+00:01:23,257 --> 00:01:26,582
+Store, then Purchase History. No orders yet.
+
+14
+00:01:28,757 --> 00:01:34,582
+And that's your real mouse, and your real keyboard. So save your work, and let go until it's done.
+
+15
+00:01:40,257 --> 00:01:43,932
+Take out the last mug, and the store asks if you're sure.
+
+16
+00:01:45,757 --> 00:01:51,507
+Until you answer, the checkout button behind it is dead. You can see it. You can't use it.
+
+17
+00:01:53,257 --> 00:01:57,607
+Mobium refuses that click, and tells you a dialog is in the way.
+
+18
+00:01:59,257 --> 00:02:04,957
+A test that only thinks it clicked will fail later, somewhere else, and waste your afternoon.
+
+19
+00:02:09,257 --> 00:02:16,132
+Now give the job to an agent, in plain words. Mobium is its only tool, and it's held to this one app.
+
+20
+00:02:18,757 --> 00:02:22,882
+Here it is on both, at double speed. Nobody wrote these steps.
+
+21
+00:02:24,257 --> 00:02:28,107
+It picks the size, and adds a second tee. Then the mug.
+
+22
+00:02:30,257 --> 00:02:33,282
+It types in the discount code, and applies it.
+
+23
+00:02:35,757 --> 00:02:40,157
+Then the address, one field at a time, and the state from its menu.
+
+24
+00:02:43,257 --> 00:02:46,557
+The test card goes in, and it places the order.
+
+25
+00:02:49,757 --> 00:02:53,307
+Sixty-nine twenty-three, on both. And that's correct.
+
+26
+00:02:58,257 --> 00:03:03,482
+Now we switch on a bug. The store works out the tax before it takes off the discount.
+
+27
+00:03:05,257 --> 00:03:10,632
+Same request. The order goes through, and both agents report sixty-nine eighty.
+
+28
+00:03:12,257 --> 00:03:17,932
+One of them even tells us the tax, and moves on. The app is wrong, and nobody says so.
+
+29
+00:03:19,257 --> 00:03:24,657
+So plain code reads the receipt, and does the math itself. It fails, on both.
+
+30
+00:03:26,257 --> 00:03:29,432
+Get the claim wrong instead, and that fails too.
+
+31
+00:03:31,257 --> 00:03:35,207
+Let the agent do the work. Let code decide if it's right.
+
+32
+00:03:38,257 --> 00:03:44,432
+This is one app on each system, and it's ours. Mobium doesn't support Electron apps yet.
+
+33
+00:03:46,257 --> 00:03:52,157
+To try it, build the store on your Mac, or your Windows P C, and install Mobium with pip.
+
+34
+00:03:53,757 --> 00:03:58,632
+Run shop dot pie, then agent dot pie. And keep your hands off the mouse.
+
+35
+00:04:03,757 --> 00:04:08,807
+One agent, two desktops, and a check that does its own math. Try it yourself.
