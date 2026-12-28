@@ -132,7 +132,9 @@ if [ -n "$PHONE" ]; then
 else
   src="$RAW/full.mp4"
 fi
-ffmpeg -v error -y -i "$src" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# Each frame keeps its own time: a constant rate would drop some.
+# -bf 0 keeps the file's length right when it ends on a still screen.
+ffmpeg -v error -y -i "$src" -vf "scale=540:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -bf 0 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$EV/agent.mp4"
 # Ending the agent's session puts back whatever it changed.
 mobium daemon stop >/dev/null 2>&1

@@ -103,7 +103,7 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-filter_complex", graph,
                     # Each frame keeps its own time: a constant rate would drop some.
                     "-fps_mode", "passthrough", "-enc_time_base:v", "1:90000", "-an",
-                    "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
+                    "-c:v", "libx264", "-bf", "0", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, path)
     print(f"{path}: " + ", ".join(f"{c} {len(s)} frames, {sum(x for _, x in s):.2f} s" for c, s in spans.items()))

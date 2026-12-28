@@ -39,7 +39,9 @@ $MOBIUM --device "$A" --driver uiautomator record stop -o "$RAW/android.mp4" >/d
 MOBIUM_SESSION=${IREC:-demo3-rec} $MOBIUM --device "$I" --driver wda record stop -o "$RAW/ios-full.mp4" >/dev/null
 # The simulator's is at full resolution, about 7 Mbit/s, and an iPhone's is
 # MJPEG: both kept as H.264, 588 px wide.
-ffmpeg -v error -y -i "$RAW/ios-full.mp4" -vf "scale=588:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# Each frame keeps its own time: a constant rate would drop some.
+# -bf 0 keeps the file's length right when it ends on a still screen.
+ffmpeg -v error -y -i "$RAW/ios-full.mp4" -vf "scale=588:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -bf 0 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$RAW/ios.mp4" && rm -f "$RAW/ios-full.mp4"
 $MOBIUM daemon stop >/dev/null
 MOBIUM_SESSION=demo3 $MOBIUM daemon stop >/dev/null

@@ -148,7 +148,9 @@ done
 MOBIUM_SESSION=demo3-rec mobium --device "$A" --driver uiautomator record stop -o "$RAW/android.mp4" >/dev/null
 mobium --device "$I" record stop -o "$WORK/ios-full.mp4" >/dev/null
 RECORDING=
-ffmpeg -v error -y -i "$WORK/ios-full.mp4" -vf "scale=588:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# Each frame keeps its own time: a constant rate would drop some.
+# -bf 0 keeps the file's length right when it ends on a still screen.
+ffmpeg -v error -y -i "$WORK/ios-full.mp4" -vf "scale=588:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -bf 0 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$RAW/ios.mp4"
 if [ -n "$PHONES" ]; then
   for k in android ios; do python3 -I "$HERE/trim.py" "$RAW/$k.mp4" "$EV/$k.mp4"; done

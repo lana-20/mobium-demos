@@ -141,7 +141,8 @@ else
 fi
 # An iPhone's recording is its MJPEG stream: kept as H.264, like the rest.
 # Each frame keeps its own time: a constant rate would drop some.
-ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# -bf 0 keeps the file's length right when it ends on a still screen.
+ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -bf 0 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$EV/agent.mp4"
 case $KIND in android-phone|iphone) "$HERE/mask-status-bar.sh" "$KIND" "$EV/agent.mp4" ;; esac
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }

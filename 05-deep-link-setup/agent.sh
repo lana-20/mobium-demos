@@ -140,7 +140,9 @@ elif [ $KIND = android ]; then
 else
   kill -INT "$REC"; wait "$REC" 2>/dev/null || true; REC=
 fi
-[ -n "$RECORD" ] && ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -c:v libx264 -crf 26 -pix_fmt yuv420p \
+# Each frame keeps its own time: a constant rate would drop some.
+# -bf 0 keeps the file's length right when it ends on a still screen.
+[ -n "$RECORD" ] && ffmpeg -v error -y -i "$WORK/full.mp4" -vf "scale=540:-2" -fps_mode passthrough -enc_time_base:v demux -c:v libx264 -bf 0 -crf 26 -pix_fmt yuv420p \
   -movflags +faststart "$EV/agent.mp4"
 [ "$status" = 0 ] || { echo "FAIL: the agent exited with $status" >&2; tail -c 600 "$WORK/agent.jsonl" >&2; exit 1; }
 

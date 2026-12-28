@@ -19,7 +19,9 @@ for f in "$@"; do
   case $f in
     # Android records at a variable frame rate: passthrough keeps each frame
     # at its own time, where a guessed constant rate dropped some.
-    *.mp4) ffmpeg -v error -y -i "$f" -filter_complex "$filter" -fps_mode passthrough -enc_time_base:v demux -an -c:v libx264 -crf 24 -preset slow \
+    # -bf 0: with B-frames, a take that ends on a still screen gets a length
+    # shorter than its last frame's time, and a player can stop early.
+    *.mp4) ffmpeg -v error -y -i "$f" -filter_complex "$filter" -fps_mode passthrough -enc_time_base:v demux -an -c:v libx264 -bf 0 -crf 24 -preset slow \
              -pix_fmt yuv420p -movflags +faststart "$tmp" ;;
     *) ffmpeg -v error -y -i "$f" -filter_complex "$filter" "$tmp" ;;
   esac
