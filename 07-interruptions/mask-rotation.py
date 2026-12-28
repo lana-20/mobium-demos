@@ -100,7 +100,9 @@ def main():
              f"[x1][lb]overlay=0:{ltop}:enable='{enable('landscape')}'[x2];"
              f"[x2][mb]overlay=0:0:enable='{enable('moving')}',tpad=stop_mode=clone:stop_duration=1")
     tmp = os.path.join(os.path.dirname(path) or ".", ".masked." + os.path.basename(path))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-filter_complex", graph, "-an",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-filter_complex", graph,
+                    # Each frame keeps its own time: a constant rate would drop some.
+                    "-fps_mode", "passthrough", "-enc_time_base:v", "1:90000", "-an",
                     "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
                     "-movflags", "+faststart", tmp], check=True)
     os.replace(tmp, path)
