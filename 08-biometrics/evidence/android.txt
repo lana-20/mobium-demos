@@ -3,6 +3,8 @@ $ mobium biometric
 no fingerprint enrolled
 $ mobium biometric enroll
 a fingerprint enrolled; set the emulator's screen lock to PIN 1111, since Android enrolls no fingerprint without one; unenroll removes both
+$ mobium biometric reset
+a fingerprint enrolled; restarted the emulator's fingerprint driver: its count of failed touches, and the cooldowns it lengthens, start again; checked PIN 1111, which clears Android's count of failures in a row (the fifth locks the device)
 $ mobium text testid=bioHardware
 hardware: yes (fingerprint)
 $ mobium text testid=bioEnrolled
@@ -15,7 +17,7 @@ next: start the app's biometric sign-in, then app_biometric again
 
 # A stranger, then the right one
 $ mobium tap testid=bioSignIn
-tapped testid=bioSignIn at (540, 1235)
+tapped testid=bioSignIn at (540, 1097)
 $ mobium biometric nomatch
 presented a fingerprint: not recognized
 $ mobium biometric match
@@ -25,7 +27,7 @@ outcome: #1: success
 
 # Strangers until it gives up, then the way back
 $ mobium tap testid=bioSignIn
-tapped testid=bioSignIn at (540, 1235)
+tapped testid=bioSignIn at (540, 1097)
 $ mobium biometric nomatch
 presented a fingerprint: not recognized
 $ mobium biometric nomatch
@@ -35,15 +37,15 @@ presented a fingerprint: not recognized
 $ mobium biometric nomatch
 presented a fingerprint: not recognized
 $ mobium biometric nomatch
-presented a fingerprint: not recognized
+presented a fingerprint: not recognized; and the device locked: Android locks it on the fifth failure in a row, which ended the app's sign-in, and the lock screen takes the next finger
 $ mobium lock
 locked
-$ mobium lock
-unlocked
+$ mobium lock unlock
+unlocked with mobium's PIN 1111 (was locked)
 $ mobium text testid=bioOutcome
 outcome: #2: failed (user_cancel) — Fingerprint operation canceled by user
 $ mobium tap testid=bioSignIn
-tapped testid=bioSignIn at (540, 1235)
+tapped testid=bioSignIn at (540, 1097)
 $ mobium biometric match
 presented a fingerprint: accepted
 $ mobium text testid=bioOutcome
