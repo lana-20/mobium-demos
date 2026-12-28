@@ -1,0 +1,7 @@
+added the mug
+ctrl+2 opened the cart
+refused: testid=checkoutBtn failed check receivesEvents: a dialog is over the app — "Please confirm" — and it is underneath — answer the dialog first
+next: app_alert lists the dialog's buttons; press one with app_alert button, by its caption or its position from 1 (accept or dismiss answer a dialog of one or two buttons), or tap one from app_map
+the mug is still in the cart
+Store > Purchase History: no orders yet
+PASS on windows
