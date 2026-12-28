@@ -18,6 +18,8 @@ was=$(m accessibility reduce_motion 2>/dev/null | awk '{ print $2 }')
 # The daemon is stopped last: a command after a stop starts another, which
 # holds the device's settings changed until its idle timeout.
 trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 for cond in off on; do
   m accessibility reduce_motion "$cond" >/dev/null
   m terminate "$APP" >/dev/null 2>&1 || true

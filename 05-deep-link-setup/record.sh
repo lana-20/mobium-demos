@@ -20,6 +20,8 @@ two_lines() {
   done
   m wait 'label="Cart, 2 items"' >/dev/null
 }
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 m terminate dev.mobium.shop >/dev/null 2>&1 || true
 m launch dev.mobium.shop >/dev/null
 two_lines

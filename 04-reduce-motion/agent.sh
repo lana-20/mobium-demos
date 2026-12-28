@@ -93,6 +93,8 @@ MOBIUM_SESSION=demo4-read mobium daemon stop >/dev/null 2>&1
 # The agent's daemon is held to MobiumApp, as `mobium mcp --apps` would be.
 export MOBIUM_SESSION=demo4-agent MOBIUM_APPS=$APP
 (cd "$WORK" && mobium skill install >/dev/null)
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 # The app is open before the recording starts, so a phone's take begins on it.
 m terminate $APP >/dev/null 2>&1 || true
 m launch $APP >/dev/null

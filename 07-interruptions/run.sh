@@ -25,6 +25,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 export MOBIUM_SESSION=demo7-run
 m() { "$MOBIUM" --device "$DEV" "$@"; }
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 # The daemon is stopped last: a command after a stop starts another, which
 # holds the device's settings changed until its idle timeout.
 look=$(m appearance 2>/dev/null | tail -1 | awk '{ print $1 }')

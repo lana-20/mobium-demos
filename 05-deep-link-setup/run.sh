@@ -39,6 +39,8 @@ platform() {
 # holds the device's settings changed until its idle timeout.
 trap 'm open "mobiumshop://bugs?off=all" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 # Morpho Market's own tests answer an "Open in Morpho Market?" prompt; the
 # iOS 27 simulator never showed one, even after a fresh install.
 m dialogs --when "Morpho Market" --press Open >/dev/null

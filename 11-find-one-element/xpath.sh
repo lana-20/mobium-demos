@@ -22,6 +22,8 @@ case "$1" in
     export MOBIUM_SESSION=demo11-tree
     trap '"$MOBIUM" daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
     D="$1"
+    # A new emulator starts on its lock screen, where an app cannot open.
+    "$MOBIUM" --device "$D" lock unlock >/dev/null 2>&1 || true
     "$MOBIUM" --device "$D" terminate dev.mobium.mobiumapp >/dev/null 2>&1 || true
     "$MOBIUM" --device "$D" launch dev.mobium.mobiumapp >/dev/null
     "$MOBIUM" --device "$D" scroll-to 'text="Table Demo"' >/dev/null

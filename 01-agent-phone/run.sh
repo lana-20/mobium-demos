@@ -102,6 +102,8 @@ cat > "$WORK/mcp.json" <<EOF
   "args": ["mcp", "--device", "$DEV", "--apps", "dev.mobium.shop"]}}}
 EOF
 
+# A new emulator starts on its lock screen, where an app cannot open.
+$M lock unlock >/dev/null 2>&1 || true
 echo "resetting the store"
 case "$KIND" in
   android|android-phone) $M clear-data dev.mobium.shop >/dev/null

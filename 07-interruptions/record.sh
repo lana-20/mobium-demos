@@ -34,6 +34,8 @@ if [ $KIND = iphone ]; then r() { m "$@"; }
 else r() { MOBIUM_SESSION=demo7-rec-video "$MOBIUM" --device "$DEV" --driver uiautomator "$@"; }; fi
 WHAT="${WHAT:-rotation}"
 case "$WHAT" in rotation) NAME=rotate ;; dark-mode) NAME=dark ;; *) echo "WHAT is rotation or dark-mode" >&2; exit 2 ;; esac
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 look=$(m appearance 2>/dev/null | tail -1 | awk '{ print $1 }')
 case "$look" in light|dark) ;; *) echo "could not read the appearance: $look" >&2; exit 1 ;; esac
 turn=$(m orientation 2>/dev/null | tail -1)
