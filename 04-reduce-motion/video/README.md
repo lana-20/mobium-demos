@@ -70,6 +70,26 @@ everything comes from the evidence.
 `node render.mjs --still <scene> <seconds>` draws one frame, for checking a
 layout without a full render.
 
+## The vertical cut
+
+[`social/`](social/) makes a 44-second vertical video for phones and feeds:
+1080x1920, music only, every headline on screen. It uses the real phones'
+runs alone: one tap with Reduce Motion off and on, side by side in real
+time, on each phone; the medians; the control that ignores the setting; the
+agent at five times its speed; and the Java check of its claim, passing and
+with the claim swapped.
+
+```sh
+CHROME=<chrome-headless-shell> python3 -I social/build.py --track <music.m4a>
+```
+
+`social/cards.html` draws each layer: the headlines, the frames, the
+counters, the terminals and the end card. `social/build.py` screenshots them
+and lays the recordings and the layers over one another with ffmpeg, into
+`social/out/mobium-demo4-vertical.mp4`. `social/clips/` holds the Motion
+Demo's controls, cut at full size from the recordings of the agent's runs.
+Use a headless shell for `CHROME`, not the Chrome you browse with.
+
 ## Files
 
 | File | What it does |
