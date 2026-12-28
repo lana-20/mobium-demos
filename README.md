@@ -1,7 +1,7 @@
 # Mobium demos
 
 Short, runnable demos of [Mobium](https://github.com/mobiumdev/mobium),
-mobile app automation for AI agents and people. Each one is a page to read
+mobile and desktop app automation for AI agents and people. Each one is a page to read
 in a few minutes, a script that reproduces it, and the evidence of the run
 it shows: a recording, a transcript, and what the app said at the end.
 

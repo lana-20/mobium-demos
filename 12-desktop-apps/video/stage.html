@@ -1,0 +1,427 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Every scene of the tutorial, drawn as a function of time: render.mjs calls
+     show(id) and draw(t) per frame. Where a recording plays, the background
+     has a hole and build.py puts the footage under it. -->
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="build/data.js"></script>
+<script src="build/voice.js"></script>
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--blue:#3552FD;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Outfit,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.bezel{position:absolute;box-sizing:border-box;border:12px solid #05070d;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px #2a3150}
+.card{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.term{position:absolute;background:#0b0e17;border:1px solid #262c45;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:44px;background:#121729;display:flex;align-items:center;padding:0 18px;gap:9px}
+.term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:18px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:25px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#cfd6ea}
+.prompt{color:var(--cyan)}
+.out{color:#9aa3bf}
+.err{color:#ff8a94}
+.ok{color:var(--ok)}
+.nxt{color:#ffd27a}
+.cursor{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:-.18em;margin-left:2px}
+#caption{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);max-width:1500px;padding:16px 34px;border-radius:18px;background:rgba(8,10,18,.82);border:1px solid rgba(120,135,190,.25);font-size:36px;font-weight:400;line-height:1.3;text-align:center;white-space:nowrap}
+#caption b{font-weight:600;color:#fff}
+#caption code{font-family:'JetBrains Mono',monospace;font-size:.86em;color:var(--cyan)}
+#chrome{position:absolute;inset:0;pointer-events:none}
+#brand{position:absolute;left:56px;top:40px;display:flex;align-items:center;gap:14px;font-size:24px;color:var(--dim)}
+#brand svg{width:38px;height:38px}
+#chap{position:absolute;right:56px;top:42px;font-size:24px;color:var(--dim);text-align:right}
+#chap b{color:var(--ink);font-weight:500}
+#progress{position:absolute;left:56px;right:56px;bottom:26px;height:6px;display:flex;gap:8px}
+#progress div{flex:1;border-radius:3px;background:#262c45;overflow:hidden}
+#progress div i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--sky),var(--cyan))}
+#cover{position:absolute;inset:0;background:var(--bg)}
+h1{margin:0;font-weight:600;font-size:76px;letter-spacing:-1px;line-height:1.05}
+h2{margin:0;font-weight:600;font-size:58px;letter-spacing:-.5px}
+.kicker{font-size:26px;letter-spacing:4px;text-transform:uppercase;color:var(--cyan);font-weight:500}
+.chip{display:inline-block;padding:8px 18px;border-radius:999px;background:#232a45;border:1px solid #333c63;font-size:22px;color:#c9d0e8;margin:0 8px 10px 0}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hl{border-radius:8px;padding:0 4px;transition:none}
+</style></head>
+<body><div id="stage">
+<svg id="bg" width="1920" height="1080"></svg>
+<div id="scene" class="abs" style="inset:0"></div>
+<div id="chrome">
+  <div id="brand"></div>
+  <div id="chap"></div>
+  <div id="progress"></div>
+</div>
+<div id="caption"></div>
+<div id="cover"></div>
+</div>
+<script>
+const W = 1920, H = 1080, D = window.DATA;
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id, parts = [0, 1, 2, 3]) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = parts.map(i => `<path id="${id}p${i}" fill="url(#${id}${MARK[i][0]})" d="${MARK[i][5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = x => 1 - Math.pow(1 - x, 3);
+const prog = (t, a, d) => clamp((t - a) / d);
+const appear = (t, a, d = .5) => out(prog(t, a, d));
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function set(el, o, dy = 0, extra = '') { el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * dy}px) ${extra}`; }
+function phone(x, y, h, aspect, r = 38) { const w = Math.round(h * aspect); return { x, y, w, h, r }; }
+function bezel(p) {
+  const b = document.createElement('div'); b.className = 'bezel'; b.dataset.at = `${p.x},${p.y}`;
+  Object.assign(b.style, { left: p.x - 12 + 'px', top: p.y - 12 + 'px', width: p.w + 24 + 'px', height: p.h + 24 + 'px', borderRadius: p.r + 12 + 'px' });
+  return b;
+}
+function html(s) { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+// Terminal text typed and printed over time. steps: [{at, cmd, out:[lines], cps}]
+function typer(steps) {
+  return t => {
+    let h = '', cur = false;
+    for (const s of steps) {
+      if (t < s.at) break;
+      const n = Math.floor((t - s.at) * (s.cps || 32));
+      const typed = s.cmd.slice(0, n);
+      h += `<span class="prompt">$</span> ${esc(typed)}`;
+      const doneAt = s.at + s.cmd.length / (s.cps || 32);
+      if (t < doneAt) { cur = true; break; }
+      h += '\n';
+      (s.out || []).forEach((l, i) => {
+        if (t >= doneAt + .35 + i * .25) {
+          const cls = l.startsWith('error:') ? 'err' : l.startsWith('next:') ? 'nxt' : l.startsWith('PASS') ? 'ok' : l.startsWith('FAIL') ? 'err' : 'out';
+          h += `<span class="${cls}">${esc(l)}</span>\n`;
+        }
+      });
+    }
+    // The cursor is always there, hidden between blinks: a cursor that comes
+    // and goes on a line of its own changes the height, and the text jumps.
+    return h + `<span class="cursor"${cur || Math.floor(t * 2) % 2 ? '' : ' style="visibility:hidden"'}></span>`;
+  };
+}
+const cmdOf = l => l.replace(/^\$ /, '');
+function block(lines) { return { cmd: cmdOf(lines[0]), out: lines.slice(1) }; }
+
+
+// ---------------------------------------------------------------- scenes
+// The recordings in ../evidence, from shop.py's run and the agent's on each
+// system. Their changes are at D.times, read off the frames.
+const S = [];
+const term = (id, x, y, w, h, title, size = 22) => html(`<div class="term" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre id="${id}" style="font-size:${size}px;height:${h - 44}px;box-sizing:border-box;overflow:hidden"></pre></div>`);
+const heading = (n, title, top = 130) => html(`<div class="abs" style="left:110px;top:${top}px"><div class="kicker">Chapter ${n}</div><h2 style="margin-top:10px">${title}</h2></div>`);
+function typeInto(id, steps, t) { const el = $('#' + id); el.innerHTML = typer(steps)(t); el.scrollTop = el.scrollHeight; }
+const cls = l => l.startsWith('FAIL') || l.startsWith('refused:') ? 'err' : l.startsWith('PASS') ? 'ok' : 'out';
+function lines(id, ls, times, t) { $('#' + id).innerHTML = ls.map((l, i) => t >= times[i] ? (l.startsWith('$ ') ? `<span class="prompt">$</span> ${esc(l.slice(2))}` : `<span class="${cls(l)}">${esc(l)}</span>`) : '').join('\n'); }
+const tag = (p, id, text) => html(`<div class="abs" id="${id}" style="left:${p.x}px;top:${p.y - 46}px;width:${p.w}px;font-size:23px;color:var(--dim)">${text}</div>`);
+const E = '../evidence/', BUG = 'tax-before-discount';
+const SM = E + 'macos/shop.mp4', SW = E + 'windows/shop.mp4';
+const TM = D.times.shopMac, TW = D.times.shopWin, BM = D.times.bugMac, BW = D.times.bugWin;
+// Parts of a recording: width, height, left, top. The Mac's is a corner of
+// its screen with the menu bar; the Windows one is the window.
+const str = c => c.join(':');
+const MACWIN = [1504, 1056, 48, 90], WINWIN = [944, 690, 0, 0];
+const PM = { x: 122, y: 318, w: 820, h: 576, r: 18 }, PW = { x: 1008, y: 318, w: 788, h: 576, r: 14 };
+// A place in the recording, as a box over its hole.
+function over(p, c, [x, y, w, h], id, style) {
+  const k = Math.max(p.w / c[0], p.h / c[1]), ox = (c[0] * k - p.w) / 2, oy = (c[1] * k - p.h) / 2;
+  return html(`<div class="abs" id="${id}" style="left:${p.x + (x - c[2]) * k - ox}px;top:${p.y + (y - c[3]) * k - oy}px;width:${w * k}px;height:${h * k}px;box-sizing:border-box;border-radius:8px;${style}"></div>`);
+}
+// A hole that opens and closes: vis gives how far open it is at t, and its
+// bezel goes with it.
+const when = (p, vis) => ({ ...p, vis });
+const RED = 'border:4px solid var(--bad);background:rgba(255,93,108,.16);box-shadow:0 0 0 4px rgba(255,93,108,.2)';
+const NAME = 'border:4px solid var(--violet);box-shadow:0 0 0 5px rgba(118,60,251,.25)';
+const TAXM = [455, 497, 963, 36], TAXW = [254, 326, 616, 25];
+
+const cR = { x: 770, y: 190, w: 1040, h: 660, r: 18 }, cC = [1010, 641, 432, 208];
+S.push({ id: 'cold', dur: 7.5, chrome: false, holes: [cR],
+  footage: [{ src: E + `macos/${BUG}/run.mp4`, crop: str(cC), hole: 0, start: 0, from: BM.receipt + .4, to: BM.end, speed: 1 }],
+  build(r) {
+    r.append(bezel(cR)); r.append(over(cR, cC, TAXM, 'tx', RED));
+    r.append(html(`<div class="abs" style="left:100px;top:270px;width:620px">
+      <div class="kicker" id="k">Mobium · Demo 12</div>
+      <h1 id="l1" style="margin-top:34px;font-size:66px">An agent placed this order.</h1>
+      <h1 id="l2" style="margin-top:40px;font-size:66px" class="grad">It's wrong,<br>by 57 cents.</h1></div>`));
+  },
+  draw(t) { set($('#k'), appear(t, .1), 20); set($('#l1'), appear(t, .4), 30); set($('#l2'), appear(t, 4.4), 30); set($('#tx'), appear(t, 4.6), 0); } });
+
+S.push({ id: 'intro', dur: 7, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" id="mk" style="left:735px;top:200px;width:450px;height:445px">${markSVG('im')}</div>`));
+    r.append(html(`<img id="wm" src="build/mobium-wordmark-white.png" class="abs" style="left:${960 - 230}px;top:665px;width:460px">`));
+    r.append(html(`<div class="abs" style="left:0;right:0;top:805px;text-align:center"><h2 id="it">Give your AI agent a desktop</h2>
+      <div id="is" style="margin-top:16px;font-size:30px;color:var(--dim)">And check its work · Demo 12 · about 4 minutes</div></div>`));
+  },
+  draw(t) {
+    const from = [[-260, 80], [260, 80], [-220, -200], [220, -200]];
+    [0, 1, 2, 3].forEach(i => {
+      const p = ease(prog(t, .15 + i * .22, 1.1)); const el = $('#imp' + i);
+      el.style.transform = `translate(${from[i][0] * (1 - p)}px,${from[i][1] * (1 - p)}px)`; el.style.opacity = p;
+      el.style.filter = `blur(${(1 - p) * 14}px)`;
+    });
+    $('#mk').style.transform = `scale(${(.9 + .1 * ease(prog(t, 0, 2.2))) * (1 + .03 * Math.sin(t * 2))})`;
+    set($('#wm'), appear(t, 1.9, .7), 16); set($('#it'), appear(t, 2.7, .6), 26); set($('#is'), appear(t, 3.3, .6), 18);
+  } });
+
+S.push({ id: 'apps', dur: 28, chapter: 'Two apps, one test',
+  captions: [[.5, 7.8, 'One store, <b>two native apps</b>: SwiftUI on the Mac, WPF on Windows.'],
+             [8.1, 15.8, '<b>No shared interface code</b>. Usually, that means <b>two sets of tests</b>.'],
+             [16.1, 22.3, 'The controls share their <b>ids</b>: the mug is <code>product_mug</code> in both.'],
+             [22.6, 27.5, 'For Mobium that\'s enough. <b>One test</b> runs on both.']],
+  holes: [when(PM, t => appear(t, 2.2)), when(PW, t => appear(t, 5))], footage: [{ src: SM, crop: str(MACWIN), hole: 0, start: 0, from: .1, to: .6, speed: 1 },
+                             { src: SW, crop: str(WINWIN), hole: 1, start: 0, from: .1, to: .6, speed: 1 }],
+  build(r) {
+    r.append(heading(1, 'Two apps, one test'));
+    r.append(bezel(PM)); r.append(bezel(PW));
+    r.append(tag(PM, 'tm', 'On a Mac · SwiftUI')); r.append(tag(PW, 'tw', 'On Windows · WPF'));
+    const mug = (p, c, box, id) => { const b = over(p, c, box, id, NAME); b.innerHTML = '<div class="mono" style="position:absolute;left:-4px;top:-56px;padding:6px 14px;border-radius:10px;background:var(--violet);color:#fff;font-size:24px;font-weight:700">product_mug</div>'; return b; };
+    r.append(mug(PM, MACWIN, [647, 713, 282, 268], 'bm')); r.append(mug(PW, WINWIN, [381, 476, 176, 197], 'bw'));
+  },
+  draw(t) {
+    const m = appear(t, 2.2), w = appear(t, 5);
+    set($('#tm'), m, 0); set($('#tw'), w, 0);
+    for (const i of ['bm', 'bw']) set($('#' + i), appear(t, 18.2), 0);
+  } });
+
+const PF = { x: 950, y: 290, w: 860, h: 604, r: 18 };
+S.push({ id: 'file', dur: 30, chapter: 'One file, either desktop',
+  captions: [[.5, 7.3, '<code>shop.py</code> is that test, <b>in Python</b>. It sees <b>which computer</b> it\'s on.'],
+             [7.6, 14.7, 'Two things differ: the <b>app\'s name</b>, and the <b>shortcut key</b>.'],
+             [15, 20.6, 'Click the mug, add it to the cart. <b>On the Mac</b>…'],
+             [20.9, 29.5, '…and <b>on Windows</b>. The same lines, and <b>no positions</b>.']],
+  holes: [PF], footage: [{ src: SM, crop: str(MACWIN), hole: 0, start: 14.9, from: .2, to: 4.6, speed: 1 },
+                         { src: SW, crop: '944:663:0:0', hole: 0, start: 20.7, from: .2, to: 4.8, speed: 1 }],
+  build(r) {
+    r.append(heading(2, 'One file, either desktop'));
+    r.append(term('fi', 110, 290, 810, 604, 'shop.py', 23));
+    r.append(bezel(PF)); r.append(tag(PF, 'ft', ''));
+  },
+  draw(t) {
+    set($('#fi').parentElement, appear(t, .5), 20);
+    $('#ft').textContent = t < 20.7 ? 'On a Mac · real time' : 'On Windows · real time';
+    // What the voice is on: the two names, then each click as it lands.
+    const on = i => i === 0 ? t < 7.4 && t > 2.5 : i === 1 ? t >= 7.4 && t < 14.7 :
+      i === 2 ? (t >= 15.6 && t < 17.9) || (t >= 21.4 && t < 23.6) : (t >= 17.9 && t < 20.7) || t >= 23.6;
+    $('#fi').innerHTML = D.code.map((part, i) => {
+      const lit = i < 4 && on(i);
+      return `<div style="padding:8px 12px;margin:0 -12px 14px;border-radius:10px;background:${lit ? 'rgba(118,60,251,.32)' : 'transparent'};color:${lit ? '#fff' : ''}">${part.map(l => l.trim().startsWith('#') ? `<span style="color:var(--dim)">${esc(l)}</span>` : esc(l)).join('\n')}</div>`;
+    }).join('');
+  } });
+
+const PN = { x: 1010, y: 290, w: 800, h: 600, r: 18 };
+S.push({ id: 'menu', dur: 25, chapter: 'A real mouse, a real menu',
+  captions: [[.5, 8.2, 'What a phone doesn\'t have: <b>shortcuts</b>, and a <b>menu bar</b>.'],
+             [8.5, 13.7, '<b>Store &gt; Purchase History</b>: no orders yet.'],
+             [14, 24.5, 'It\'s your <b>real mouse and keyboard</b>. Save your work, and <b>let go</b>.']],
+  holes: [PN], footage: [{ src: SM, hole: 0, start: 2.2, from: 3.7, to: 6.6, speed: 1 },
+                         { src: SM, crop: '1100:825:0:0', hole: 0, start: 8, from: 13.9, to: TM.end - .1, speed: 1 },
+                         { src: SW, crop: '760:570:0:0', hole: 0, start: 14.2, from: 13.2, to: 20, speed: 1 }],
+  build(r) {
+    r.append(heading(3, 'A real mouse, a real menu'));
+    const key = (k, on) => `<span style="display:inline-block;padding:10px 22px;border-radius:12px;background:#232a45;border:1px solid #3d4877;font-weight:700;color:#fff">${k}</span><span style="color:var(--dim);margin:0 40px 0 16px;font-size:23px">${on}</span>`;
+    r.append(html(`<div class="card" id="mk1" style="left:110px;top:290px;width:850px;height:180px;padding:26px 32px;box-sizing:border-box"><div class="kicker" style="font-size:21px">A shortcut opens the cart</div><div style="margin-top:22px;font-size:32px">${key('⌘ 2', 'on a Mac')}${key('Ctrl 2', 'on Windows')}</div></div>`));
+    r.append(html(`<div class="card" id="mk2" style="left:110px;top:500px;width:850px;height:180px;padding:26px 32px;box-sizing:border-box"><div class="kicker" style="font-size:21px">The menu bar opens the orders</div><div style="margin-top:26px;font-size:36px;font-weight:600">Store <span style="color:var(--dim)">›</span> Purchase History</div></div>`));
+    r.append(html(`<div class="card" id="mk3" style="left:110px;top:710px;width:850px;height:180px;padding:26px 32px;box-sizing:border-box;border-color:#ffd27a"><div class="kicker" style="font-size:21px;color:#ffd27a">One pointer, and it's yours</div><div style="margin-top:26px;font-size:36px;font-weight:600">Save your work. Hands off.</div></div>`));
+    r.append(bezel(PN)); r.append(tag(PN, 'mt', ''));
+  },
+  draw(t) {
+    set($('#mk1'), appear(t, 1.2), 20); set($('#mk2'), appear(t, 8.3), 20); set($('#mk3'), appear(t, 16.5), 20);
+    $('#mt').textContent = t < 14.2 ? 'On a Mac · real time' : 'On Windows · real time';
+  } });
+
+const PD = { x: 910, y: 290, w: 900, h: 550, r: 18 }, DM = [1040, 636, 420, 190], DW = [640, 391, 250, 95];
+S.push({ id: 'dialog', dur: 29, chapter: 'A click that would go nowhere',
+  captions: [[.5, 5.8, 'Take out the last mug, and the store <b>asks first</b>.'],
+             [6.1, 13.2, 'Until you answer, <b>Checkout is dead</b>. You can see it, not use it.'],
+             [13.5, 19.2, 'Mobium <b>refuses</b> the click, and <b>names what\'s in the way</b>.'],
+             [19.5, 28.5, 'A test that only <b>thinks</b> it clicked fails later, <b>somewhere else</b>.']],
+  holes: [PD], footage: [{ src: SM, crop: str(DM), hole: 0, start: .8, from: 5.7, to: 11.5, speed: 1 },
+                         { src: SW, crop: str(DW), hole: 0, start: 10.4, from: 6.2, to: 12, speed: 1 }],
+  build(r) {
+    r.append(heading(4, 'A click that would go nowhere'));
+    r.append(term('dc', 110, 290, 760, 210, 'shop.py', 23));
+    r.append(term('dr', 110, 525, 760, 315, 'python shop.py · on Windows', 23));
+    r.append(bezel(PD)); r.append(tag(PD, 'dt', '')); r.append(over(PD, DM, [462, 503, 950, 42], 'dk', RED)); r.append(over(PD, DW, [260, 412, 604, 36], 'dw', RED));
+  },
+  draw(t) {
+    set($('#dc').parentElement, appear(t, .5), 20); set($('#dr').parentElement, appear(t, 13), 20);
+    const c = D.dialog; $('#dc').innerHTML = [0, 1, 2].map(i => `<span style="color:${(i === 2 ? t >= 6 : t < 6 && t > 1.2) ? '#fff' : 'var(--dim)'}">${esc(c[i])}</span>`).join('\n');
+    lines('dr', [D.refused], [13.6], t);
+    $('#dt').textContent = t < 10.4 ? 'On a Mac · real time' : 'On Windows · real time';
+    set($('#dk'), t < 10.4 ? appear(t, 6.4) : 0, 0); set($('#dw'), appear(t, 13.6), 0);
+  } });
+
+S.push({ id: 'agent', dur: 49, chapter: 'The agent buys',
+  captions: [[.5, 9.7, 'The job, <b>in plain words</b>. Mobium is its <b>only tool</b>, held to <b>this one app</b>.'],
+             [10, 15.2, 'Both, at <b>double speed</b>. Nobody wrote these steps.'],
+             [15.5, 21.2, 'It picks the <b>size</b>, adds a <b>second tee</b>, then the mug.'],
+             [21.5, 26.7, 'It types the <b>discount code</b>, and applies it.'],
+             [27, 34.2, 'The <b>address</b>, field by field, and the state from its menu.'],
+             [34.5, 40.7, 'The <b>test card</b>, and it places the order.'],
+             [41, 48.5, '<b>$69.23</b>, on both. And that\'s <b>correct</b>.']],
+  holes: [when(PM, t => appear(t, 9.5)), when(PW, t => appear(t, 9.5))], footage: [{ src: E + 'macos/agent/run.mp4', crop: str(MACWIN), hole: 0, start: 10, from: 0, to: D.times.agentMac.end, speed: 2 },
+                             { src: E + 'windows/agent/run.mp4', crop: str(WINWIN), hole: 1, start: 10, from: 0, to: D.times.agentWin.end, speed: 2 }],
+  build(r) {
+    r.append(heading(5, 'The agent buys'));
+    r.append(bezel(PM)); r.append(bezel(PW)); r.append(tag(PM, 'am', '')); r.append(tag(PW, 'aw', ''));
+    r.append(html(`<div class="card" id="pr" style="left:260px;top:300px;width:1400px;height:500px;padding:46px 60px;box-sizing:border-box"><div class="kicker">The task</div><div style="font-size:37px;line-height:1.5;margin-top:22px">${esc(D.task)}</div></div>`));
+  },
+  draw(t) {
+    const v = appear(t, 9.5, .5);
+    set($('#pr'), Math.min(appear(t, .5), 1 - appear(t, 9.2, .4)), 20);
+    const say = (x, on) => `${on} · 2×` + (t >= 41 ? ` <span style="color:var(--ok);font-weight:600">&nbsp; ${x.calls} Mobium calls · ${x.seconds} s</span>` : '');
+    $('#am').innerHTML = say(D.stats.macAgent, 'On a Mac'); $('#aw').innerHTML = say(D.stats.winAgent, 'On Windows');
+    set($('#am'), v, 0); set($('#aw'), v, 0);
+  } });
+
+const seen = t => Math.min(appear(t, 7, .4), 1 - appear(t, 21.2, .4));
+S.push({ id: 'nobody', dur: 40, chapter: 'Nobody noticed',
+  captions: [[.5, 7.2, 'Now a <b>bug</b>: tax is worked out <b>before</b> the discount.'],
+             [7.5, 14.2, 'Same request. <b>Both agents</b> report <b>$69.80</b>.'],
+             [14.5, 21.2, 'One even <b>tells us the tax</b>, and moves on.'],
+             [21.5, 28.2, '<b>Plain code</b> reads the receipt, and does the math. It <b>fails</b>, on both.'],
+             [28.5, 33.2, 'A <b>wrong claim</b> about a right receipt <b>fails</b> too.']],
+  holes: [when(PM, seen), when(PW, seen)], footage: [{ src: E + `macos/${BUG}/run.mp4`, crop: str(MACWIN), hole: 0, start: 7.2, from: BM.thanks - .8, to: BM.end, speed: 1.2 },
+                             { src: E + `windows/${BUG}/run.mp4`, crop: str(WINWIN), hole: 1, start: 7.2, from: BW.thanks - .8, to: BW.end, speed: 1.2 }],
+  build(r) {
+    r.append(heading(6, 'Nobody noticed'));
+    r.append(bezel(PM)); r.append(bezel(PW)); r.append(tag(PM, 'nm', 'On a Mac · 1.2×')); r.append(tag(PW, 'nw', 'On Windows · 1.2×'));
+    r.append(over(PM, MACWIN, TAXM, 'x1', RED)); r.append(over(PW, WINWIN, TAXW, 'x2', RED));
+    const said = (p, id, s) => html(`<div class="abs" id="${id}" style="left:${p.x + 60}px;top:${p.y + 390}px;width:${p.w - 120}px;box-sizing:border-box;padding:20px 28px;border-radius:18px;background:#1b2033;border:2px solid var(--violet);font-size:27px;line-height:1.4"><span style="color:var(--dim);font-size:21px">The agent says</span><br>${s}</div>`);
+    r.append(said(PM, 's1', `<span id="q1">“… ${esc(D.quote)}”</span><b>Total: $69.80</b>`)); r.append(said(PW, 's2', '<b>Total: $69.80</b>'));
+    const box = (x, id, k, c, a, b) => html(`<div class="card" id="${id}" style="left:${x}px;top:330px;width:800px;height:420px;padding:44px 50px;box-sizing:border-box;border-color:${c}"><div class="kicker" style="color:${c}">${k}</div><div style="font-size:32px;line-height:1.7;margin-top:26px">${a}</div><div style="font-size:58px;font-weight:700;margin-top:22px;color:${c}">Tax ${b}</div></div>`);
+    r.append(box(120, 'b1', 'As it should be', 'var(--ok)', '$64.00 − $6.40 discount + $5.99 shipping<br>taxed at 8.875%', '$5.64'));
+    r.append(box(1000, 'b2', 'With the bug', 'var(--bad)', '$64.00 + $5.99 shipping<br>taxed at 8.875%, then the discount', '$6.21'));
+    r.append(term('c1', 110, 290, 830, 480, 'agent.py tax-before-discount · on both', 24));
+    r.append(term('c2', 970, 290, 840, 480, 'receipt.py · a wrong claim, a right receipt', 24));
+    r.append(html(`<div class="abs" id="big" style="left:0;right:0;top:360px;text-align:center"><h1 style="font-size:92px;line-height:1.25">Let the agent do the work.<br><span class="grad">Let code decide if it's right.</span></h1></div>`));
+  },
+  draw(t) {
+    const last = appear(t, 33.2, .5), gone = 1 - appear(t, 21.2, .4);
+    set($('#b1'), Math.min(appear(t, 1), 1 - appear(t, 6.7, .3)), 20); set($('#b2'), Math.min(appear(t, 2.6), 1 - appear(t, 6.7, .3)), 20);
+    set($('#nm'), seen(t), 0); set($('#nw'), seen(t), 0);
+    for (const i of ['x1', 'x2']) set($('#' + i), Math.min(appear(t, 15), gone), 0);
+    for (const i of ['s1', 's2']) set($('#' + i), Math.min(appear(t, 10.8), gone), 14);
+    $('#q1').style.display = t >= 14.6 ? 'inline' : 'none'; $('#q1').innerHTML = `“… ${esc(D.quote)} …”<br>`;
+    set($('#c1').parentElement, Math.min(appear(t, 21.3), 1 - last), 20); set($('#c2').parentElement, Math.min(appear(t, 28.3), 1 - last), 20);
+    lines('c1', D.verdict, D.verdict.map((l, i) => 22 + i * .45 + (l.startsWith('FAIL') ? .8 : 0)), t);
+    lines('c2', D.wrong, D.wrong.map((l, i) => 28.6 + i * .3), t);
+    set($('#big'), appear(t, 33.5), 24);
+  } });
+
+S.push({ id: 'run', dur: 26, chapter: 'Limits, and how to run it',
+  captions: [[.5, 8.2, '<b>One app</b> on each system, and it\'s ours. <b>No Electron</b> apps yet.'],
+             [8.5, 15.7, 'Build the store, on a <b>Mac</b> or a <b>Windows PC</b>. Install Mobium with <b>pip</b>.'],
+             [16, 25.5, 'Run <code>shop.py</code>, then <code>agent.py</code>. <b>Hands off</b> the mouse.']],
+  holes: [],
+  build(r) {
+    r.append(heading(7, 'Limits, and how to run it'));
+    const L = [['Tested here', 'One app on each system, ours'], ['Not supported yet', 'Electron apps'], ['Windows, in these runs', 'Windows 11 on ARM, in a virtual machine'], ['Its agent', 'ran on the Mac, over SSH']];
+    r.append(html(`<div class="abs" style="left:110px;top:290px;width:640px">${L.map(([a, b], i) => `<div id="li${i}" class="card" style="position:relative;padding:20px 28px;margin-bottom:20px"><div style="font-size:20px;color:#ffd27a">${a}</div><div style="font-size:28px;font-weight:600;margin-top:6px">${b}</div></div>`).join('')}</div>`));
+    r.append(term('rn', 790, 290, 1020, 270, '12-desktop-apps', 30));
+    r.append(html(`<div class="abs" id="pv" style="left:790px;top:595px;width:1020px;font-size:24px;line-height:1.6;color:var(--dim)">The store: github.com/mobiumdev/morpho-market<br>The runs shown: 2026-12-27 · Mobium 0.2.0 · macOS 26.7.3 and Windows 11</div>`));
+  },
+  draw(t) {
+    [1.2, 5, 9, 10.4].forEach((a, i) => set($('#li' + i), appear(t, a), 16));
+    set($('#rn').parentElement, appear(t, 8.6), 20); set($('#pv'), appear(t, 9.6), 10);
+    typeInto('rn', D.run.map((cmd, i) => ({ cmd, out: [], at: [12.8, 16.4, 18.4][i], cps: 30 })), t);
+  } });
+
+S.push({ id: 'outro', dur: 13, chapter: null, chrome: false,
+  holes: [{ x: 120, y: 260, w: 520, h: 520, r: 260 }],
+  // The butterfly's wings reach 1.19 of the hole's radius; at 0.78 they fit.
+  footage: [{ src: 'build/logo-morph.mp4', hole: 0, start: .8, from: 0, to: 5.96, speed: 1, zoom: .78, pad: '0xfcfcfc' }],
+  build(r) {
+    r.append(html(`<div class="abs" id="ring" style="left:108px;top:248px;width:544px;height:544px;border-radius:50%;box-sizing:border-box;border:6px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(135deg,#763CFB,#0F70FC,#01CBDD) border-box;-webkit-mask:radial-gradient(circle,transparent 260px,#000 261px)"></div>`));
+    const L = [['One test', 'for the Mac and Windows apps', 'var(--cyan)'], ['One agent', 'with Mobium as its only tool', 'var(--ok)'], ['Refused', 'a click that goes nowhere', '#ffd27a'], ['Decided', 'by code that does its own math', 'var(--ok)']];
+    r.append(html(`<div class="abs" style="left:760px;top:170px;width:1060px">
+      <div class="kicker" id="o0">Give your AI agent a desktop</div>
+      <div style="margin-top:30px">${L.map(([a, b, c], i) => `<div id="ol${i}" style="display:flex;gap:20px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line);font-size:36px"><b style="min-width:240px">${a}</b><span style="color:${c}">${b}</span></div>`).join('')}</div>
+      <div id="o2" style="margin-top:40px;font-size:30px;color:var(--dim)">Try it yourself</div>
+      <div id="o3" class="mono" style="margin-top:14px;font-size:30px;line-height:1.6">github.com/<b style="color:#fff">lana-20/mobium-demos</b><br>github.com/<b style="color:#fff">mobiumdev/mobium</b></div>
+    </div>`));
+  },
+  draw(t) {
+    set($('#ring'), appear(t, .2, .8), 0); set($('#o0'), appear(t, .6), 16);
+    [0, 1, 2, 3].forEach(i => set($('#ol' + i), appear(t, 1.1 + i * .45), 18));
+    set($('#o2'), appear(t, 3.6), 16); set($('#o3'), appear(t, 4.4), 16);
+  } });
+
+S.push({ id: 'thumb', dur: 1 / 30, chrome: false, holes: [],
+  build(r) {
+    r.append(html(`<div class="abs" style="left:110px;top:200px;width:760px">
+      <div style="display:flex;align-items:center;gap:22px"><span style="width:96px;height:96px;display:inline-block">${markSVG('tm')}</span><span style="font-size:52px;font-weight:600">Mobium</span><span class="chip" style="font-size:28px;margin:0 0 0 10px">Demo 12</span></div>
+      <h1 style="font-size:108px;margin-top:44px;line-height:1.04">Give your<br>AI agent<br><span class="grad">a desktop</span></h1>
+      <div style="margin-top:36px;font-size:36px;color:var(--dim)">And then check its work. Mac and Windows.</div></div>`));
+    const w = (src, x, y, turn) => html(`<div class="abs" style="left:${x}px;top:${y}px;width:860px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 10px #05070d,0 40px 120px rgba(80,90,255,.4);transform:rotate(${turn}deg)"><img src="build/${src}" style="width:100%;display:block"></div>`);
+    r.append(w('receipt-windows.png', 980, 130, 2)); r.append(w('receipt-macos.png', 900, 420, -1.5));
+    r.append(html(`<div class="abs" style="left:1130px;top:905px;padding:16px 28px;border-radius:20px;background:#0f1424;border:2px solid var(--bad);font-size:34px;font-weight:700;color:var(--bad);box-shadow:0 20px 60px rgba(0,0,0,.5)">FAIL: Tax is $6.21, and should be $5.64</div>`));
+  },
+  draw() {} });
+
+// The video opens on its thumbnail: frame 0 is the still a player shows first.
+S.unshift({ id: 'poster', dur: 1.2, chrome: false, holes: [], build: S.find(s => s.id === 'thumb').build, draw() {} });
+
+// A scene whose narration needs more room (voice.py) runs slower by its
+// stretch: its drawing, captions and footage together.
+for (const s of S) {
+  const k = window.VOICE?.scenes[s.id]?.stretch || 1;
+  if (k === 1) continue;
+  const draw = s.draw.bind(s);
+  s.k = k; s.dur *= k; s.draw = t => draw(t / k);
+  s.captions = (s.captions || []).map(([a, b, x]) => [a * k, b * k, x]);
+  s.footage = (s.footage || []).map(f => ({ ...f, start: f.start * k, speed: f.speed / k }));
+  s.sounds = (s.sounds || []).map(x => ({ ...x, at: x.at * k }));
+}
+window.SCENES = S;
+
+// ---------------------------------------------------------------- frame
+const chapters = S.filter(s => s.chapter);
+function background(s, t) {
+  const open = p => p.vis ? p.vis(t / (s.k || 1)) : 1;
+  for (const p of s.holes || []) if (p.vis) document.querySelectorAll(`.bezel[data-at="${p.x},${p.y}"]`).forEach(b => { b.style.opacity = open(p); });
+  const holes = (s.holes || []).map(p => `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="#000" fill-opacity="${open(p)}"/>`).join('');
+  const g1x = 420 + 140 * Math.sin(t * .25), g2x = 1500 + 120 * Math.cos(t * .21);
+  $('#bg').innerHTML = `<defs><mask id="m"><rect width="1920" height="1080" fill="#fff"/>${holes}</mask>
+    <radialGradient id="g1"><stop offset="0" stop-color="#5a3cf0" stop-opacity=".30"/><stop offset="1" stop-color="#5a3cf0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#01CBDD" stop-opacity=".18"/><stop offset="1" stop-color="#01CBDD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ffffff" fill-opacity=".05"/></pattern></defs>
+    <g mask="url(#m)"><rect width="1920" height="1080" fill="#141826"/><rect width="1920" height="1080" fill="url(#dots)"/>
+    <ellipse cx="${g1x}" cy="160" rx="900" ry="620" fill="url(#g1)"/><ellipse cx="${g2x}" cy="980" rx="900" ry="560" fill="url(#g2)"/></g>`;
+}
+let cur = null;
+window.show = id => {
+  cur = S.find(s => s.id === id); const r = $('#scene'); r.innerHTML = ''; cur.build(r);
+  $('#brand').innerHTML = `<span style="display:inline-block;width:38px;height:38px">${markSVG('br')}</span><span>Mobium · Give your AI agent a desktop</span>`;
+  $('#progress').innerHTML = chapters.map(() => '<div><i></i></div>').join('');
+  return document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => {})))).then(() => true);
+};
+window.draw = t => {
+  const s = cur; background(s, t); s.draw(t);
+  const chrome = s.chrome !== false;
+  $('#chrome').style.opacity = chrome ? 1 : 0;
+  const ci = chapters.indexOf(s);
+  $('#chap').innerHTML = s.chapter ? `<b>${String(ci + 1).padStart(2, '0')}</b> / ${String(chapters.length).padStart(2, '0')} · ${s.chapter}` : '';
+  [...$('#progress').children].forEach((d, i) => d.firstChild.style.width = i < ci ? '100%' : i === ci ? `${clamp(t / s.dur) * 100}%` : '0%');
+  const cap = (s.captions || []).find(([a, b]) => t >= a && t < b);
+  const c = $('#caption');
+  c.style.left = (s.capX || 960) + 'px'; c.style.maxWidth = (s.capW || 1500) + 'px'; c.style.width = 'max-content';
+  c.style.whiteSpace = s.capW ? 'normal' : 'nowrap'; c.style.fontSize = (s.capSize || 36) + 'px';
+  if (cap) { c.innerHTML = cap[2]; c.style.opacity = Math.min(appear(t, cap[0], .3), clamp((cap[1] - t) / .3)); } else c.style.opacity = 0;
+  const edge = s.id === 'thumb' ? 1 : Math.min(clamp(t / .35), clamp((s.dur - t) / .35));
+  $('#cover').style.opacity = s.id === 'poster' ? 1 - clamp((s.dur - t) / .35) : 1 - edge;
+};
+</script>
+</body></html>

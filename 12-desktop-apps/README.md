@@ -12,6 +12,21 @@ lines of plain code caught it on both.
 [Mobium](https://github.com/mobiumdev/mobium) gave the agent the desktop.
 This page shows how, and why the check matters.
 
+## Watch the tutorial
+
+Four minutes, narrated: one Python test for a Mac app and a Windows app, the
+menu bar and the real mouse, a click behind a dialog, refused, an agent
+buying on both, the tax bug it did not mention, and the plain code that
+caught it.
+
+https://github.com/user-attachments/assets/f0e08c47-382d-4a64-a222-710d1ea8bd51
+
+That is 720p. The
+[release](https://github.com/lana-20/mobium-demos/releases/tag/demo12-video)
+has it in 1080p with its chapters, and the captions are in
+[`video/tutorial.srt`](video/tutorial.srt). How it is made, and how to
+rebuild it, is in [`video/`](video/).
+
 ## Two apps, one test
 
 [Morpho Market](https://github.com/mobiumdev/morpho-market) is two native
