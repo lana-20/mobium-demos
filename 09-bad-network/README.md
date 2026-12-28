@@ -188,8 +188,8 @@ steps and recordings in [`android-phone/`](evidence/android-phone/) and
 The runs shown are from 2026-12-10, with Mobium 0.2.0rc2 from pip, on the
 Android 17 emulator with MobiumApp built from main at 4bf14e5, the iPhone
 17 Pro simulator on iOS 26.5, a Pixel 8 Pro on Android 17 with MobiumApp's
-release build, and an iPhone 15 Plus on iOS 27.2.1 with MobiumApp's test
-build of 2026-12-05.
+release build from main at 4bf14e5, and an iPhone 15 Plus on iOS 27.2.1 with
+MobiumApp's test build of 2026-12-05.
 
 Previous: **[8. Face ID and fingerprint, without a face or a
 finger](../08-biometrics/)**. Next: **[10. Can your test
