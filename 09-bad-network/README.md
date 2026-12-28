@@ -165,7 +165,7 @@ You need:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium          # the CLI, the MCP server and the Python client
+pip install mobium                # the CLI, the MCP server and the Python client
 
 ./run.sh emulator-5554 3        # the table
 python3 slow.py emulator-5554   # the checks, from Python

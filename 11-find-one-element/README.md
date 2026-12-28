@@ -418,7 +418,7 @@ You need:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium          # the CLI, the MCP server and the Python client
+pip install mobium                # the CLI, the MCP server and the Python client
 pip install vibium                # Vibium, for the web page
 
 ./run.sh emulator-5554            # locators.py on Android → evidence/android.txt
