@@ -158,7 +158,7 @@ You need:
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium          # the CLI, the MCP server and the Python client
+pip install mobium                # the CLI, the MCP server and the Python client
 
 ./run.sh emulator-5554          # the table, Android
 ./run.sh <simulator-udid>       # the table, iOS

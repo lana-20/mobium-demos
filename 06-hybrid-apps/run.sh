@@ -6,7 +6,7 @@
 #   ./run.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
 # Needs mobium on PATH (or MOBIUM=<path>), Python 3 with Mobium's client
-# (pip install --pre mobium), and MobiumApp on the device. The transcript
+# (pip install mobium), and MobiumApp on the device. The transcript
 # replaces the evidence only when the run completes; it ends with hybrid.py's
 # run on the same device.
 set -e
@@ -21,9 +21,9 @@ esac
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MOBIUM="${MOBIUM:-mobium}"
 export MOBIUM_SESSION=demo6
-command -v "$MOBIUM" >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install --pre mobium), or MOBIUM=<path>" >&2; exit 2; }
+command -v "$MOBIUM" >/dev/null 2>&1 || { echo "$0: needs mobium on PATH (pip install mobium), or MOBIUM=<path>" >&2; exit 2; }
 command -v python3 >/dev/null 2>&1 || { echo "$0: needs python3" >&2; exit 2; }
-python3 -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install --pre mobium)" >&2; exit 2; }
+python3 -c 'import mobium' 2>/dev/null || { echo "$0: needs Mobium's Python client (pip install mobium)" >&2; exit 2; }
 OUT=$(mktemp)
 m() { "$MOBIUM" --device "$DEV" "$@"; }
 cleanup() {
