@@ -112,16 +112,16 @@ know how.
 
 - **Android** said "not recognized" to five strangers, each past the
   cooldown, and then locked the whole device. The sign-in ended as a
-  cancel. The way back is the PIN, at the lock screen, and after it the
-  right finger signs in:
+  cancel. The way back is the PIN, at the lock screen. Mobium types the one
+  it set, and after it the right finger signs in:
 
   ```
   $ mobium biometric nomatch
-  presented a fingerprint: not recognized
+  presented a fingerprint: not recognized; and the device locked: Android locks it on the fifth failure in a row, which ended the app's sign-in, and the lock screen takes the next finger
   $ mobium lock
   locked
-  $ mobium lock
-  unlocked
+  $ mobium lock unlock
+  unlocked with mobium's PIN 1111 (was locked)
   $ mobium text testid=bioOutcome
   outcome: #2: failed (user_cancel) — Fingerprint operation canceled by user
   $ mobium biometric match
@@ -134,9 +134,15 @@ The emulator keeps two counts of failures, so a second run would start
 where the first stopped. Its fingerprint driver counts failed touches and
 lengthens the cooldown after each, until it restarts. Android counts
 failures in a row and locks the device on the fifth, until a sign-in or the
-PIN. `run.sh` restarts the driver first, then unlocks once with the PIN,
-which clears both. The restart needs `su`, which a Google APIs emulator
-image has; on a Google Play image, `run.sh` stops and says so.
+PIN. `run.sh` clears both first:
+
+```
+$ mobium biometric reset
+a fingerprint enrolled; restarted the emulator's fingerprint driver: its count of failed touches, and the cooldowns it lengthens, start again; checked PIN 1111, which clears Android's count of failures in a row (the fifth locks the device)
+```
+
+`reset` needs `su`, which a Google APIs emulator image has. On a Google Play
+image, `run.sh` stops and says so.
 
 A test of the second path should read Mobium's answer for each touch
 instead of counting, since how many strangers lock the sensor out depends
@@ -214,17 +220,19 @@ the prompt is replaced.
 You need:
 
 - An Android emulator from a Google APIs image, or an iOS simulator, with
-  MobiumApp built from its `main` branch
-  ([the repository](https://github.com/mobiumdev/mobium-app)). For a phone,
-  its test build: `MOBIUM_GRAYBOX_BIOMETRICS=1` at `pod install` on iOS, or
-  at the Gradle build on Android, as its README shows.
+  MobiumApp from
+  [its release](https://github.com/mobiumdev/mobium-app/releases). For a
+  phone, its test build from
+  [the repository](https://github.com/mobiumdev/mobium-app):
+  `MOBIUM_GRAYBOX_BIOMETRICS=1` at `pod install` on iOS, or at the Gradle
+  build on Android, as its README shows.
 - Python 3, adb for an emulator, and ffmpeg for the recordings and GIFs.
 - Mobium from pip, in a venv: the CLI and the Python client `signin.py`
   uses.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre mobium          # the CLI, the MCP server and the Python client
+pip install mobium                # the CLI, the MCP server and the Python client
 
 ./run.sh emulator-5554            # the transcript, Android → evidence/android.txt
 ./run.sh <simulator-udid>         # the transcript, iOS → evidence/ios.txt
@@ -244,11 +252,13 @@ platform's transcript, the simulator's recording, the phones' transcripts
 and recordings in [`android-phone/`](evidence/android-phone/) and
 [`iphone/`](evidence/iphone/), and the two GIFs.
 
-The runs shown are from 2026-12-10, with Mobium 0.2.0rc2 from pip, on the
-Android 17 emulator with MobiumApp built from main at 4bf14e5, the iPhone
-17 Pro simulator on iOS 26.5, a Pixel 8
-Pro on Android 17 with MobiumApp's test build from main at 4bf14e5, and an
-iPhone 15 Plus on iOS 27.2.1 with MobiumApp's test build of 2026-12-05.
+The transcripts from the emulator and the simulator are from 2026-12-27, with
+Mobium 0.2.0 from pip and MobiumApp 1.0.0 from its release, on an Android 17
+emulator and the iPhone 17 Pro simulator on iOS 26.5. The simulator's recording
+and the phones' runs are from 2026-12-10, with Mobium 0.2.0rc2 from pip: the
+same simulator, a Pixel 8 Pro on Android 17 with MobiumApp's test
+build from main at 4bf14e5, and an iPhone 15 Plus on iOS 27.2.1 with its test
+build of 2026-12-05.
 
 Previous: **[7. Interrupt your app: a call, a text, a turn of the
 phone](../07-interruptions/)**. Next: **[9. Test the bad network, not just

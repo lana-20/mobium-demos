@@ -17,7 +17,9 @@ if [ "${1:-}" = phones ]; then
     "$EV/phones.gif"
   OUT="$EV/phones.gif"
 else
-  ffmpeg -v error -y -i "$EV/simulator/signin.mp4" -vf "fps=10,scale=360:-1:flags=lanczos,$PAL" "$EV/signin.gif"
+  # The last frame, which says what the app made of it, is held for 2 s: it
+  # is too short to be in a GIF otherwise.
+  ffmpeg -v error -y -i "$EV/simulator/signin.mp4" -vf "tpad=stop_mode=clone:stop_duration=2,fps=10,scale=360:-1:flags=lanczos,$PAL" "$EV/signin.gif"
   OUT="$EV/signin.gif"
 fi
 ls -l "$OUT" | awk '{print $5}'

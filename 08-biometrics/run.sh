@@ -15,11 +15,8 @@
 # device, and its PIN, 1111, unlocks it.
 #
 # The emulator keeps two counts of failures, so one run would start where
-# the last stopped. Its fingerprint driver's count lengthens each cooldown
-# until the driver restarts. Android's count of failures in a row locks the
-# device on the fifth, until a sign-in or the PIN. On Android this restarts
-# the driver first, then unlocks once with the PIN; the restart needs su,
-# which a Google APIs emulator image has.
+# the last stopped: `mobium biometric reset` clears both first. It needs a
+# Google APIs emulator image.
 set -e
 DEV="$1"
 case "$DEV" in
@@ -55,6 +52,7 @@ away() {
   done
 }
 : > "$OUT"
+m lock unlock >/dev/null 2>&1 || true
 was=$(m biometric 2>/dev/null | head -1)
 case "$was" in [Nn]o\ *) enrolled_here=1 ;; *) enrolled_here= ;; esac
 trap 'away; [ -n "$enrolled_here" ] && m biometric unenroll >/dev/null 2>&1; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
@@ -63,19 +61,8 @@ echo "# Enrolled, and the app sees it" >> "$OUT"
 show biometric
 [ -n "$enrolled_here" ] && show biometric enroll
 if [ "$KIND" = android ]; then
-  # A fresh sensor: restart the driver, which clears its count, then unlock
-  # once with the PIN, which clears Android's.
-  command -v adb >/dev/null 2>&1 || { echo "$0: needs adb on PATH" >&2; exit 2; }
-  A="adb -s $DEV shell su 0"
-  pid=$($A pidof android.hardware.biometrics.fingerprint-service.ranchu) || { echo "$0: the emulator has no su; use a Google APIs image" >&2; exit 2; }
-  $A kill "$pid"; sleep 1
-  $A start vendor.biometrics.fingerprint-service.ranchu; sleep 2
-  m lock lock >/dev/null
-  adb -s "$DEV" shell input keyevent KEYCODE_WAKEUP; sleep 1
-  m swipe up >/dev/null; sleep 1
-  for _ in 1 2 3 4; do m tap 'text="1"' >/dev/null; done
-  m tap label=Enter >/dev/null; sleep 2
-  [ "$(m lock)" = unlocked ] || { echo "$0: could not unlock the emulator with its PIN" >&2; exit 1; }
+  show biometric reset
+  if tail -2 "$OUT" | grep -q '^error:'; then tail -2 "$OUT" >&2; exit 2; fi
 fi
 m terminate "$APP" >/dev/null 2>&1 || true
 m launch "$APP" >/dev/null
@@ -104,17 +91,14 @@ prompt
 if [ "$KIND" = android ]; then
   # Strangers, each past the cooldown, until the device locks. The way back
   # is the PIN, at the lock screen: here the emulator's, which Mobium set on
-  # enrolling.
+  # enrolling, and types.
   for n in 1 2 3 4 5 6; do
     [ "$n" -gt 1 ] && sleep 11
     show biometric nomatch
     [ "$(m lock 2>/dev/null)" = locked ] && break
   done
   show lock
-  m swipe up >/dev/null; sleep 1
-  for _ in 1 2 3 4; do m tap 'text="1"' >/dev/null; done
-  m tap label=Enter >/dev/null; sleep 2
-  show lock
+  show lock unlock
   show text testid=bioOutcome
   show tap testid=bioSignIn
   prompt
