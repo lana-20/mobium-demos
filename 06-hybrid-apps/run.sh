@@ -44,6 +44,8 @@ show() {
   m "$@" 2>&1 | grep -v -E '^(waiting for|the simulator is on its home)' >> "$OUT" || true
 }
 webview() { m contexts | awk '/WEBVIEW/ { print $1; exit }'; }
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 open_screen() {
   m context NATIVE_APP >/dev/null 2>&1 || true
   m terminate dev.mobium.mobiumapp >/dev/null 2>&1 || true

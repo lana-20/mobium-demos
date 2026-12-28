@@ -39,6 +39,8 @@ case "$was" in on|off) ;; *) echo "could not read reduce_motion: $was" >&2; exit
 # holds the device's settings changed until its idle timeout.
 trap 'm accessibility reduce_motion "$was" >/dev/null 2>&1 || true; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 motion() {
   m terminate "$APP" >/dev/null 2>&1 || true
   m launch "$APP" >/dev/null

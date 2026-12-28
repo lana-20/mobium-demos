@@ -86,6 +86,8 @@ RECORDING=1
 
 echo "resetting both stores"
 for dev in "$A" "$I"; do
+  # A new emulator starts on its lock screen, where an app cannot open.
+  mobium --device "$dev" lock unlock >/dev/null 2>&1 || true
   if [ -n "$PHONES" ]; then
     mobium --device "$dev" terminate dev.mobium.shop >/dev/null 2>&1 || true
     mobium --device "$dev" launch dev.mobium.shop >/dev/null

@@ -65,6 +65,8 @@ trap 'exit 130' INT TERM
 apps=$(m apps 2>&1) || { echo "$0: cannot reach $DEV: $apps" >&2; exit 2; }
 echo "$apps" | grep -q "^$APP " || { echo "$0: MobiumApp ($APP) is not installed on $DEV" >&2; exit 2; }
 
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 # The form, freshly opened: the check must fail on it.
 open_form() {
   m terminate $APP >/dev/null 2>&1 || true

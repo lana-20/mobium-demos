@@ -69,6 +69,8 @@ trap 'exit 130' INT TERM
 apps=$(m apps 2>&1) || { echo "$0: cannot reach $DEV: $apps" >&2; exit 2; }
 echo "$apps" | grep -q "^$APP " || { echo "$0: Morpho Market ($APP) is not installed on $DEV" >&2; exit 2; }
 
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 # A dirty store: two lines in the cart and the wrong bug on.
 m terminate $APP >/dev/null 2>&1 || true
 m launch $APP >/dev/null

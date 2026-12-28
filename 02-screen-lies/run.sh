@@ -62,6 +62,8 @@ trap 'exit 130' INT TERM
 apps=$($M apps 2>&1) || { echo "$0: cannot reach $DEV: $apps" >&2; exit 2; }
 echo "$apps" | grep -q "^$APP " || { echo "$0: MobiumApp ($APP) is not installed on $DEV" >&2; exit 2; }
 
+# A new emulator starts on its lock screen, where an app cannot open.
+$M lock unlock >/dev/null 2>&1 || true
 open_inbox() {
   # From a fresh launch: a resumed app may be on any screen.
   $M terminate "$APP" >/dev/null 2>&1 || true

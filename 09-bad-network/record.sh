@@ -60,6 +60,8 @@ trap 'exit 130' INT TERM
 sleep 1
 adb -s "$DEV" reverse "tcp:$PORT" "tcp:$PORT" >/dev/null
 
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 m network --reset >/dev/null
 m terminate "$APP" >/dev/null 2>&1 || true
 m launch "$APP" >/dev/null

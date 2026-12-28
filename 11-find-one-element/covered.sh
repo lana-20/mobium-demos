@@ -35,6 +35,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
+# A new emulator starts on its lock screen, where an app cannot open.
+$M lock unlock >/dev/null 2>&1 || true
 $M terminate "$APP" >/dev/null 2>&1 || true
 $M launch "$APP" >/dev/null
 $M scroll-to testid=obstructionBtn >/dev/null

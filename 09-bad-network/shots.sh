@@ -18,6 +18,8 @@ python3 -I -c 'import sys; open(sys.argv[1], "w").write(("mobium " * 32 + "\n") 
 python3 -I -m http.server "$PORT" --bind 127.0.0.1 --directory "$SRV" >/dev/null 2>&1 & PID=$!
 trap 'm network --reset >/dev/null 2>&1 || true; kill $PID 2>/dev/null || true; rm -rf "$SRV"; m daemon stop >/dev/null 2>&1 || true' EXIT INT TERM
 sleep 1
+# A new emulator starts on its lock screen, where an app cannot open.
+m lock unlock >/dev/null 2>&1 || true
 m terminate dev.mobium.mobiumapp >/dev/null 2>&1 || true
 m launch dev.mobium.mobiumapp >/dev/null
 m scroll-to 'label=Network Demo' >/dev/null 2>&1 || true
