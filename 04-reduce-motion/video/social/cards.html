@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- The vertical social cut's layers, one per ?c=<name>, each 1080x1920 with a
+     transparent background. build.py screenshots each and lays the phones'
+     recordings and the layers over one another with ffmpeg. -->
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#141826;--ink:#e8ecf7;--dim:#8b93ad;--panel:#1b2033;--line:#2a3150;--violet:#763CFB;--sky:#0F70FC;--cyan:#01CBDD;--ok:#2fd18b;--bad:#ff5d6c}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{position:relative;font-family:Outfit,sans-serif;color:var(--ink)}
+.abs{position:absolute}
+.mono{font-family:'JetBrains Mono',monospace}
+.grad{background:linear-gradient(90deg,#8d7bff,#4aa8ff 55%,#2ee0ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-weight:600;font-size:92px;letter-spacing:-1.5px;line-height:1.04}
+.head{left:70px;right:70px;top:150px}
+.sub{margin-top:26px;font-size:40px;line-height:1.3;color:#b9c1da;font-weight:400}
+.sub b{color:#fff;font-weight:600}
+.pill{left:50%;transform:translateX(-50%);top:540px;padding:9px 22px;border-radius:30px;background:rgba(8,10,18,.8);border:1px solid #2a3150;font-size:26px;color:var(--dim);white-space:nowrap}
+.bezel{box-sizing:border-box;border:12px solid #05070d;border-radius:56px;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1.5px #2f3760}
+.label{width:456px;text-align:center;top:1652px;font-size:30px;font-weight:500}
+.label span{display:block;font-size:24px;color:var(--dim);font-weight:400;margin-top:2px}
+.badge{width:456px;top:1470px;text-align:center}
+.badge div{display:inline-block;padding:14px 30px;border-radius:40px;background:rgba(10,40,28,.92);border:2px solid var(--ok);color:var(--ok);font-size:40px;font-weight:600}
+.bubble{left:110px;right:110px;top:1330px;padding:30px 38px;border-radius:30px;background:rgba(12,14,24,.94);border:2px solid #4a55a0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bubble .who{font-size:26px;color:var(--dim);margin-bottom:10px}
+.bubble .say{font-size:46px;font-weight:600;line-height:1.25}
+.dim{left:0;right:0;top:590px;bottom:0;background:rgba(10,12,20,.62)}
+.term{left:60px;right:60px;top:1010px;background:#0b0e17;border:1px solid #262c45;border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.7);overflow:hidden}
+.term .bar{height:54px;background:#121729;display:flex;align-items:center;padding:0 22px;gap:11px}
+.term .bar i{width:15px;height:15px;border-radius:50%;display:block}
+.term .bar span{margin-left:14px;color:var(--dim);font-size:22px;font-family:'JetBrains Mono',monospace}
+.term pre{margin:0;padding:28px 34px 34px;font-family:'JetBrains Mono',monospace;font-size:31px;line-height:1.5;white-space:pre-wrap;color:#cfd6ea}
+.p{color:var(--cyan)} .o{color:#9aa3bf} .ok{color:var(--ok);font-weight:700} .bad{color:#ff8a94;font-weight:700}
+#end{inset:0;background:radial-gradient(900px 700px at 20% 10%,rgba(118,60,251,.35),transparent 70%),radial-gradient(900px 800px at 90% 95%,rgba(1,203,221,.22),transparent 70%),var(--bg)}
+</style></head><body>
+<script>
+const c = new URLSearchParams(location.search).get('c');
+const MARK = [
+  ['footL', 337, 530, '#763CFB', '#5832FA', 'M337,450 C617,490 563,819 337,805 Z'],
+  ['footR', 726, 917, '#02BCC1', '#01CBDD', 'M919,450 C639,490 693,819 919,805 Z'],
+  ['wingL', 334, 624, '#4C59FC', '#3552FD', 'M342,226 C490,235 640,380 624,584 C440,428 296,480 342,226 Z'],
+  ['wingR', 632, 919, '#0F70FC', '#00BAFC', 'M914,226 C766,235 616,380 632,584 C816,428 960,480 914,226 Z'],
+];
+function markSVG(id) {
+  const defs = MARK.map(([k, x0, x1, c0, c1]) =>
+    `<linearGradient id="${id}${k}" x1="${x0}" y1="0" x2="${x1}" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient>`).join('');
+  const paths = MARK.map(m => `<path fill="url(#${id}${m[0]})" d="${m[5]}"/>`).join('');
+  return `<svg viewBox="0 0 586 580" width="100%" height="100%"><defs>${defs}</defs><g transform="translate(-334,-226)">${paths}</g></svg>`;
+}
+const q = new URLSearchParams(location.search);
+const L = 60, R = 564, TOP = 620, PW = 456, PH = 1000, B = 12;
+const term = (title, body, top = 1010) => `<div class="abs term" style="top:${top}px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${title}</span></div><pre>${body}</pre></div>`;
+const head = (html, sub) => `<div class="abs head"><h1>${html}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+const pill = (text, top = 470) => `<div class="abs pill" style="top:${top}px">${text}</div>`;
+const setting = (top, on) => `<div class="abs" style="left:64px;top:${top}px;font-size:40px;line-height:88px;color:#b9c1da">Reduce Motion <b style="color:${on ? 'var(--ok)' : '#ffd27a'};font-weight:600">${on ? 'on' : 'off'}</b></div>`;
+const frame = (top, h) => `<div class="abs" style="left:52px;top:${top - 8}px;width:976px;height:${h + 16}px;border-radius:34px;background:#05070d;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1.5px #2f3760"></div>`;
+const saved = (big, small) => `<div class="abs" style="left:60px;right:60px;top:1545px;text-align:center"><div style="font-size:84px;font-weight:700;color:var(--ok);line-height:1">${big}</div><div style="font-size:38px;color:#b9c1da;margin-top:14px">${small}</div></div>`;
+// A median's bar: 3300 ms is the full width.
+const bar = (y, ms, on) => `<div class="abs" style="left:60px;top:${y}px;width:${Math.round(ms / 3300 * 700)}px;height:74px;border-radius:14px;background:${on ? 'linear-gradient(90deg,#1f9d68,#2fd18b)' : 'linear-gradient(90deg,#5a4a22,#b98b34)'}"></div><div class="abs mono" style="left:${60 + Math.round(ms / 3300 * 700) + 24}px;top:${y}px;line-height:74px;font-size:42px;font-weight:700;color:${on ? 'var(--ok)' : '#ffd27a'}">${ms} ms</div>`;
+const chip = (top, color, text) => `<div class="abs" style="right:84px;top:${top}px;padding:12px 26px;border-radius:40px;background:rgba(12,14,24,.94);border:2px solid ${color};color:${color};font-size:38px;font-weight:600">${text}</div>`;
+const L_ = {
+  bg: `<div class="abs" style="inset:0;background:radial-gradient(900px 760px at 10% 4%,rgba(118,60,251,.42),transparent 70%),radial-gradient(1000px 900px at 95% 100%,rgba(1,203,221,.20),transparent 70%),#141826"></div>
+    <div class="abs" style="left:70px;top:72px;display:flex;align-items:center;gap:14px;font-size:30px;color:var(--dim)"><div style="width:44px;height:44px">${markSVG('b')}</div>Mobium · Demo 4</div>`,
+  race: setting(556, false) + frame(650, 318) + setting(1056, true) + frame(1150, 318),
+  a1: head('Every animation<br><span class="grad">is test time.</span>', 'The same tap. One setting changed.'),
+  pillA: pill('Pixel 8 Pro · real time'),
+  a2: saved('2.2 s saved', 'on one tap'),
+  b1: head('It\'s the same<br><span class="grad">on an iPhone.</span>', 'The tap waits until the button holds still.'),
+  pillB: pill('iPhone 15 Plus · real time'),
+  b2: saved('1.4 s saved', 'on one tap'),
+  c1: head('One command.<br><span class="grad">Both platforms.</span>'),
+  c2: term('terminal', `<span class="p">$</span> mobium accessibility reduce_motion on
+<span class="o">reduce_motion on (was off) — put back
+when the session ends</span>`, 440),
+  c3: `<div class="abs" style="left:60px;top:790px;font-size:36px;color:#b9c1da">Replay to tap, median of five</div>
+    <div class="abs" style="left:60px;top:880px;font-size:42px;font-weight:600">Pixel 8 Pro</div>${bar(950, 3110, false)}${bar(1040, 820, true)}
+    <div class="abs" style="left:60px;top:1190px;font-size:42px;font-weight:600">iPhone 15 Plus</div>${bar(1260, 3080, false)}${bar(1350, 816, true)}
+    <div class="abs" style="left:60px;top:1480px;font-size:34px;color:var(--dim)">Reduce Motion <span style="color:#ffd27a">off</span> / <span style="color:var(--ok)">on</span></div>`,
+  d1: head('But your app<br><span class="grad">has to honor it.</span>', 'Reduce Motion is on. One button still slides.') + pill('Pixel 8 Pro · real time', 590) + frame(700, 626)
+    + `<div class="abs" style="left:70px;right:70px;top:1400px;font-size:42px;line-height:1.4;color:#b9c1da;text-align:center">An animation that ignores the setting<br><b style="color:#fff;font-weight:600">still makes your test wait.</b></div>`,
+  d2: chip(858, 'var(--ok)', '918 ms'),
+  d3: chip(1176, '#ff8a94', '3052 ms'),
+  phones: [L, R].map(x => `<div class="abs bezel" style="left:${x - B}px;top:${TOP - B}px;width:${PW + 2 * B}px;height:${PH + 2 * B}px"></div>`).join('')
+    + `<div class="abs label" style="left:${L}px">Pixel 8 Pro<span>Android</span></div><div class="abs label" style="left:${R}px">iPhone 15 Plus<span>iOS</span></div>`,
+  e1: head('An AI agent found<br><span class="grad">which is which.</span>', 'By timing taps, with the <b>mobium</b> command<br>as its only tool. 8 commands on each phone.'),
+  pillE: pill('the agent · 5× speed', 548),
+  e2: `<div class="abs bubble"><div class="who">The agent's answer, on both phones</div><div class="say">honors: Honoring target<br>ignores: Ignoring target</div></div>`,
+  f1: `<div class="abs dim"></div>` + head('Don\'t take<br>its word.<br><span class="grad">Check it.</span>', 'A Java check times the taps itself.'),
+  f2: term('Pixel 8 Pro · the agent\'s claim',
+`<span class="o">Honoring target (claimed to honor it):
+  1177 ms, under 1500
+Ignoring target (claimed to ignore it):
+  3084 ms, at least 1800</span>
+<span class="ok">PASS</span>`, 900),
+  f3: term('Pixel 8 Pro · the claim swapped',
+`<span class="bad">Ignoring target (claimed to honor it):
+  3158 ms, NOT under 1500
+Honoring target (claimed to ignore it):
+  785 ms, NOT at least 1800
+FAIL</span>`, 900),
+  end: `<div class="abs" id="end"></div>
+    <div class="abs" style="left:315px;top:470px;width:450px;height:445px">${markSVG('e')}</div>
+    <img src="build/mobium-wordmark-white.png" class="abs" style="left:310px;top:950px;width:460px">
+    <div class="abs" style="left:70px;right:70px;top:1140px;text-align:center">
+      <div style="font-size:58px;font-weight:600;line-height:1.2">Turn off animations.<br>Your taps stop waiting.</div>
+      <div style="margin-top:56px;font-size:38px;color:var(--dim)">Try it on GitHub</div>
+      <div class="mono" style="margin-top:14px;font-size:44px;font-weight:500;color:var(--cyan)">github.com/mobiumdev/mobium</div></div>`,
+};
+// A counter: a cell for each frame it runs, and the app's own number last.
+if (/^n\d+$/.test(c)) {
+  const n = +q.get('n'), ms = +q.get('ms');
+  document.documentElement.style.cssText = document.body.style.cssText = `width:380px;height:${88 * (n + 1)}px`;
+  L_[c] = Array.from({ length: n + 1 }, (_, i) => `<div class="mono" style="height:88px;line-height:88px;text-align:right;font-size:64px;font-weight:700;color:${i === n ? (ms > 1500 ? '#ffd27a' : 'var(--ok)') : '#fff'}">${i === n ? ms : Math.round(i * 1000 / 30)} ms</div>`).join('');
+}
+document.body.innerHTML = L_[c] || `unknown card ${c}`;
+</script>
+</body></html>
