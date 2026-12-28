@@ -7,7 +7,7 @@
 #
 #   ./agent.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
-# Needs mobium on PATH and Mobium's Python client (pip install --pre mobium),
+# Needs mobium on PATH and Mobium's Python client (pip install mobium),
 # Claude Code (`claude`, logged in), ffmpeg, and MobiumApp
 # (dev.mobium.mobiumapp) on the device. The screen is recorded; on a phone
 # the status bar is blurred (mask-status-bar.sh), since its icons say which
@@ -33,12 +33,12 @@ APP=dev.mobium.mobiumapp
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$0: needs $1 on PATH${2:+ ($2)}" >&2; exit 2; }
 }
-need mobium "pip install --pre mobium"
+need mobium "pip install mobium"
 need claude "Claude Code"
 need ffmpeg
 need python3
 python3 -c 'import mobium' 2>/dev/null ||
-  { echo "$0: needs Mobium's Python client (pip install --pre mobium)" >&2; exit 2; }
+  { echo "$0: needs Mobium's Python client (pip install mobium)" >&2; exit 2; }
 MOBIUM_BIN="$(command -v mobium)"
 
 EV="$HERE/evidence/agent-$KIND"

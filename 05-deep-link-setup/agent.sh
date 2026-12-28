@@ -7,7 +7,7 @@
 #
 #   ./agent.sh <android-serial | ios-udid>     # an emulator, a simulator or a phone
 #
-# Needs mobium on PATH (pip install --pre mobium), the .NET 10 SDK, Mobium's
+# Needs mobium on PATH (pip install mobium), the .NET 10 SDK, Mobium's
 # .NET client in ./mobium (a clone of the release; see Run it yourself),
 # Claude Code (`claude`, logged in), ffmpeg, and Morpho Market
 # (dev.mobium.shop) on the device. The screen is recorded, and the
@@ -35,7 +35,7 @@ APP=dev.mobium.shop
 need() {
   command -v "$1" >/dev/null 2>&1 || { echo "$0: needs $1 on PATH${2:+ ($2)}" >&2; exit 2; }
 }
-need mobium "pip install --pre mobium"
+need mobium "pip install mobium"
 need dotnet ".NET 10 SDK"
 need claude "Claude Code"
 need ffmpeg
